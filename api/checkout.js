@@ -31,8 +31,8 @@ export default async function handler(req, res) {
     const dates = `${d(trip.check_in)} to ${d(trip.check_out, 1)}`;
     const session = await stripe('checkout/sessions', {
       mode: 'payment',
-      success_url: `${SITE}/trip/${token}?paid=${encodeURIComponent(key)}`,
-      cancel_url: `${SITE}/trip/${token}`,
+      success_url: String(trip.external_id || '').startsWith('GEAR-') ? `${SITE}/gear?t=${token}&paid=1` : `${SITE}/trip/${token}?paid=${encodeURIComponent(key)}`,
+      cancel_url: String(trip.external_id || '').startsWith('GEAR-') ? `${SITE}/gear?t=${token}` : `${SITE}/trip/${token}`,
       customer_email: trip.guest_email || undefined,
       'line_items[0][quantity]': 1,
       'line_items[0][price_data][currency]': 'usd',

@@ -72,7 +72,7 @@ export default async function handler(req, res) {
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place for ${esc(dates)}, so they're ready when you arrive.</p>
 <p style="margin:0 0 16px">To size everyone, I need a few details for each skier: height, weight, shoe size, age and ability. It takes about three minutes.</p>${btn}
-<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes, and you can cancel up to 10 days before you arrive for a full refund.</p>
+<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Our guests get 10% off the shop's rental rates. Delivery and pickup is $75 for your group, paid to Ophir once I confirm everything. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
         const subject = `Your ski gear for ${dates}`;
         await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
         if (!title || !(cents >= 100 && cents <= 2000000)) return json(res, 400, { error: 'Add an item name and an amount between $1 and $20,000.' });
         const [c] = await db.insert('charges', [{ trip_id: t.trip.id, title, note: String(b.note || '').trim().slice(0, 300) || null, amount_cents: cents }]);
         if (t.trip.guest_email && b.notify !== false) {
-          const link = `${SITE}/trip/${t.trip.access_token}`;
+          const link = String(t.trip.external_id || '').startsWith('GEAR-') ? `${SITE}/gear?t=${t.trip.access_token}#pay` : `${SITE}/trip/${t.trip.access_token}`;
           await sendEmail({ to: t.trip.guest_email, subject: `For your Durango trip: ${title}`,
             html: emailShell(`<p>Hi ${esc(String(t.trip.guest_name).split(/\s+/)[0])},</p><p>${esc(title)} is arranged and held for you${c.note ? `: ${esc(c.note)}` : '.'}</p><p><strong>$${(cents / 100).toFixed(2)}</strong>. Confirm it on your trip page and it's done.</p><p><a href="${link}">Open your trip</a></p>`) });
         }

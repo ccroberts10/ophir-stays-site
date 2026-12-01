@@ -3,7 +3,8 @@
 // Either way Casey gets the sizes by email and the guest gets a confirmation.
 import { db, json, readBody, sendEmail, emailShell, esc, mtISO, SITE } from './_lib.js';
 
-export const CANCEL_DAYS = 10;
+export const CANCEL_DAYS = 14;
+export const DELIVERY_FEE = 75; // dollars per group, delivery and pickup, paid to Ophir
 const daysUntil = (date) => Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })}T12:00:00Z`)) / 864e5);
 const POLICY = `Cancel up to ${CANCEL_DAYS} days before you arrive for a full refund.`;
 const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));
@@ -20,7 +21,8 @@ export default async function handler(req, res) {
     try {
       const trip = await db.one('trips', `access_token=eq.${req.query.t}&external_id=like.GEAR-*`);
       if (!trip) return json(res, 404, { error: 'Not found' });
-      return json(res, 200, { name: trip.guest_name, email: trip.guest_email, phone: trip.guest_phone, check_in: trip.check_in, check_out: trip.check_out, skiers: trip.adults || 1, status: trip.status, can_cancel: trip.status !== 'cancelled' && daysUntil(trip.check_in) >= CANCEL_DAYS });
+      return json(res, 200, { name: trip.guest_name, email: trip.guest_email, phone: trip.guest_phone, check_in: trip.check_in, check_out: trip.check_out, skiers: trip.adults || 1, status: trip.status, can_cancel: trip.status !== 'cancelled' && daysUntil(trip.check_in) >= CANCEL_DAYS,
+        charges: (await db.select('charges', `trip_id=eq.${trip.id}&status=neq.void&order=created_at.asc`)).map((c) => ({ key: `charge_${c.id}`, title: c.title, note: c.note, cents: c.amount_cents, status: c.status })) });
     } catch (e) { console.error('gear get', e); return json(res, 500, { error: 'Unavailable' }); }
   }
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });

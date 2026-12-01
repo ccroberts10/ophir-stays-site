@@ -2195,12 +2195,17 @@ gear_body = """
 
         <div class="field full" style="margin-top:20px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo or performance skis, kids' sizes, a snowboarder who wants soft boots, a gate code for delivery"></textarea></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">You don't pay anything yet. Casey confirms the shop, the price and your delivery window by email first. Cancel up to 10 days before you arrive for a full refund.</p><p class="form-status" role="status" aria-live="polite"></p></div>
+        <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">Ophir guests get 10% off the shop's rental rates, and delivery and pickup is $75 for your group. You don't pay anything yet. Casey confirms the shop, the price and your delivery window by email first. Cancel up to 14 days before you arrive for a full refund.</p><p class="form-status" role="status" aria-live="polite"></p></div>
       </form>
       <div class="thanks" tabindex="-1"><svg aria-hidden="true"><use href="#summit"/></svg><h3>Thank you. We have your sizes.</h3><p style="color:var(--muted);margin:12px 0 0">Casey will email you within a day with the shop, the price and your delivery window.</p></div>
+      <div id="pay" class="g-cancel" hidden>
+        <h3 class="display" style="font-size:24px;margin:0 0 8px">Your order</h3>
+        <div id="pay-list"></div>
+        <p class="form-status" id="pay-st" role="status" aria-live="polite"></p>
+      </div>
       <div id="cancel" class="g-cancel" hidden>
         <h3 class="display" style="font-size:24px;margin:0 0 8px">Need to cancel?</h3>
-        <p style="color:var(--muted);margin:0 0 16px">Cancel up to 10 days before you arrive for a full refund of anything you've paid.</p>
+        <p style="color:var(--muted);margin:0 0 16px">Cancel up to 14 days before you arrive for a full refund of anything you've paid.</p>
         <div class="g-cx"><button type="button" class="btn" id="cx1">Cancel my gear order</button></div>
         <div class="g-cx" hidden><p style="margin:0 0 12px">Cancel the gear delivery for your whole group?</p><button type="button" class="btn btn-rust" id="cx2">Yes, cancel it</button> <button type="button" class="btn" id="cx0">Keep my order</button></div>
         <p class="form-status" id="cx-st" role="status" aria-live="polite"></p>
@@ -2232,9 +2237,16 @@ GEAR_JS = """
       f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
       document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\\'re staying for '+f.dates.value+'.';
       while(party.children.length<Math.min(j.skiers||1,15))row();
+      var pl=(j.charges||[]);if(pl.length&&j.status!=='cancelled'){var pw=document.getElementById('pay'),pst=document.getElementById('pay-st');pw.hidden=false;
+        document.getElementById('pay-list').innerHTML=pl.map(function(c){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)"><div><b>'+esc(c.title)+'</b>'+(c.note?'<br><span style="color:var(--muted)">'+esc(c.note)+'</span>':'')+'</div><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">$'+(c.cents/100).toFixed(2)+'</span>'+(c.status==='paid'?'<span class="pill">Paid</span>':'<button type="button" class="btn btn-rust" data-pay="'+esc(c.key)+'">Pay</button>')+'</div></div>'}).join('');
+        if(q.get('paid'))pst.textContent='Thank you. Your payment is received.';
+        pw.querySelectorAll('[data-pay]').forEach(function(bt){bt.onclick=async function(){bt.disabled=true;pst.className='form-status';pst.textContent='Opening secure checkout…';
+          try{var r=await fetch('/api/checkout?t='+encodeURIComponent(tok),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:bt.dataset.pay})});var k=await r.json();if(!r.ok||!k.url)throw new Error(k.error||'');location.href=k.url}
+          catch(err){pst.textContent=err.message||'Payment could not start. Please try again.';pst.classList.add('err');bt.disabled=false}}});
+        if(location.hash==='#pay')pw.scrollIntoView();}
       var cx=document.getElementById('cancel'),parts=cx.querySelectorAll('.g-cx'),cst=document.getElementById('cx-st');
       if(j.status==='cancelled'){document.getElementById('g-form').hidden=true;cx.hidden=false;parts[0].hidden=true;cst.textContent='This gear order is cancelled. Reply to Casey\\'s email if you\\'d like to set it back up.';return}
-      cx.hidden=false;if(!j.can_cancel){parts[0].hidden=true;cst.textContent='Your arrival is less than 10 days away. To cancel, text Casey at 970-779-8992.';}
+      cx.hidden=false;if(!j.can_cancel){parts[0].hidden=true;cst.textContent='Your arrival is less than 14 days away. To cancel, text Casey at 970-779-8992.';}
       if(location.hash==='#cancel')cx.scrollIntoView();
       document.getElementById('cx1').onclick=function(){parts[0].hidden=true;parts[1].hidden=false};
       document.getElementById('cx0').onclick=function(){parts[1].hidden=true;parts[0].hidden=false};

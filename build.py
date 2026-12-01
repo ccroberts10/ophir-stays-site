@@ -2167,8 +2167,91 @@ letter_body = f'''
 letter_page = page('Your Letter from Ophir Stays · Free Estimate', 'For Durango owners who received a letter from Casey Roberts at Ophir Stays: the founding rate, the guarantee and a free estimate.',
                    '/letter', 'owners', letter_body, FORM_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
 
+# ---------------- GEAR INTAKE (private link sent to guests) ----------------
+gear_body = """
+  <section class="center" style="padding-bottom:40px">
+    <div class="wrap narrow reveal">
+      <p class="eyebrow">Ski gear</p>
+      <h1 class="display">Your gear, ready when you arrive.</h1>
+      <hr class="rule">
+      <p class="lead" id="g-intro">Tell us about each skier and we'll have skis, boots and helmets fitted by a Durango shop and delivered to where you're staying.</p>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap" style="max-width:900px" id="g-box">
+      <form class="form" id="g-form" novalidate>
+        <div class="field full"><h2 class="display" style="font-size:28px;margin:0">Your trip</h2></div>
+        <div class="field"><label for="g-name">Your name</label><input id="g-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="g-email">Email</label><input id="g-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="g-phone">Mobile</label><input id="g-phone" name="phone" type="tel" autocomplete="tel"><span class="hint">For delivery day only.</span></div>
+        <div class="field"><label for="g-dates">Trip dates</label><input id="g-dates" name="dates" placeholder="March 15 to 20" required></div>
+        <div class="field full"><label for="g-addr">Where you're staying</label><input id="g-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
+        <div class="field"><label for="g-arrive">Arrival</label><input id="g-arrive" name="arrival" placeholder="Day and rough time, like Sunday around 4pm"></div>
+        <div class="field"><label for="g-days">Ski days</label><input id="g-days" name="ski_days" placeholder="Like Monday to Thursday, 4 days"></div>
+
+        <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your skiers</h2><span class="hint">Height, weight and shoe size are what the shop needs to fit boots and set bindings safely.</span></div>
+        <div class="field full" id="g-party"></div>
+        <div class="field full" style="flex-direction:row;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="g-add">Add a skier</button></div>
+
+        <div class="field full" style="margin-top:20px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo or performance skis, kids' sizes, a snowboarder who wants soft boots, a gate code for delivery"></textarea></div>
+        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">You don't pay anything yet. Casey confirms the shop, the price and your delivery window by email first.</p><p class="form-status" role="status" aria-live="polite"></p></div>
+      </form>
+      <div class="thanks" tabindex="-1"><svg aria-hidden="true"><use href="#summit"/></svg><h3>Thank you. We have your sizes.</h3><p style="color:var(--muted);margin:12px 0 0">Casey will email you within a day with the shop, the price and your delivery window.</p></div>
+    </div>
+  </section>
+"""
+GEAR_JS = """
+<style>
+.sk{border:1px solid var(--line);background:#fff;padding:20px;margin:0 0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+.sk h3{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin:0;font-family:var(--serif);font-weight:500;font-size:22px}
+.sk h3 button{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:none;border:0;color:var(--muted);cursor:pointer}
+.sk .field.w2{grid-column:span 2}
+.sk .field input,.sk .field select{height:48px;font-size:16px}
+.sk .chk{flex-direction:row;align-items:center;gap:10px;align-self:end;height:48px}
+.sk .chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;padding:0;border:0;accent-color:#B4572B}
+.sk .chk label{letter-spacing:.08em}
+@media(max-width:700px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),f=document.getElementById('g-form'),party=document.getElementById('g-party'),st=f.querySelector('.form-status'),n=0;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  if(q.get('n'))f.name.value=q.get('n');if(q.get('e'))f.email.value=q.get('e');if(q.get('d'))f.dates.value=q.get('d');
+  if(q.get('n')){document.getElementById('g-intro').textContent=q.get('n').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\\'re staying'+(q.get('d')?' for '+q.get('d'):'')+'.'}
+  function opt(a){return a.map(function(x){return '<option>'+x+'</option>'}).join('')}
+  function row(){n++;var i=n,d=document.createElement('div');d.className='sk';d.innerHTML=
+    '<h3>Skier '+i+'<button type="button" aria-label="Remove skier '+i+'">Remove</button></h3>'+
+    '<div class="field w2"><label for="s'+i+'n">Name</label><input id="s'+i+'n" data-k="name" required></div>'+
+    '<div class="field"><label for="s'+i+'a">Age</label><input id="s'+i+'a" data-k="age" inputmode="numeric" placeholder="42"></div>'+
+    '<div class="field"><label for="s'+i+'g">Rents</label><select id="s'+i+'g" data-k="gear">'+opt(['Skis and boots','Snowboard and boots','Boots only','Skis only'])+'</select></div>'+
+    '<div class="field"><label for="s'+i+'h">Height</label><input id="s'+i+'h" data-k="height" placeholder="5 ft 10 in" required></div>'+
+    '<div class="field"><label for="s'+i+'w">Weight (lb)</label><input id="s'+i+'w" data-k="weight" inputmode="numeric" placeholder="165" required></div>'+
+    '<div class="field"><label for="s'+i+'b">Shoe size (US)</label><input id="s'+i+'b" data-k="shoe" placeholder="Men\\'s 10" required></div>'+
+    '<div class="field"><label for="s'+i+'l">Ability</label><select id="s'+i+'l" data-k="level">'+opt(['Beginner','Intermediate','Advanced','Expert'])+'</select></div>'+
+    '<div class="field chk"><input type="checkbox" id="s'+i+'m" data-k="helmet" checked><label for="s'+i+'m">Helmet</label></div>'+
+    '<div class="field chk"><input type="checkbox" id="s'+i+'p" data-k="poles" checked><label for="s'+i+'p">Poles</label></div>';
+    d.querySelector('h3 button').onclick=function(){if(party.children.length>1)d.remove()};party.appendChild(d)}
+  var c=Math.min(Math.max(parseInt(q.get('s'),10)||1,1),15);for(var k=0;k<c;k++)row();
+  document.getElementById('g-add').onclick=function(){if(party.children.length<15)row()};
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();st.className='form-status';
+    var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
+    if(miss.length){st.textContent='Please fill in the highlighted details, including height, weight and shoe size for every skier.';st.classList.add('err');miss[0].focus();return}
+    if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
+    var body=Object.fromEntries(new FormData(f));body.skiers=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});return o});
+    var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;
+      var bx=document.getElementById('g-box');bx.classList.add('sent');bx.querySelector('.thanks').focus();window.scrollTo({top:0,behavior:'smooth'});
+    }catch(_){st.textContent='Something went wrong. Please email casey@ophirstays.com and we\\'ll take care of it today.';st.classList.add('err');btn.disabled=false;btn.textContent='Send our sizes'}
+  });
+})();
+</script>"""
+gear_page = page('Your Ski Gear · Ophir Stays', 'Send your group\'s sizes and Ophir Stays will have skis and boots fitted and delivered to where you are staying in Durango.',
+                 '/gear', 'stay', gear_body, GEAR_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
+
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('purgatory-vacation-rentals.html', pg_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('purgatory-vacation-rentals.html', pg_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------

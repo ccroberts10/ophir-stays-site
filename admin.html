@@ -54,6 +54,18 @@
       </div>
       <p class="msg" id="sm">Creates a fake Airbnb-style booking. The welcome email goes to your inbox.</p>
     </div>
+    <div class="panel" style="margin-bottom:24px">
+      <h2>Send a gear intake</h2>
+      <p class="msg" style="margin-bottom:12px">For guests who only want skis and boots delivered. Sends a branded email with a link where they enter each skier's sizes. Their answers come to your inbox.</p>
+      <div class="tools">
+        <div class="field"><label for="gi-n">Guest name</label><input id="gi-n" placeholder="Monica Hirschler"></div>
+        <div class="field"><label for="gi-e">Email</label><input id="gi-e" type="email"></div>
+        <div class="field"><label for="gi-d">Dates</label><input id="gi-d" placeholder="March 15 to 20"></div>
+        <div class="field" style="min-width:90px"><label for="gi-s">Skiers</label><input id="gi-s" type="number" min="1" max="15" value="4"></div>
+        <button class="btn btn-rust sm" id="gi-go">Send email</button>
+      </div>
+      <p class="msg" id="gi-m"></p>
+    </div>
     <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div id="trips"><p class="msg">Loading…</p></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Team to-do</h2><div id="tasks"></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Homes</h2><p class="msg">Each home's details, access and house guide. Guests see the guide on their trip page once their plan is approved, and the door code and Wi-Fi on arrival day. Ask Ophir answers house questions from it.</p><div id="homes"><p class="msg">Loading…</p></div>
@@ -112,6 +124,7 @@
   function taskRow(k){var t=tripsById[k.trip_id];return '<label class="task"><input type="checkbox" data-task="'+k.id+'"><span>'+esc(k.title)+'<small>'+esc(k.assignee||'')+(k.due_at?' · due '+d(k.due_at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+(t?' · '+esc(t.guest_name):'')+(k.approved?'':' · awaiting approval')+'</small></span></label>'}
   document.getElementById('trips').onclick=function(e){var r=e.target.closest('.row');if(r)detail(r.dataset.id)};
   document.addEventListener('change',async function(e){var id=e.target.dataset&&e.target.dataset.task;if(!id)return;await api({action:'task',id:id,status:e.target.checked?'done':'open'});e.target.closest('.task').style.opacity=e.target.checked?.4:1});
+  document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,dates:document.getElementById('gi-d').value,skiers:document.getElementById('gi-s').value});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.'}catch(err){m.textContent=err.message}};
   document.getElementById('sim').onclick=async function(){var m=document.getElementById('sm');m.textContent='Creating booking and writing the welcome email…';try{var j=await api({action:'simulate',package:document.getElementById('pk').value,days_out:document.getElementById('dd').value});m.innerHTML='Done. Check your inbox, or <a href="'+j.link+'" target="_blank">open the guest page</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   async function detail(id){var el=document.getElementById('detail');el.innerHTML='<p class="msg">Loading…</p>';
     try{var j=await api({action:'detail',id:id}),t=j.trip,a=j.answers||{};var days={};j.itinerary.forEach(function(i){(days[i.day]=days[i.day]||[]).push(i)});

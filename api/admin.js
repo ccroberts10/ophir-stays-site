@@ -55,6 +55,21 @@ export default async function handler(req, res) {
         });
         return json(res, 200, { ok: true, id: trip.id, link: `/trip/${trip.access_token}` });
       }
+      case 'gear_invite': {
+        const name = String(b.name || '').trim().slice(0, 120), email = String(b.email || '').trim().toLowerCase().slice(0, 160);
+        const dates = String(b.dates || '').trim().slice(0, 80), skiers = Math.min(Math.max(parseInt(b.skiers, 10) || 1, 1), 15);
+        if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Add a name and a valid email' });
+        const first = name.split(/\s+/)[0];
+        const link = `${SITE}/gear?${new URLSearchParams({ n: name, e: email, d: dates, s: String(skiers) })}`;
+        const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Size your group</a></p>`;
+        const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
+<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place${dates ? ` for ${esc(dates)}` : ''}, so they're ready when you arrive.</p>
+<p style="margin:0 0 16px">To size everyone, I need a few details for each skier: height, weight, shoe size, age and ability. It takes about three minutes.</p>${btn}
+<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes.</p>
+<p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
+        await sendEmail({ to: email, subject: dates ? `Your ski gear for ${dates}` : 'Your ski gear in Durango', html, replyTo: process.env.OWNER_INBOX });
+        return json(res, 200, { ok: true, link });
+      }
       case 'charge_create': {
         const t = await loadTrip(`id=eq.${b.id}`);
         if (!t) return json(res, 404, { error: 'Not found' });

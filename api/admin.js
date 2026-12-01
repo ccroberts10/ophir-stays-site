@@ -68,11 +68,11 @@ export default async function handler(req, res) {
         const dates = `${nice(ci)} to ${nice(co)}`;
         const link = `${SITE}/gear?t=${trip.access_token}`;
         const first = name.split(/\s+/)[0];
-        const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Size your group</a></p>`;
+        const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Ski delivery</a></p>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place for ${esc(dates)}, so they're ready when you arrive.</p>
-<p style="margin:0 0 16px">To size everyone, I need a few details for each skier: height, weight, shoe size, age and ability. It takes about three minutes.</p>${btn}
-<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Our partner shop gives Ophir guests 10% off rentals. Delivery and pickup is $95 for your group, paid to Ophir once I confirm everything. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
+<p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability. It takes about three minutes, and you'll see the details of the delivery there.</p>${btn}
+<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
         const subject = `Your ski gear for ${dates}`;
         await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });

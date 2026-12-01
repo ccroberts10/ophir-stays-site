@@ -65,7 +65,9 @@ export default async function handler(req, res) {
           notes: [k.gear, k.age ? `age ${k.age}` : '', `height ${k.height}`, k.helmet ? 'helmet' : 'no helmet', k.poles ? 'poles' : 'no poles'].filter(Boolean).join(' · ') })));
         await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: row.arrival || null, notes: [`Staying at: ${row.address}`, row.ski_days ? `Ski days: ${row.ski_days}` : '', row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
         await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, adults: row.skiers.length, status: 'planning' });
-        await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear&title=like.Waiting*`, { status: 'done' });
+        const waiting = (await db.select('tasks', `trip_id=eq.${trip.id}&status=eq.open&select=id,title`)).filter((k) => k.title.startsWith('Waiting on gear sizes'));
+        for (const k of waiting) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
+        await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear`, { status: 'cancelled' }).catch(() => {}); // a resubmission replaces earlier gear tasks
         const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
         const n = row.skiers.length;
         await db.insert('tasks', [

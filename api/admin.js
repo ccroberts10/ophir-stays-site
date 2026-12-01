@@ -87,7 +87,7 @@ export default async function handler(req, res) {
         if (!windowTxt) return json(res, 400, { error: 'Add the delivery window' });
         const existing = await db.select('charges', `trip_id=eq.${t.trip.id}&title=eq.Ski%20delivery%20and%20pickup&status=neq.void`);
         const [c] = existing.length ? existing : await db.insert('charges', [{ trip_id: t.trip.id, title: 'Ski delivery and pickup', note: `${shop} · delivery ${windowTxt}`, amount_cents: 9500 }]);
-        await db.update('tasks', `trip_id=eq.${t.trip.id}&status=eq.open&title=like.Send*`, { status: 'done' });
+        for (const k of (await db.select('tasks', `trip_id=eq.${t.trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Send ') || x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
         await db.update('trips', `id=eq.${t.trip.id}`, { status: 'approved' });
         const link = `${SITE}/gear?t=${t.trip.access_token}#pay`;
         const first = String(t.trip.guest_name).split(/\s+/)[0];

@@ -494,3 +494,56 @@ export async function sendDailyAgenda() {
   await sendEmail({ to: env('OWNER_INBOX'), subject: `Ophir today: ${tasks.length} due, ${arrivals.length} arriving`, html });
   return { sent: true };
 }
+
+// Morning email to the delivery driver (DRIVER_EMAIL env var): today's gear runs in full, tomorrow's as a heads-up.
+export async function sendDriverRuns() {
+  const to = process.env.DRIVER_EMAIL;
+  if (!to) return { skipped: 'no DRIVER_EMAIL' };
+  const fmtD = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  const today = fmtD(new Date()), tomorrow = fmtD(new Date(Date.now() + 864e5));
+  const tasks = await db.select('tasks', `assignee=eq.Driver&status=eq.open&due_at=lte.${encodeURIComponent(mtISO(tomorrow, '23:59'))}&order=due_at.asc&limit=40`);
+  if (!tasks.length) return { skipped: 'no runs' };
+  const ids = [...new Set(tasks.map((k) => k.trip_id).filter(Boolean))];
+  const inList = `(${ids.join(',')})`;
+  const [trips, answers, party, charges] = ids.length ? await Promise.all([
+    db.select('trips', `id=in.${inList}&select=id,guest_name,guest_phone,status`),
+    db.select('trip_answers', `trip_id=in.${inList}&select=trip_id,raw`),
+    db.select('party_members', `trip_id=in.${inList}&select=trip_id,name,boot_size,notes`),
+    db.select('charges', `trip_id=in.${inList}&status=neq.void&select=trip_id,note`).catch(() => []),
+  ]) : [[], [], [], []];
+  const by = (arr) => Object.fromEntries(arr.map((x) => [x.trip_id || x.id, x]));
+  const T = by(trips), A = by(answers), C = by(charges);
+  const sans = 'font-family:Arial,sans-serif';
+  const card = (k) => {
+    const tr = T[k.trip_id] || {}, g = (A[k.trip_id] || {}).raw?.gear || {};
+    if (tr.status === 'cancelled') return '';
+    const pickup = /^Pick up/.test(k.title);
+    const when = new Date(k.due_at).toLocaleString('en-US', { timeZone: 'America/Denver', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const win = ((C[k.trip_id] || {}).note || '').split('delivery ')[1];
+    const ppl = party.filter((p) => p.trip_id === k.trip_id);
+    const row = (l, v) => v ? `<tr><td style="${sans};font-size:12px;color:#6F685F;padding:3px 12px 3px 0;vertical-align:top;white-space:nowrap">${l}</td><td style="padding:3px 0;font-size:15px">${v}</td></tr>` : '';
+    return `<div style="border:1px solid #E2DACB;padding:14px 16px;margin:0 0 14px">
+<p style="margin:0 0 8px;${sans};font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B4572B">${pickup ? 'Pickup' : 'Delivery'} · ${esc(when)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+${row('Guest', esc(tr.guest_name || ''))}
+${row('Phone', tr.guest_phone ? `<a href="tel:${esc(tr.guest_phone)}" style="color:#B4572B">${esc(tr.guest_phone)}</a>` : '')}
+${row('Address', g.address ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(g.address)}" style="color:#B4572B">${esc(g.address)}</a>` : '')}
+${row('Window', !pickup && win ? esc(win) : '')}
+${row('Handoff', g.dropoff === 'leave' ? 'Leave in garage or locked space. Code in notes.' : 'Text the guest 30 minutes out and hand off at the door.')}
+${row('Notes', g.notes ? esc(g.notes) : '')}
+${row(pickup ? 'Collect' : 'Gear', ppl.length ? ppl.map((p) => `${esc(p.name)}: ${esc(String(p.notes || '').split(' · ')[0])}${p.boot_size ? `, boot ${esc(p.boot_size)}` : ''}`).join('<br>') : '')}
+</table>
+${pickup ? `<p style="margin:10px 0 0;font-size:14px">Count every piece against the list before you leave, then return it all to the shop.</p>` : `<p style="margin:10px 0 0;font-size:14px">Check every piece against the list at the shop before you drive.</p>`}
+</div>`;
+  };
+  const todays = tasks.filter((k) => fmtD(new Date(k.due_at)) <= today).map(card).filter(Boolean);
+  const next = tasks.filter((k) => fmtD(new Date(k.due_at)) > today).map(card).filter(Boolean);
+  if (!todays.length && !next.length) return { skipped: 'no runs' };
+  const h = (x) => `<p style="margin:22px 0 10px;${sans};font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#2A2826">${x}</p>`;
+  const html = emailShell(`<p style="margin:0 0 6px">Good morning. Here are your Ophir gear runs.</p>`
+    + (todays.length ? h('Today') + todays.join('') : `<p style="margin:12px 0 0">Nothing today.</p>`)
+    + (next.length ? h('Tomorrow') + next.join('') : '')
+    + `<p style="margin:18px 0 0;font-size:14px">Anything off, call or text Casey at 970-779-8992.</p>`);
+  await sendEmail({ to, subject: `Ophir gear runs: ${todays.length} today${next.length ? `, ${next.length} tomorrow` : ''}`, html });
+  return { sent: todays.length + next.length };
+}

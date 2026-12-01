@@ -72,8 +72,8 @@ export default async function handler(req, res) {
         const n = row.skiers.length;
         await db.insert('tasks', [
           { trip_id: trip.id, title: `Send ${trip.guest_name}'s gear sizes to the shop and confirm price`, assignee: 'Casey', due_at: mtISO(tomorrow, '10:00'), created_by: 'gear', approved: true },
-          { trip_id: trip.id, title: `Grab gear at the shop and deliver: ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}${row.dropoff === 'leave' ? ' (leave in garage, code in notes)' : ' (text guest, hand off at door)'}`.slice(0, 240), assignee: 'Casey', due_at: mtISO(trip.check_in, '15:00'), created_by: 'gear', approved: true },
-          { trip_id: trip.id, title: `Pick up ${trip.guest_name}'s rental gear and return it to the shop`, assignee: 'Casey', due_at: mtISO(trip.check_out, '10:00'), created_by: 'gear', approved: true },
+          { trip_id: trip.id, title: `Grab gear at the shop and deliver: ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}${row.dropoff === 'leave' ? ' (leave in garage, code in notes)' : ' (text guest, hand off at door)'}`.slice(0, 240), assignee: 'Driver', due_at: mtISO(trip.check_in, '15:00'), created_by: 'gear', approved: true },
+          { trip_id: trip.id, title: `Pick up ${trip.guest_name}'s rental gear and return it to the shop`, assignee: 'Driver', due_at: mtISO(trip.check_out, '10:00'), created_by: 'gear', approved: true },
         ]);
       } catch (e) { saved = false; console.error('gear trip save', e.message); }
     } else {

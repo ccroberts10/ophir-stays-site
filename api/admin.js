@@ -70,7 +70,7 @@ export default async function handler(req, res) {
         const first = name.split(/\s+/)[0];
         const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Ski delivery</a></p>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots set up by our partner shop and waiting at your place for ${esc(dates)}, ready when you arrive.</p>
+<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots set up by our partner shop and delivered to your place for ${esc(dates)}.</p>
 <p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability. It takes about three minutes, and you'll see the details of the delivery there.</p>${btn}
 <p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
@@ -89,11 +89,12 @@ export default async function handler(req, res) {
         const [c] = existing.length ? existing : await db.insert('charges', [{ trip_id: t.trip.id, title: 'Ski delivery and pickup', note: `${shop} · delivery ${windowTxt}`, amount_cents: 9500 }]);
         for (const k of (await db.select('tasks', `trip_id=eq.${t.trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Send ') || x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
         await db.update('trips', `id=eq.${t.trip.id}`, { status: 'approved' });
+        const leave = t.answers?.raw?.gear?.dropoff === 'leave';
         const link = `${SITE}/gear?t=${t.trip.access_token}#pay`;
         const first = String(t.trip.guest_name).split(/\s+/)[0];
         const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Confirm and pay delivery fee</a></p>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px">You're all set. ${esc(shop)} has your group's sizes, and your gear will be delivered ${esc(windowTxt)}. Everything will be set up and waiting when you arrive.</p>
+<p style="margin:0 0 16px">You're all set. ${esc(shop)} has your group's sizes, and your gear will be delivered ${esc(windowTxt)}. ${leave ? `We'll leave it where you told us, ready when you get there.` : `Someone from your group just needs to be there to receive it, and the shop will text before they arrive.`}</p>
 <p style="margin:0 0 16px">You'll get an email from ${esc(shop)}, our rental partner, to pay for your rentals, with 10% off as Ophir guests, and to sign their rental agreement and liability waiver.</p>
 <p style="margin:0 0 16px">To lock in your delivery and pickup, confirm and pay the $95 delivery fee below.</p>${btn}
 <p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel up to 14 days before you arrive for a full refund.</p>

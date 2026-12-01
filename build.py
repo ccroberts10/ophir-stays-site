@@ -723,7 +723,7 @@ STAY_FAQ = [
   ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, weather-aware ideas for every day, and a local host by text from 7am to 10pm.'),
   ('How much does trip planning cost?', 'The Arranged Stay is $395 per stay for up to six guests and $595 for groups of seven to twelve. The Private Stay, with a dedicated host, is $1,950 for up to five nights and $295 for each additional night.'),
   ('Do package prices include rentals, lift tickets and guides?', 'No. Package prices cover our planning, booking and hosting. Rentals, lift tickets, guides, chefs, massage, transport and groceries are paid separately at our partners\' rates, with no markup. You see and confirm every price in the app before anything is charged.'),
-  ('Can skis, boots and bikes be waiting at the house?', 'Yes. With the Arranged Stay, skis and boots are sized to each guest and bikes are fitted and delivered before you arrive. On any other stay it is a single add-on: $95 for up to four guests and $20 each after, plus the rental.'),
+  ('Can skis, boots and bikes be waiting at the house?', 'Yes. With the Arranged Stay, skis and boots are sized to each guest and bikes are fitted and delivered before you arrive. On any other stay it is a single add-on, plus the rental: $95 for ski delivery and pickup, with 10% off rentals at our partner shop, or $95 for up to four bikes and $20 for each bike after.'),
   ('What happens if the weather changes?', 'Your itinerary is built around the forecast and moves with it. If a storm is coming in, your ride moves to tomorrow and we suggest something else for today.'),
   ('How do I reach someone during my stay?', 'Text your local host from 7am to 10pm. Urgent issues get a response at any hour.'),
   ('When can I book?', 'Guest booking opens in 2027. Email us your dates and we will hold the first look at our homes for you.')]
@@ -764,7 +764,8 @@ stay_body = f'''
         <div class="addon-row">
           <div><b>Fridge stocked</b><span>$95 plus groceries</span></div>
           <div><b>Arrival setup</b><span>Fire laid, wine chosen, flowers · $95 plus wine</span></div>
-          <div><b>Skis or bikes fitted and delivered</b><span>Delivery and pickup · $95 for up to 4, $20 each after, plus rental</span></div>
+          <div><b>Skis and boots delivered</b><span>Delivery and pickup · $95, plus rental at 10% off</span></div>
+          <div><b>Bikes fitted and delivered</b><span>$95 for up to 4 bikes, $20 each after, plus rental</span></div>
           <div><b>Mid-stay clean</b><span>Fresh linens, full clean, restock · $195</span></div>
           <div><b>Early check-in or late checkout</b><span>When the calendar allows · $95 each</span></div>
         </div>
@@ -2174,7 +2175,7 @@ gear_body = """
       <p class="eyebrow">Ski gear</p>
       <h1 class="display">Your gear, ready when you arrive.</h1>
       <hr class="rule">
-      <p class="lead" id="g-intro">Tell us about each skier and we'll have skis, boots and helmets set up by our partner shop and waiting where you're staying when you arrive.</p>
+      <p class="lead" id="g-intro">Tell us about each skier and we'll have skis, boots and helmets set up by our partner shop and delivered to where you're staying.</p>
       <p class="eyebrow" style="margin-top:18px">10% off rentals with our partner shop · Delivery and pickup $95</p>
     </div>
   </section>
@@ -2187,6 +2188,7 @@ gear_body = """
         <div class="field"><label for="g-phone">Mobile</label><input id="g-phone" name="phone" type="tel" autocomplete="tel"><span class="hint">For delivery day only.</span></div>
         <div class="field"><label for="g-dates">Trip dates</label><input id="g-dates" name="dates" placeholder="March 15 to 20" required></div>
         <div class="field full"><label for="g-addr">Where you're staying</label><input id="g-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
+        <div class="field full"><label for="g-drop">Delivery</label><select id="g-drop" name="dropoff"><option value="meet">Someone in our group will be there to receive it</option><option value="leave">Leave it in a garage or locked space (add the code in notes)</option></select><span class="hint">We don't have access inside your rental, so gear is handed over at the door or left where you tell us.</span></div>
         <div class="field"><label for="g-arrive">Arrival</label><input id="g-arrive" name="arrival" placeholder="Day and rough time, like Sunday around 4pm"></div>
         <div class="field"><label for="g-days">Ski days</label><input id="g-days" name="ski_days" placeholder="Like Monday to Thursday, 4 days"></div>
 
@@ -2194,7 +2196,7 @@ gear_body = """
         <div class="field full" id="g-party"></div>
         <div class="field full" style="flex-direction:row;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="g-add">Add a skier</button></div>
 
-        <div class="field full" style="margin-top:20px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo or performance skis, kids' sizes, a snowboarder who wants soft boots, a gate code for delivery"></textarea></div>
+        <div class="field full" style="margin-top:20px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo or performance skis, kids' sizes, a snowboarder who wants soft boots, a garage or gate code for delivery"></textarea></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">Our partner shop gives Ophir guests 10% off rentals. The shop will email you to pay for your rentals and sign its rental agreement and liability waiver. Delivery and pickup is $95 for your group, paid to Ophir. Nothing is charged yet: Casey confirms the shop, the price and your delivery window by email first. Cancel up to 14 days before you arrive for a full refund.</p><p class="form-status" role="status" aria-live="polite"></p></div>
       </form>
@@ -2237,7 +2239,7 @@ GEAR_JS = """
     fetch('/api/gear?t='+encodeURIComponent(tok)).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
       var nice=function(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})};
       f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
-      document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets set up by our partner shop and waiting where you\\'re staying for '+f.dates.value+'.';
+      document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets set up by our partner shop and delivered to where you\\'re staying for '+f.dates.value+'.';
       while(party.children.length<Math.min(j.skiers||1,15))row();
       var pl=(j.charges||[]);if(pl.length&&j.status!=='cancelled'){var pw=document.getElementById('pay'),pst=document.getElementById('pay-st');pw.hidden=false;
         document.getElementById('pay-list').innerHTML=pl.map(function(c){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)"><div><b>'+esc(c.title)+'</b>'+(c.note?'<br><span style="color:var(--muted)">'+esc(c.note)+'</span>':'')+'</div><div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px">$'+(c.cents/100).toFixed(2)+'</span>'+(c.status==='paid'?'<span class="pill">Paid</span>':'<button type="button" class="btn btn-rust" data-pay="'+esc(c.key)+'">Confirm and pay</button>')+'</div></div>'}).join('');
@@ -2257,7 +2259,7 @@ GEAR_JS = """
           parts[1].hidden=true;document.getElementById('g-form').hidden=true;cst.textContent='Your gear order is cancelled. A confirmation is on its way to your email.'}
         catch(err){cst.textContent=err.message||'Something went wrong. Please text Casey at 970-779-8992.';cst.classList.add('err');b2.disabled=false}};
     }).catch(function(){})}
-  if(q.get('n')){document.getElementById('g-intro').textContent=q.get('n').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets set up by our partner shop and waiting where you\\'re staying'+(q.get('d')?' for '+q.get('d'):'')+'.'}
+  if(q.get('n')){document.getElementById('g-intro').textContent=q.get('n').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets set up by our partner shop and delivered to where you\\'re staying'+(q.get('d')?' for '+q.get('d'):'')+'.'}
   function opt(a){return a.map(function(x){return '<option>'+x+'</option>'}).join('')}
   function row(){n++;var i=n,d=document.createElement('div');d.className='sk';d.innerHTML=
     '<h3>Skier '+i+'<button type="button" aria-label="Remove skier '+i+'">Remove</button></h3>'+

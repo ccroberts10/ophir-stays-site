@@ -143,7 +143,8 @@ export const OFFERS = {
   addon_midclean: { title: 'Mid-stay clean', price: '$195', cents: 19500, blurb: 'Fresh linens and towels, a full clean and a restock, halfway through.' },
   addon_early: { title: 'Early check-in', price: '$95', cents: 9500, blurb: 'In the door by noon, when the calendar allows.' },
   addon_late: { title: 'Late checkout', price: '$95', cents: 9500, blurb: 'Stay until 1pm, when the calendar allows.' },
-  addon_gear: { title: 'Skis or bikes, fitted and delivered', price: '$95 for up to 4 guests, $20 each after, plus rental', cents: 9500, blurb: 'Fitted at the shop, delivered and set up in the gear room, picked up when you leave.', grants: 'gear' },
+  addon_gear: { title: 'Skis and boots, delivered', price: '$95 delivery and pickup, plus rental', cents: 9500, blurb: 'Sized at the shop, delivered and set up in the gear room, picked up when you leave. 10% off rentals with our partner shop.', grants: 'gear' },
+  addon_bikes: { title: 'Bikes, fitted and delivered', price: '$95 for up to 4 bikes, $20 each after, plus rental', cents: 9500, blurb: 'Fitted at the shop, delivered to the gear room, picked up when you leave.', grants: 'gear' },
   massage: { title: 'In-home massage', price: 'Priced on request', blurb: 'A licensed therapist at the house, after a day outside.' },
   golf: { title: 'A round of golf', price: 'Priced on request', blurb: 'Tee time held, clubs and cart ready.' },
   guide: { title: 'A private guide', price: 'Priced on request', blurb: 'Fly fishing, a guided ride or a backcountry hike with a local.' },
@@ -292,7 +293,7 @@ export function priceFor(key, trip) {
   if (!o || !o.cents) return null;
   if (key === 'arranged') return { cents: arrangedCents(trip), label: o.title };
   if (key === 'basecamp') return { cents: basecampCents(trip), label: o.title };
-  if (key === 'addon_gear') return { cents: o.cents + Math.max(0, partyOf(trip) - 4) * 2000, label: o.title };
+  if (key === 'addon_bikes') return { cents: o.cents + Math.max(0, partyOf(trip) - 4) * 2000, label: o.title };
   if (key === 'private') {
     const extra = Math.max(0, nightsOf(trip) - 5) * 29500;
     const credit = trip.package === 'arranged' ? arrangedCents(trip) : trip.package === 'basecamp' ? basecampCents(trip) : 0;
@@ -337,17 +338,18 @@ export function manualForGuest(m) {
 }
 
 // ---------- Upgrade offer: packages and add-ons a guest can buy directly on /upgrade/<token> ----------
-const MENU_ORDER = ['basecamp', 'arranged', 'private', 'addon_fridge', 'addon_arrival', 'addon_gear', 'addon_midclean', 'addon_early', 'addon_late'];
+const MENU_ORDER = ['basecamp', 'arranged', 'private', 'addon_fridge', 'addon_arrival', 'addon_gear', 'addon_bikes', 'addon_midclean', 'addon_early', 'addon_late'];
 const COVERED = { // what each package already includes, so we never sell it twice
   stay: [],
-  arranged: ['arranged', 'basecamp', 'addon_gear'],
-  basecamp: ['arranged', 'basecamp', 'addon_gear'],
-  private: ['arranged', 'basecamp', 'private', 'addon_fridge', 'addon_arrival', 'addon_gear', 'addon_midclean'],
+  arranged: ['arranged', 'basecamp', 'addon_gear', 'addon_bikes'],
+  basecamp: ['arranged', 'basecamp', 'addon_gear', 'addon_bikes'],
+  private: ['arranged', 'basecamp', 'private', 'addon_fridge', 'addon_arrival', 'addon_gear', 'addon_bikes', 'addon_midclean'],
 };
 export function menuFor(trip, paid = [], home = null) {
   const covered = COVERED[trip.package] || [];
   return MENU_ORDER.filter((k) => !covered.includes(k) && !paid.includes(k))
     .filter((k) => k !== 'addon_midclean' || nightsOf(trip) >= 4)
+    .filter((k) => (k !== 'addon_gear' || winter(trip.check_in)) && (k !== 'addon_bikes' || !winter(trip.check_in))) // skis in winter, bikes the rest of the year
     .filter((k) => !(k === 'arranged' && (paid.includes('private') || paid.includes('basecamp'))))
     .filter((k) => k !== 'basecamp' || (basecampOk(home) && !paid.includes('arranged') && !paid.includes('private')))
     .map((k) => { const p = priceFor(k, trip); return { key: k, kind: k.startsWith('addon_') ? 'addon' : 'package', title: OFFERS[k].title, blurb: OFFERS[k].blurb, cents: p ? p.cents : null }; })

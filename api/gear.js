@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     }
     const row = {
       name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 40),
-      dates: clip(b.dates, 120), address: clip(b.address, 240), arrival: clip(b.arrival, 120), ski_days: clip(b.ski_days, 120), notes: clip(b.notes, 2000),
+      dates: clip(b.dates, 120), address: clip(b.address, 240), dropoff: b.dropoff === 'leave' ? 'leave' : 'meet', arrival: clip(b.arrival, 120), ski_days: clip(b.ski_days, 120), notes: clip(b.notes, 2000),
       skiers: (Array.isArray(b.skiers) ? b.skiers : []).slice(0, 15).map((s) => ({
         name: clip(s.name, 80), age: clip(s.age, 10), gear: clip(s.gear, 40), height: clip(s.height, 30), weight: clip(s.weight, 20),
         shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet, poles: !!s.poles,
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
         await db.remove('party_members', `trip_id=eq.${trip.id}`);
         await db.insert('party_members', row.skiers.map((k) => ({ trip_id: trip.id, name: k.name || 'Skier', age_group: ageGroup(k.age), height_cm: cm(k.height), weight_kg: kg(k.weight), boot_size: k.shoe || null, ski_level: k.level || null,
           notes: [k.gear, k.age ? `age ${k.age}` : '', `height ${k.height}`, k.helmet ? 'helmet' : 'no helmet', k.poles ? 'poles' : 'no poles'].filter(Boolean).join(' · ') })));
-        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: row.arrival || null, notes: [`Staying at: ${row.address}`, row.ski_days ? `Ski days: ${row.ski_days}` : '', row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
+        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: row.arrival || null, notes: [`Staying at: ${row.address}`, row.dropoff === 'leave' ? 'Delivery: leave in garage or locked space' : 'Delivery: someone will be there', row.ski_days ? `Ski days: ${row.ski_days}` : '', row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
         await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, adults: row.skiers.length, status: 'planning' });
         const waiting = (await db.select('tasks', `trip_id=eq.${trip.id}&status=eq.open&select=id,title`)).filter((k) => k.title.startsWith('Waiting on gear sizes'));
         for (const k of waiting) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     const th = (t) => `<th style="text-align:left;padding:6px 10px 6px 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F685F;border-bottom:1px solid #E7E1D6">${t}</th>`;
     const td = (t) => `<td style="padding:6px 10px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(t || '—')}</td>`;
     const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Height', 'Lb', 'Shoe', 'Level', 'Helmet', 'Poles'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, s.gear, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', s.poles ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>`;
-    const kv = [['Dates', row.dates], ['Staying at', row.address], ['Arrival', row.arrival], ['Ski days', row.ski_days], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
+    const kv = [['Dates', row.dates], ['Staying at', row.address], ['Delivery', row.dropoff === 'leave' ? 'Leave in garage or locked space (see notes)' : 'Someone will be there'], ['Arrival', row.arrival], ['Ski days', row.ski_days], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
     const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
 
     await sendEmail({

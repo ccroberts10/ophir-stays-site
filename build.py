@@ -2195,9 +2195,16 @@ gear_body = """
 
         <div class="field full" style="margin-top:20px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo or performance skis, kids' sizes, a snowboarder who wants soft boots, a gate code for delivery"></textarea></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">You don't pay anything yet. Casey confirms the shop, the price and your delivery window by email first.</p><p class="form-status" role="status" aria-live="polite"></p></div>
+        <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">You don't pay anything yet. Casey confirms the shop, the price and your delivery window by email first. Cancel up to 10 days before you arrive for a full refund.</p><p class="form-status" role="status" aria-live="polite"></p></div>
       </form>
       <div class="thanks" tabindex="-1"><svg aria-hidden="true"><use href="#summit"/></svg><h3>Thank you. We have your sizes.</h3><p style="color:var(--muted);margin:12px 0 0">Casey will email you within a day with the shop, the price and your delivery window.</p></div>
+      <div id="cancel" class="g-cancel" hidden>
+        <h3 class="display" style="font-size:24px;margin:0 0 8px">Need to cancel?</h3>
+        <p style="color:var(--muted);margin:0 0 16px">Cancel up to 10 days before you arrive for a full refund of anything you've paid.</p>
+        <div class="g-cx"><button type="button" class="btn" id="cx1">Cancel my gear order</button></div>
+        <div class="g-cx" hidden><p style="margin:0 0 12px">Cancel the gear delivery for your whole group?</p><button type="button" class="btn btn-rust" id="cx2">Yes, cancel it</button> <button type="button" class="btn" id="cx0">Keep my order</button></div>
+        <p class="form-status" id="cx-st" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 """
@@ -2211,6 +2218,7 @@ GEAR_JS = """
 .sk .chk{flex-direction:row;align-items:center;gap:10px;align-self:end;height:48px}
 .sk .chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;padding:0;border:0;accent-color:#B4572B}
 .sk .chk label{letter-spacing:.08em}
+.g-cancel{border-top:1px solid var(--line);margin-top:40px;padding-top:28px}.g-cancel .btn{margin:0 8px 8px 0}
 @media(max-width:700px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
@@ -2223,7 +2231,18 @@ GEAR_JS = """
       var nice=function(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})};
       f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
       document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\\'re staying for '+f.dates.value+'.';
-      while(party.children.length<Math.min(j.skiers||1,15))row();}).catch(function(){})}
+      while(party.children.length<Math.min(j.skiers||1,15))row();
+      var cx=document.getElementById('cancel'),parts=cx.querySelectorAll('.g-cx'),cst=document.getElementById('cx-st');
+      if(j.status==='cancelled'){document.getElementById('g-form').hidden=true;cx.hidden=false;parts[0].hidden=true;cst.textContent='This gear order is cancelled. Reply to Casey\\'s email if you\\'d like to set it back up.';return}
+      cx.hidden=false;if(!j.can_cancel){parts[0].hidden=true;cst.textContent='Your arrival is less than 10 days away. To cancel, text Casey at 970-779-8992.';}
+      if(location.hash==='#cancel')cx.scrollIntoView();
+      document.getElementById('cx1').onclick=function(){parts[0].hidden=true;parts[1].hidden=false};
+      document.getElementById('cx0').onclick=function(){parts[1].hidden=true;parts[0].hidden=false};
+      document.getElementById('cx2').onclick=async function(){var b2=this;b2.disabled=true;cst.className='form-status';cst.textContent='Cancelling…';
+        try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',t:tok})});var k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error||'');
+          parts[1].hidden=true;document.getElementById('g-form').hidden=true;cst.textContent='Your gear order is cancelled. A confirmation is on its way to your email.'}
+        catch(err){cst.textContent=err.message||'Something went wrong. Please text Casey at 970-779-8992.';cst.classList.add('err');b2.disabled=false}};
+    }).catch(function(){})}
   if(q.get('n')){document.getElementById('g-intro').textContent=q.get('n').split(' ')[0]+', tell us about each skier and we\\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\\'re staying'+(q.get('d')?' for '+q.get('d'):'')+'.'}
   function opt(a){return a.map(function(x){return '<option>'+x+'</option>'}).join('')}
   function row(){n++;var i=n,d=document.createElement('div');d.className='sk';d.innerHTML=

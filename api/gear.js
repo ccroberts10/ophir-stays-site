@@ -1,8 +1,11 @@
 // Ski gear intake at /gear. GET ?t=<token> prefills from a gear trip created in admin. POST saves the sizes:
 // with a token, onto that trip (party, answers, tasks for the calendar); without one, to "gear_requests" if it exists.
 // Either way Casey gets the sizes by email and the guest gets a confirmation.
-import { db, json, readBody, sendEmail, emailShell, esc, mtISO } from './_lib.js';
+import { db, json, readBody, sendEmail, emailShell, esc, mtISO, SITE } from './_lib.js';
 
+export const CANCEL_DAYS = 10;
+const daysUntil = (date) => Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })}T12:00:00Z`)) / 864e5);
+const POLICY = `Cancel up to ${CANCEL_DAYS} days before you arrive for a full refund.`;
 const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));
 const cm = (h) => { const s = String(h).toLowerCase(); let m = s.match(/(\d)\s*(?:ft|'|′|feet)\s*(\d{1,2})?/); if (m) return Math.round((+m[1] * 12 + (+m[2] || 0)) * 2.54);
   m = s.match(/(\d{3})\s*cm/); if (m) return +m[1]; m = s.match(/^(\d)\s*[.,]\s*(\d{1,2})$/); if (m) return Math.round((+m[1] * 12 + +m[2]) * 2.54); return null; };
@@ -17,13 +20,29 @@ export default async function handler(req, res) {
     try {
       const trip = await db.one('trips', `access_token=eq.${req.query.t}&external_id=like.GEAR-*`);
       if (!trip) return json(res, 404, { error: 'Not found' });
-      return json(res, 200, { name: trip.guest_name, email: trip.guest_email, phone: trip.guest_phone, check_in: trip.check_in, check_out: trip.check_out, skiers: trip.adults || 1 });
+      return json(res, 200, { name: trip.guest_name, email: trip.guest_email, phone: trip.guest_phone, check_in: trip.check_in, check_out: trip.check_out, skiers: trip.adults || 1, status: trip.status, can_cancel: trip.status !== 'cancelled' && daysUntil(trip.check_in) >= CANCEL_DAYS });
     } catch (e) { console.error('gear get', e); return json(res, 500, { error: 'Unavailable' }); }
   }
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
     const b = readBody(req);
     if (b.website) return json(res, 200, { ok: true }); // honeypot
+    if (b.action === 'cancel') {
+      if (!okToken(b.t)) return json(res, 400, { error: 'Invalid link' });
+      const trip = await db.one('trips', `access_token=eq.${b.t}&external_id=like.GEAR-*`);
+      if (!trip) return json(res, 404, { error: 'Not found' });
+      if (trip.status === 'cancelled') return json(res, 200, { ok: true, already: true });
+      if (daysUntil(trip.check_in) < CANCEL_DAYS) return json(res, 409, { error: `Your arrival is less than ${CANCEL_DAYS} days away, so please text Casey at 970-779-8992 or reply to his email and he'll sort it out with you.` });
+      await db.update('trips', `id=eq.${trip.id}`, { status: 'cancelled' });
+      await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open`, { status: 'cancelled' });
+      await db.insert('tasks', [{ trip_id: trip.id, title: `Cancelled: tell the shop and refund anything ${trip.guest_name} paid`, assignee: 'Casey', due_at: new Date(Date.now() + 4 * 36e5).toISOString(), created_by: 'gear', approved: true }]);
+      const first = String(trip.guest_name).split(/\s+/)[0];
+      await sendEmail({ to: process.env.OWNER_INBOX, replyTo: trip.guest_email || undefined, subject: `Gear order cancelled: ${trip.guest_name}, ${trip.check_in}`,
+        html: emailShell(`<p><strong>${esc(trip.guest_name)}</strong> cancelled their gear delivery for ${esc(trip.check_in)} to ${esc(trip.check_out)}, ${daysUntil(trip.check_in)} days before arrival. That's inside the full-refund window.</p><p>Tell the shop, and refund anything they paid in full. The trip is marked cancelled in admin.</p>`) });
+      if (trip.guest_email) await sendEmail({ to: trip.guest_email, replyTo: process.env.OWNER_INBOX, subject: 'Your gear order is cancelled',
+        html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Your ski gear delivery is cancelled. Anything you've paid will be refunded in full, and you'll see it within 5 to 10 business days.</p><p style="margin:0 0 16px">If your plans change again, just reply to this email and we'll set it back up.</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) }).catch((e) => console.error('cancel confirm', e.message));
+      return json(res, 200, { ok: true });
+    }
     const row = {
       name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 40),
       dates: clip(b.dates, 120), address: clip(b.address, 240), arrival: clip(b.arrival, 120), ski_days: clip(b.ski_days, 120), notes: clip(b.notes, 2000),
@@ -72,7 +91,7 @@ export default async function handler(req, res) {
     await sendEmail({
       to: row.email, replyTo: process.env.OWNER_INBOX,
       subject: `We have your sizes for ${row.dates}`,
-      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for all ${row.skiers.length} of you. I'm passing them to the shop now and will email you within a day with the price and your delivery window.</p>${table}<p style="margin:18px 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
+      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for all ${row.skiers.length} of you. I'm passing them to the shop now and will email you within a day with the price and your delivery window.</p>${table}<p style="margin:18px 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">${POLICY}${trip ? ` <a href="${SITE}/gear?t=${trip.access_token}#cancel" style="color:#B4572B">Manage or cancel your order</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
     }).catch((e) => console.error('gear confirm', e.message));
     return json(res, 200, { ok: true });
   } catch (e) {

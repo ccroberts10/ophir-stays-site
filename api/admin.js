@@ -103,6 +103,22 @@ export default async function handler(req, res) {
         await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: 'Your ski delivery is set', body: `Delivery confirmed: ${shop}, ${windowTxt}. $95 fee requested.`, status: 'sent', sent_at: new Date().toISOString() }]);
         return json(res, 200, { ok: true, charge: c });
       }
+      case 'trips_delete': {
+        // Permanently removes trips and everything tied to them (tasks, party, answers, itinerary, messages, charges, payments cascade).
+        const ids = (Array.isArray(b.ids) ? b.ids : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 200);
+        if (!ids.length) return json(res, 400, { error: 'Nothing selected' });
+        const inList = `(${ids.join(',')})`;
+        const paid = [
+          ...(await db.select('payments', `select=trip_id,amount_cents&status=eq.paid&trip_id=in.${inList}`)),
+          ...(await db.select('charges', `select=trip_id,amount_cents&status=eq.paid&trip_id=in.${inList}`).catch(() => [])),
+        ];
+        if (paid.length && !b.force) {
+          const total = paid.reduce((n, p) => n + (p.amount_cents || 0), 0);
+          return json(res, 200, { ok: false, paid: paid.length, total_cents: total });
+        }
+        await db.remove('trips', `id=in.${inList}`);
+        return json(res, 200, { ok: true, deleted: ids.length });
+      }
       case 'calendar_link': return json(res, 200, { url: `${SITE.replace(/^https?:/, 'webcal:')}/api/calendar?k=${await calendarToken()}`, https: `${SITE}/api/calendar?k=${await calendarToken()}` });
       case 'charge_create': {
         const t = await loadTrip(`id=eq.${b.id}`);

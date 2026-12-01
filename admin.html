@@ -15,7 +15,7 @@
   .a-wrap{max-width:1240px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
   .panel{background:#fff;border:1px solid var(--line);padding:22px}
   .panel h2{font-size:22px;font-weight:500;margin:0 0 14px}
-  .row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
   .row:hover b{color:var(--rust)}
   .row small{color:var(--muted)}
   .pill{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--line);white-space:nowrap;align-self:flex-start}
@@ -73,7 +73,7 @@
       </div>
       <p class="msg" id="gi-m"></p>
     </div>
-    <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div id="trips"><p class="msg">Loading…</p></div></div>
+    <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div class="tools" style="margin-bottom:12px"><button class="btn sm" id="del-tests">Select test trips</button><button class="btn sm" id="del-go" disabled>Delete selected</button></div><p class="msg" id="del-m" style="margin-bottom:10px"></p><div id="trips"><p class="msg">Loading…</p></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Team to-do</h2><div id="tasks"></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Homes</h2><p class="msg">Each home's details, access and house guide. Guests see the guide on their trip page once their plan is approved, and the door code and Wi-Fi on arrival day. Ask Ophir answers house questions from it.</p><div id="homes"><p class="msg">Loading…</p></div>
       <form id="hf" style="margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
@@ -126,10 +126,19 @@
   async function list(){var j=await api({action:'list'});tripsById={};j.trips.forEach(function(t){tripsById[t.id]=t});
     var g=j.give||{},gt=(g.trails||0)+(g.adaptive||0)+(g.housing||0),gb=document.getElementById('givebox');if(!gb){gb=document.createElement('p');gb.id='givebox';gb.className='msg';document.getElementById('trips').before(gb)}
     gb.textContent='Given back (completed stays, $10 each): $'+gt+' · Durango Trails $'+(g.trails||0)+' · Adaptive Sports $'+(g.adaptive||0)+' · Housing Solutions $'+(g.housing||0);
-    document.getElementById('trips').innerHTML=j.trips.length?j.trips.map(function(t){return '<div class="row" data-id="'+t.id+'"><div><b>'+esc(t.guest_name)+'</b><br><small>'+d(t.check_in)+'–'+d(t.check_out)+' · '+esc(t.homes?t.homes.name:(String(t.external_id||'').indexOf('GEAR-')===0?'Gear delivery':''))+' · '+esc(t.package)+' · '+esc(t.source)+'</small></div><span class="pill '+esc(t.status)+'">'+esc(t.status.replace('_',' '))+'</span></div>'}).join(''):'<p class="msg">No trips yet. Simulate a booking.</p>';
+    document.getElementById('trips').innerHTML=j.trips.length?j.trips.map(function(t){return '<div class="row" data-id="'+t.id+'"><input type="checkbox" class="del" data-del="'+t.id+'" data-test="'+(t.source==='simulated'||String(t.guest_email||'').toLowerCase()===OWNER?1:0)+'" style="width:18px;height:18px;flex:none;margin-right:10px;appearance:auto"><div style="flex:1"><b>'+esc(t.guest_name)+'</b><br><small>'+d(t.check_in)+'–'+d(t.check_out)+' · '+esc(t.homes?t.homes.name:(String(t.external_id||'').indexOf('GEAR-')===0?'Gear delivery':''))+' · '+esc(t.package)+' · '+esc(t.source)+'</small></div><span class="pill '+esc(t.status)+'">'+esc(t.status.replace('_',' '))+'</span></div>'}).join(''):'<p class="msg">No trips yet. Simulate a booking.</p>';
     document.getElementById('tasks').innerHTML=j.tasks.length?j.tasks.map(taskRow).join(''):'<p class="msg">Nothing open.</p>';}
   function taskRow(k){var t=tripsById[k.trip_id];return '<label class="task"><input type="checkbox" data-task="'+k.id+'"><span>'+esc(k.title)+'<small>'+esc(k.assignee||'')+(k.due_at?' · due '+d(k.due_at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+(t?' · '+esc(t.guest_name):'')+(k.approved?'':' · awaiting approval')+'</small></span></label>'}
-  document.getElementById('trips').onclick=function(e){var r=e.target.closest('.row');if(r)detail(r.dataset.id)};
+  document.getElementById('trips').onclick=function(e){if(e.target.classList.contains('del')){delSync();return}var r=e.target.closest('.row');if(r)detail(r.dataset.id)};
+  var OWNER='ccroberts10@gmail.com',delArmed=false;
+  function delBoxes(){return Array.prototype.slice.call(document.querySelectorAll('#trips .del'))}
+  function delSync(){delArmed=false;var n=delBoxes().filter(function(c){return c.checked}).length,b=document.getElementById('del-go');b.disabled=!n;b.textContent=n?'Delete '+n+' selected':'Delete selected';document.getElementById('del-m').textContent=''}
+  document.getElementById('del-tests').onclick=function(){delBoxes().forEach(function(c){c.checked=c.dataset.test==='1'});delSync()};
+  document.getElementById('del-go').onclick=async function(){var ids=delBoxes().filter(function(c){return c.checked}).map(function(c){return c.dataset.del}),m=document.getElementById('del-m'),b=this;if(!ids.length)return;
+    if(!delArmed){delArmed=true;b.textContent='Click again to permanently delete '+ids.length;m.textContent='This removes the trips and their tasks, answers, messages and charges. It cannot be undone.';return}
+    try{var j=await api({action:'trips_delete',ids:ids,force:delArmed==='force'});
+      if(!j.ok){delArmed='force';b.textContent='Delete anyway';m.textContent=j.paid+' paid charge'+(j.paid===1?'':'s')+' ($'+(j.total_cents/100).toFixed(2)+') on these trips. Refund in Stripe first if it was a test, then click Delete anyway.';return}
+      document.getElementById('detail').innerHTML='<p class="msg">Select a trip.</p>';await list();delSync();m.textContent='Deleted '+j.deleted+'.'}catch(err){m.textContent=err.message}};
   document.addEventListener('change',async function(e){var id=e.target.dataset&&e.target.dataset.task;if(!id)return;await api({action:'task',id:id,status:e.target.checked?'done':'open'});e.target.closest('.task').style.opacity=e.target.checked?.4:1});
   document.getElementById('cal-go').onclick=async function(){var m=document.getElementById('cal-m');try{var j=await api({action:'calendar_link'});m.innerHTML='<a class="btn sm" href="'+j.url+'">Add to Apple Calendar</a> <a class="btn sm" target="_blank" href="https://calendar.google.com/calendar/r?cid='+encodeURIComponent(j.url)+'">Add to Google Calendar</a><br><small style="word-break:break-all">'+esc(j.https)+'</small><br><small>Keep this link private. Anyone with it can see your guests and dates.</small>'}catch(err){m.textContent=err.message}};
   document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,check_in:document.getElementById('gi-ci').value,check_out:document.getElementById('gi-co').value,skiers:document.getElementById('gi-s').value});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};

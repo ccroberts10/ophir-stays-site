@@ -100,7 +100,7 @@ export function emailShell(bodyHtml) {
     <div style="border-top:1px solid #E7E1D6;margin-top:28px;padding-top:16px;font-family:Arial,sans-serif;font-size:12px;color:#6F685F;text-align:center">Ophir Stays · Durango, Colorado · ophirstays.com</div>
   </div></div>`;
 }
-const button = (href, label) => `<p style="text-align:center;margin:28px 0"><a href="${href}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">${label}</a></p>`;
+const button = (href, label) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${href}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">${label}</a></td></tr></table>`;
 const paras = (text) => String(text).split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 
 // ---------- Weather (Open-Meteo, free, no key) ----------

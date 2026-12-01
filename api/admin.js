@@ -68,7 +68,7 @@ export default async function handler(req, res) {
         const dates = `${nice(ci)} to ${nice(co)}`;
         const link = `${SITE}/gear?t=${trip.access_token}`;
         const first = name.split(/\s+/)[0];
-        const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Ski delivery</a></p>`;
+        const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Ski delivery</a></td></tr></table>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots sized by our partner shop and delivered by us to your place for ${esc(dates)}.</p>
 <p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability. It takes about three minutes, and you'll see the details of the delivery there.</p>${btn}
@@ -92,7 +92,7 @@ export default async function handler(req, res) {
         const leave = t.answers?.raw?.gear?.dropoff === 'leave';
         const link = `${SITE}/gear?t=${t.trip.access_token}#pay`;
         const first = String(t.trip.guest_name).split(/\s+/)[0];
-        const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Confirm and pay delivery fee</a></p>`;
+        const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Confirm and pay delivery fee</a></td></tr></table>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">You're all set. ${esc(shop)} has your group's sizes, and we'll deliver your gear ${esc(windowTxt)}. ${leave ? `We'll leave it where you told us, ready when you get there.` : `Someone from your group just needs to be there to receive it, and we'll text before we arrive.`}</p>
 <p style="margin:0 0 16px">You'll get an email from ${esc(shop)}, our rental partner, to pay for your rentals, with 10% off as Ophir guests, and to sign their rental agreement and liability waiver.</p>
@@ -177,7 +177,7 @@ export default async function handler(req, res) {
             <table style="width:100%;border-top:2px solid #2A2826;margin:18px 0;font-family:Arial,sans-serif"><tr>
             <td style="padding:12px 12px 0 0"><div style="font-size:11px;letter-spacing:2px;color:#6F685F">EXPECTED RENT</div><div style="font-size:30px;font-family:Georgia,serif">${money(m.rent)}</div><div style="font-size:12px;color:#6F685F">${money(m.range[0])} to ${money(m.range[1])}</div></td>
             <td style="padding:12px 0 0 12px;border-left:1px solid #E7E1D6"><div style="font-size:11px;letter-spacing:2px;color:#6F685F">THE OWNER KEEPS</div><div style="font-size:30px;font-family:Georgia,serif">${money(m.keep)}</div><div style="font-size:12px;color:#6F685F">after every fee and cost</div></td></tr></table>
-            <p style="text-align:center;margin:26px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Open the full report</a></p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Open the full report</a></td></tr></table>
             <p style="font-size:14px;color:#6F685F">The report has the month-by-month numbers, comparable homes and our terms, and saves as a PDF from the Download button.</p>
             <p>Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) });
         const [row] = await db.update('estimates', `id=eq.${e.id}`, { status: 'sent', sent_at: new Date().toISOString() });

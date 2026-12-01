@@ -1,9 +1,25 @@
-// Ski gear intake. POST from /gear -> saved to Supabase "gear_requests" (if the table exists), emailed to Casey, and confirmed to the guest.
-import { db, json, readBody, sendEmail, emailShell, esc } from './_lib.js';
+// Ski gear intake at /gear. GET ?t=<token> prefills from a gear trip created in admin. POST saves the sizes:
+// with a token, onto that trip (party, answers, tasks for the calendar); without one, to "gear_requests" if it exists.
+// Either way Casey gets the sizes by email and the guest gets a confirmation.
+import { db, json, readBody, sendEmail, emailShell, esc, mtISO } from './_lib.js';
+
+const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));
+const cm = (h) => { const s = String(h).toLowerCase(); let m = s.match(/(\d)\s*(?:ft|'|′|feet)\s*(\d{1,2})?/); if (m) return Math.round((+m[1] * 12 + (+m[2] || 0)) * 2.54);
+  m = s.match(/(\d{3})\s*cm/); if (m) return +m[1]; m = s.match(/^(\d)\s*[.,]\s*(\d{1,2})$/); if (m) return Math.round((+m[1] * 12 + +m[2]) * 2.54); return null; };
+const kg = (w) => { const n = parseFloat(w); return Number.isFinite(n) && n > 20 && n < 500 ? Math.round(n / 2.205) : null; };
+const ageGroup = (a) => { const n = parseInt(a, 10); return !Number.isFinite(n) ? 'adult' : n < 13 ? 'child' : n < 18 ? 'teen' : 'adult'; };
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    if (!okToken(req.query.t)) return json(res, 400, { error: 'Invalid link' });
+    try {
+      const trip = await db.one('trips', `access_token=eq.${req.query.t}&external_id=like.GEAR-*`);
+      if (!trip) return json(res, 404, { error: 'Not found' });
+      return json(res, 200, { name: trip.guest_name, email: trip.guest_email, phone: trip.guest_phone, check_in: trip.check_in, check_out: trip.check_out, skiers: trip.adults || 1 });
+    } catch (e) { console.error('gear get', e); return json(res, 500, { error: 'Unavailable' }); }
+  }
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   try {
     const b = readBody(req);
@@ -17,8 +33,29 @@ export default async function handler(req, res) {
       })),
     };
     if (!row.name || !row.dates || !row.address || !row.skiers.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return json(res, 400, { error: 'Missing details' });
-    let saved = true;
-    try { await db.insert('gear_requests', [row]); } catch (e) { saved = false; console.error('gear save', e.message); }
+    let saved = true, trip = null;
+    if (okToken(b.t)) {
+      try { trip = await db.one('trips', `access_token=eq.${b.t}&external_id=like.GEAR-*`); } catch (e) { console.error('gear trip', e.message); }
+    }
+    if (trip) {
+      try {
+        await db.remove('party_members', `trip_id=eq.${trip.id}`);
+        await db.insert('party_members', row.skiers.map((k) => ({ trip_id: trip.id, name: k.name || 'Skier', age_group: ageGroup(k.age), height_cm: cm(k.height), weight_kg: kg(k.weight), boot_size: k.shoe || null, ski_level: k.level || null,
+          notes: [k.gear, k.age ? `age ${k.age}` : '', `height ${k.height}`, k.helmet ? 'helmet' : 'no helmet', k.poles ? 'poles' : 'no poles'].filter(Boolean).join(' · ') })));
+        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: row.arrival || null, notes: [`Staying at: ${row.address}`, row.ski_days ? `Ski days: ${row.ski_days}` : '', row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
+        await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, adults: row.skiers.length, status: 'planning' });
+        await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear&title=like.Waiting*`, { status: 'done' });
+        const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+        const n = row.skiers.length;
+        await db.insert('tasks', [
+          { trip_id: trip.id, title: `Send ${trip.guest_name}'s gear sizes to the shop and confirm price`, assignee: 'Casey', due_at: mtISO(tomorrow, '10:00'), created_by: 'gear', approved: true },
+          { trip_id: trip.id, title: `Ski gear delivered: ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}`.slice(0, 240), assignee: 'Ski shop', due_at: mtISO(trip.check_in, '15:00'), created_by: 'gear', approved: true },
+          { trip_id: trip.id, title: `Pick up ${trip.guest_name}'s rental gear`, assignee: 'Ski shop', due_at: mtISO(trip.check_out, '10:00'), created_by: 'gear', approved: true },
+        ]);
+      } catch (e) { saved = false; console.error('gear trip save', e.message); }
+    } else {
+      try { await db.insert('gear_requests', [row]); } catch (e) { saved = false; console.error('gear save', e.message); }
+    }
 
     const th = (t) => `<th style="text-align:left;padding:6px 10px 6px 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F685F;border-bottom:1px solid #E7E1D6">${t}</th>`;
     const td = (t) => `<td style="padding:6px 10px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(t || '—')}</td>`;
@@ -29,7 +66,7 @@ export default async function handler(req, res) {
     await sendEmail({
       to: process.env.OWNER_INBOX, replyTo: row.email,
       subject: `Gear sizes: ${row.name}, ${row.skiers.length} skier${row.skiers.length === 1 ? '' : 's'}, ${row.dates}`,
-      html: emailShell(`<p><strong>${esc(row.name)}</strong> sent sizes for ski gear delivery.</p>${kvHtml}${table}<p style="color:#6F685F;font-size:13px;margin-top:18px">Reply to this email to answer them directly. Next: send the sizes to the shop, then confirm the price and delivery window.${saved ? '' : ' (Not saved to Supabase: run supabase/gear.sql.)'}</p>`),
+      html: emailShell(`<p><strong>${esc(row.name)}</strong> sent sizes for ski gear delivery.</p>${kvHtml}${table}<p style="color:#6F685F;font-size:13px;margin-top:18px">Reply to this email to answer them directly. Next: send the sizes to the shop, then confirm the price and delivery window.${trip ? (saved ? ' Added to the trip in admin and to your calendar.' : ' (Could not update the trip in admin. Check the Vercel logs.)') : (saved ? '' : ' (Not saved to Supabase: run supabase/gear.sql.)')}</p>`),
     });
     const first = row.name.split(/\s+/)[0];
     await sendEmail({

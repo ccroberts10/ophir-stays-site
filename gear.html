@@ -135,6 +135,12 @@ b.disabled=false;});})();
   var q=new URLSearchParams(location.search),f=document.getElementById('g-form'),party=document.getElementById('g-party'),st=f.querySelector('.form-status'),n=0;
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   if(q.get('n'))f.name.value=q.get('n');if(q.get('e'))f.email.value=q.get('e');if(q.get('d'))f.dates.value=q.get('d');
+  var tok=q.get('t');if(tok){var hid=document.createElement('input');hid.type='hidden';hid.name='t';hid.value=tok;f.appendChild(hid);
+    fetch('/api/gear?t='+encodeURIComponent(tok)).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      var nice=function(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})};
+      f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
+      document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', tell us about each skier and we\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\'re staying for '+f.dates.value+'.';
+      while(party.children.length<Math.min(j.skiers||1,15))row();}).catch(function(){})}
   if(q.get('n')){document.getElementById('g-intro').textContent=q.get('n').split(' ')[0]+', tell us about each skier and we\'ll have skis, boots and helmets fitted by a Durango shop and delivered to where you\'re staying'+(q.get('d')?' for '+q.get('d'):'')+'.'}
   function opt(a){return a.map(function(x){return '<option>'+x+'</option>'}).join('')}
   function row(){n++;var i=n,d=document.createElement('div');d.className='sk';d.innerHTML=

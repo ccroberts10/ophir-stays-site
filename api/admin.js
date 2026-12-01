@@ -1,6 +1,6 @@
 // Admin API for Casey. Every call needs header x-admin-key = ADMIN_PASSWORD.
 // POST { action: 'list' | 'detail' | 'approve' | 'replan' | 'simulate' | 'task' | 'resend_welcome' | 'send_upgrade' | 'preview_upgrade', ... }
-import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual } from './_lib.js';
+import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken } from './_lib.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   try {
     switch (b.action) {
       case 'list': {
-        const trips = await db.select('trips', 'select=id,guest_name,guest_email,check_in,check_out,adults,children,package,status,source,created_at,homes(name)&order=check_in.asc&limit=200');
+        const trips = await db.select('trips', 'select=id,guest_name,guest_email,check_in,check_out,adults,children,package,status,source,external_id,created_at,homes(name)&order=check_in.asc&limit=200');
         const tasks = await db.select('tasks', 'select=id,trip_id,title,assignee,due_at,status,approved&status=eq.open&order=due_at.asc&limit=300');
         // $10 per completed stay, by the guest's chosen cause (unchosen counts toward Durango Trails).
         const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
@@ -57,19 +57,29 @@ export default async function handler(req, res) {
       }
       case 'gear_invite': {
         const name = String(b.name || '').trim().slice(0, 120), email = String(b.email || '').trim().toLowerCase().slice(0, 160);
-        const dates = String(b.dates || '').trim().slice(0, 80), skiers = Math.min(Math.max(parseInt(b.skiers, 10) || 1, 1), 15);
+        const ci = String(b.check_in || ''), co = String(b.check_out || ''), skiers = Math.min(Math.max(parseInt(b.skiers, 10) || 1, 1), 15);
         if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Add a name and a valid email' });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ci) || !/^\d{4}-\d{2}-\d{2}$/.test(co) || co <= ci) return json(res, 400, { error: 'Add arrival and departure dates' });
+        const [trip] = await db.insert('trips', [{ home_id: null, source: 'direct', external_id: `GEAR-${Date.now().toString(36)}`, guest_name: name, guest_email: email,
+          guest_phone: String(b.phone || '').trim().slice(0, 40) || null, check_in: ci, check_out: co, adults: skiers, children: 0, package: 'stay', status: 'booked' }]);
+        const inTwo = new Date(Date.now() + 2 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+        await db.insert('tasks', [{ trip_id: trip.id, title: `Waiting on gear sizes from ${name}`, assignee: 'Casey', due_at: mtISO(inTwo, '12:00'), created_by: 'gear', approved: true }]);
+        const nice = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+        const dates = `${nice(ci)} to ${nice(co)}`;
+        const link = `${SITE}/gear?t=${trip.access_token}`;
         const first = name.split(/\s+/)[0];
-        const link = `${SITE}/gear?${new URLSearchParams({ n: name, e: email, d: dates, s: String(skiers) })}`;
         const btn = `<p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#B4572B;color:#fff;text-decoration:none;padding:14px 26px;font-family:Arial,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase">Size your group</a></p>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place${dates ? ` for ${esc(dates)}` : ''}, so they're ready when you arrive.</p>
+<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place for ${esc(dates)}, so they're ready when you arrive.</p>
 <p style="margin:0 0 16px">To size everyone, I need a few details for each skier: height, weight, shoe size, age and ability. It takes about three minutes.</p>${btn}
 <p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
-        await sendEmail({ to: email, subject: dates ? `Your ski gear for ${dates}` : 'Your ski gear in Durango', html, replyTo: process.env.OWNER_INBOX });
-        return json(res, 200, { ok: true, link });
+        const subject = `Your ski gear for ${dates}`;
+        await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });
+        await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject, body: 'Gear intake invite with sizing link', status: 'sent', sent_at: new Date().toISOString() }]);
+        return json(res, 200, { ok: true, id: trip.id, link });
       }
+      case 'calendar_link': return json(res, 200, { url: `${SITE.replace(/^https?:/, 'webcal:')}/api/calendar?k=${await calendarToken()}`, https: `${SITE}/api/calendar?k=${await calendarToken()}` });
       case 'charge_create': {
         const t = await loadTrip(`id=eq.${b.id}`);
         if (!t) return json(res, 404, { error: 'Not found' });

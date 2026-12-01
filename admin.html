@@ -55,12 +55,19 @@
       <p class="msg" id="sm">Creates a fake Airbnb-style booking. The welcome email goes to your inbox.</p>
     </div>
     <div class="panel" style="margin-bottom:24px">
+      <h2>Your calendar</h2>
+      <p class="msg" style="margin-bottom:12px">Every stay, gear delivery and open task, with alerts a day before and an hour before. Subscribe once on your phone and it stays up to date. A summary of the day also arrives by email each morning.</p>
+      <div class="tools"><button class="btn btn-rust sm" id="cal-go">Get my calendar link</button></div>
+      <p class="msg" id="cal-m"></p>
+    </div>
+    <div class="panel" style="margin-bottom:24px">
       <h2>Send a gear intake</h2>
-      <p class="msg" style="margin-bottom:12px">For guests who only want skis and boots delivered. Sends a branded email with a link where they enter each skier's sizes. Their answers come to your inbox.</p>
+      <p class="msg" style="margin-bottom:12px">For guests who aren't in an Ophir home but want skis and boots delivered. Creates a gear trip below, adds it to your calendar, and emails the guest a link to enter each skier's sizes.</p>
       <div class="tools">
         <div class="field"><label for="gi-n">Guest name</label><input id="gi-n" placeholder="Monica Hirschler"></div>
         <div class="field"><label for="gi-e">Email</label><input id="gi-e" type="email"></div>
-        <div class="field"><label for="gi-d">Dates</label><input id="gi-d" placeholder="March 15 to 20"></div>
+        <div class="field"><label for="gi-ci">Arrives</label><input id="gi-ci" type="date"></div>
+        <div class="field"><label for="gi-co">Leaves</label><input id="gi-co" type="date"></div>
         <div class="field" style="min-width:90px"><label for="gi-s">Skiers</label><input id="gi-s" type="number" min="1" max="15" value="4"></div>
         <button class="btn btn-rust sm" id="gi-go">Send email</button>
       </div>
@@ -119,12 +126,13 @@
   async function list(){var j=await api({action:'list'});tripsById={};j.trips.forEach(function(t){tripsById[t.id]=t});
     var g=j.give||{},gt=(g.trails||0)+(g.adaptive||0)+(g.housing||0),gb=document.getElementById('givebox');if(!gb){gb=document.createElement('p');gb.id='givebox';gb.className='msg';document.getElementById('trips').before(gb)}
     gb.textContent='Given back (completed stays, $10 each): $'+gt+' · Durango Trails $'+(g.trails||0)+' · Adaptive Sports $'+(g.adaptive||0)+' · Housing Solutions $'+(g.housing||0);
-    document.getElementById('trips').innerHTML=j.trips.length?j.trips.map(function(t){return '<div class="row" data-id="'+t.id+'"><div><b>'+esc(t.guest_name)+'</b><br><small>'+d(t.check_in)+'–'+d(t.check_out)+' · '+esc(t.homes?t.homes.name:'')+' · '+esc(t.package)+' · '+esc(t.source)+'</small></div><span class="pill '+esc(t.status)+'">'+esc(t.status.replace('_',' '))+'</span></div>'}).join(''):'<p class="msg">No trips yet. Simulate a booking.</p>';
+    document.getElementById('trips').innerHTML=j.trips.length?j.trips.map(function(t){return '<div class="row" data-id="'+t.id+'"><div><b>'+esc(t.guest_name)+'</b><br><small>'+d(t.check_in)+'–'+d(t.check_out)+' · '+esc(t.homes?t.homes.name:(String(t.external_id||'').indexOf('GEAR-')===0?'Gear delivery':''))+' · '+esc(t.package)+' · '+esc(t.source)+'</small></div><span class="pill '+esc(t.status)+'">'+esc(t.status.replace('_',' '))+'</span></div>'}).join(''):'<p class="msg">No trips yet. Simulate a booking.</p>';
     document.getElementById('tasks').innerHTML=j.tasks.length?j.tasks.map(taskRow).join(''):'<p class="msg">Nothing open.</p>';}
   function taskRow(k){var t=tripsById[k.trip_id];return '<label class="task"><input type="checkbox" data-task="'+k.id+'"><span>'+esc(k.title)+'<small>'+esc(k.assignee||'')+(k.due_at?' · due '+d(k.due_at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+(t?' · '+esc(t.guest_name):'')+(k.approved?'':' · awaiting approval')+'</small></span></label>'}
   document.getElementById('trips').onclick=function(e){var r=e.target.closest('.row');if(r)detail(r.dataset.id)};
   document.addEventListener('change',async function(e){var id=e.target.dataset&&e.target.dataset.task;if(!id)return;await api({action:'task',id:id,status:e.target.checked?'done':'open'});e.target.closest('.task').style.opacity=e.target.checked?.4:1});
-  document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,dates:document.getElementById('gi-d').value,skiers:document.getElementById('gi-s').value});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.'}catch(err){m.textContent=err.message}};
+  document.getElementById('cal-go').onclick=async function(){var m=document.getElementById('cal-m');try{var j=await api({action:'calendar_link'});m.innerHTML='<a class="btn sm" href="'+j.url+'">Add to Apple Calendar</a> <a class="btn sm" target="_blank" href="https://calendar.google.com/calendar/r?cid='+encodeURIComponent(j.url)+'">Add to Google Calendar</a><br><small style="word-break:break-all">'+esc(j.https)+'</small><br><small>Keep this link private. Anyone with it can see your guests and dates.</small>'}catch(err){m.textContent=err.message}};
+  document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,check_in:document.getElementById('gi-ci').value,check_out:document.getElementById('gi-co').value,skiers:document.getElementById('gi-s').value});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   document.getElementById('sim').onclick=async function(){var m=document.getElementById('sm');m.textContent='Creating booking and writing the welcome email…';try{var j=await api({action:'simulate',package:document.getElementById('pk').value,days_out:document.getElementById('dd').value});m.innerHTML='Done. Check your inbox, or <a href="'+j.link+'" target="_blank">open the guest page</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   async function detail(id){var el=document.getElementById('detail');el.innerHTML='<p class="msg">Loading…</p>';
     try{var j=await api({action:'detail',id:id}),t=j.trip,a=j.answers||{};var days={};j.itinerary.forEach(function(i){(days[i.day]=days[i.day]||[]).push(i)});

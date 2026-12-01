@@ -442,10 +442,53 @@ export async function runUpgradeOffers() {
   const trips = await db.select('trips', `status=neq.cancelled&created_at=lte.${cutoff}&check_in=gte.${soon}&guest_email=not.is.null&order=created_at.asc&limit=40`);
   let sent = 0;
   for (const trip of trips) {
+    if (isGearTrip(trip)) continue; // gear-only guests aren't staying in an Ophir home
     const done = await db.select('messages', `trip_id=eq.${trip.id}&subject=eq.Upgrade%20offer&select=id&limit=1`);
     if (done.length) continue;
     try { const home = trip.home_id ? await db.one('homes', `id=eq.${trip.home_id}`) : null; const r = await sendUpgradeOffer(trip, home); if (r.sent) sent++; }
     catch (e) { console.error('upgrade offer', trip.id, e.message); }
   }
   return sent;
+}
+
+// ---------- Gear-only trips, calendar feed and daily agenda ----------
+// A gear-only trip is a guest who isn't staying in an Ophir home but wants ski gear delivered. It lives in "trips"
+// with no home and an external_id starting GEAR-, so it shows in admin, the calendar and the agenda, but never gets upgrade offers.
+export const isGearTrip = (trip) => String(trip?.external_id || '').startsWith('GEAR-');
+
+// ISO timestamp for a Durango wall-clock time on a date, with the right MST/MDT offset.
+export function mtISO(date, hhmm = '09:00') {
+  const probe = new Date(`${date}T12:00:00Z`);
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', timeZoneName: 'shortOffset' }).formatToParts(probe).find((p) => p.type === 'timeZoneName').value; // GMT-6
+  const h = parseInt(off.replace('GMT', ''), 10) || -7;
+  return `${date}T${hhmm}:00${h < 0 ? '-' : '+'}${String(Math.abs(h)).padStart(2, '0')}:00`;
+}
+
+export async function calendarToken() {
+  const data = new TextEncoder().encode(`ophir-calendar:${env('ADMIN_PASSWORD')}`);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+// Morning email to Casey: open tasks due today or tomorrow, plus arrivals and departures. Sent by the daily cron.
+export async function sendDailyAgenda() {
+  const fmtD = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  const today = fmtD(new Date()), tomorrow = fmtD(new Date(Date.now() + 864e5));
+  const end = mtISO(tomorrow, '23:59');
+  const [tasks, arrivals, departures] = await Promise.all([
+    db.select('tasks', `status=eq.open&due_at=lte.${encodeURIComponent(end)}&order=due_at.asc&limit=50`),
+    db.select('trips', `status=neq.cancelled&check_in=gte.${today}&check_in=lte.${tomorrow}&order=check_in.asc`),
+    db.select('trips', `status=neq.cancelled&check_out=gte.${today}&check_out=lte.${tomorrow}&order=check_out.asc`),
+  ]);
+  if (!tasks.length && !arrivals.length && !departures.length) return { skipped: true };
+  const t = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const li = (s) => `<li style="margin:0 0 8px">${s}</li>`;
+  const sec = (h, items) => items.length ? `<p style="margin:18px 0 6px;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B4572B">${h}</p><ul style="padding-left:18px;margin:0">${items.join('')}</ul>` : '';
+  const html = emailShell(`<p style="margin:0 0 6px">Good morning. Here's what's on for today and tomorrow.</p>`
+    + sec('Due', tasks.map((k) => li(`${esc(k.title)} <span style="color:#6F685F">· ${t(k.due_at)}${new Date(k.due_at) < new Date() ? ' · overdue' : ''}</span>`)))
+    + sec('Arriving', arrivals.map((x) => li(`${esc(x.guest_name)} <span style="color:#6F685F">· ${x.check_in}${isGearTrip(x) ? ' · gear delivery' : ''}</span>`)))
+    + sec('Leaving', departures.map((x) => li(`${esc(x.guest_name)} <span style="color:#6F685F">· ${x.check_out}${isGearTrip(x) ? ' · gear pickup' : ''}</span>`)))
+    + `<p style="margin:22px 0 0;font-size:14px"><a href="${SITE}/admin" style="color:#B4572B">Open admin</a></p>`);
+  await sendEmail({ to: env('OWNER_INBOX'), subject: `Ophir today: ${tasks.length} due, ${arrivals.length} arriving`, html });
+  return { sent: true };
 }

@@ -72,7 +72,7 @@ export default async function handler(req, res) {
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots fitted by a Durango shop and delivered to your place for ${esc(dates)}, so they're ready when you arrive.</p>
 <p style="margin:0 0 16px">To size everyone, I need a few details for each skier: height, weight, shoe size, age and ability. It takes about three minutes.</p>${btn}
-<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Our guests get 10% off the shop's rental rates. Delivery and pickup is $75 for your group, paid to Ophir once I confirm everything. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
+<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Our partner shop gives Ophir guests 10% off rentals. Delivery and pickup is $95 for your group, paid to Ophir once I confirm everything. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
         const subject = `Your ski gear for ${dates}`;
         await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });

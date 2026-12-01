@@ -4,7 +4,7 @@
 import { db, json, readBody, sendEmail, emailShell, esc, mtISO, SITE } from './_lib.js';
 
 export const CANCEL_DAYS = 14;
-export const DELIVERY_FEE = 75; // dollars per group, delivery and pickup, paid to Ophir
+export const DELIVERY_FEE = 95; // dollars per group, delivery and pickup, paid to Ophir
 const daysUntil = (date) => Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' })}T12:00:00Z`)) / 864e5);
 const POLICY = `Cancel up to ${CANCEL_DAYS} days before you arrive for a full refund.`;
 const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));

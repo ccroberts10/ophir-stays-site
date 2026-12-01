@@ -141,6 +141,7 @@ b.disabled=false;});})();
 .sk .chk{flex-direction:row;align-items:center;gap:10px;align-self:end;height:48px}
 .sk .chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;padding:0;border:0;accent-color:#B4572B}
 .sk .chk label{letter-spacing:.08em}
+.sk .ht{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk .ht select{min-width:0;padding:0 28px 0 12px}
 .g-cancel{border-top:1px solid var(--line);margin-top:40px;padding-top:28px}.g-cancel .btn{margin:0 8px 8px 0}
 @media(max-width:700px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -180,7 +181,7 @@ b.disabled=false;});})();
     '<div class="field w2"><label for="s'+i+'n">Name</label><input id="s'+i+'n" data-k="name" required></div>'+
     '<div class="field"><label for="s'+i+'a">Age</label><input id="s'+i+'a" data-k="age" inputmode="numeric" placeholder="42"></div>'+
     '<div class="field"><label for="s'+i+'g">Rents</label><select id="s'+i+'g" data-k="gear">'+opt(['Skis and boots','Snowboard and boots','Boots only','Skis only'])+'</select></div>'+
-    '<div class="field"><label for="s'+i+'h">Height</label><input id="s'+i+'h" data-k="height" placeholder="5 ft 10 in" required></div>'+
+    '<div class="field w2"><label for="s'+i+'h">Height</label><div class="ht"><select id="s'+i+'h" data-ft required aria-label="Feet"><option value="">ft</option>'+[3,4,5,6,7].map(function(v){return '<option value="'+v+'">'+v+' ft</option>'}).join('')+'</select><select data-in aria-label="Inches"><option value="0">0 in</option>'+[1,2,3,4,5,6,7,8,9,10,11].map(function(v){return '<option value="'+v+'">'+v+' in</option>'}).join('')+'</select></div></div>'+
     '<div class="field"><label for="s'+i+'w">Weight (lb)</label><input id="s'+i+'w" data-k="weight" inputmode="numeric" placeholder="165" required></div>'+
     '<div class="field"><label for="s'+i+'b">Shoe size (US)</label><input id="s'+i+'b" data-k="shoe" placeholder="Men\'s 10" required></div>'+
     '<div class="field"><label for="s'+i+'l">Ability</label><select id="s'+i+'l" data-k="level">'+opt(['Beginner','Intermediate','Advanced','Expert'])+'</select></div>'+
@@ -194,7 +195,7 @@ b.disabled=false;});})();
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
     if(miss.length){st.textContent='Please fill in the highlighted details, including height, weight and shoe size for every skier.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
-    var body=Object.fromEntries(new FormData(f));body.skiers=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});return o});
+    var body=Object.fromEntries(new FormData(f));body.skiers=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});o.height=d.querySelector('[data-ft]').value+' ft '+d.querySelector('[data-in]').value+' in';return o});
     var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
     try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;
       var bx=document.getElementById('g-box');bx.classList.add('sent');bx.querySelector('.thanks').focus();window.scrollTo({top:0,behavior:'smooth'});

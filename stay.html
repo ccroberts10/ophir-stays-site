@@ -55,49 +55,86 @@
 </header>
 <main id="main">
 
-  <section class="center" style="padding-bottom:40px">
+  <section class="center" style="padding-bottom:36px">
     <div class="wrap narrow reveal">
       <p class="eyebrow">Your Stay</p>
       <h1 class="display">Every Ophir stay comes with a local host.</h1>
       <hr class="rule">
-      <p class="lead">The home is ready when you arrive, and a local answers your texts. Add as much of the trip as you want us to handle, for one fee that covers your whole group.</p>
+      <p class="lead">Add anything else in a tap: skis waiting at the house, a guide for the high country, a stocked fridge. Or let us plan all of it.</p>
+      <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#menu">Build my trip</a> <a class="btn" href="#packages">See the packages</a></p>
     </div>
   </section>
 
-  <section class="tint" id="packages" style="padding-top:clamp(44px,5vw,72px)">
+  <section id="menu" style="padding-top:24px">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:28px">
+        <p class="eyebrow">Add to your trip</p>
+        <h2 class="display">Pick what you want. We handle the rest.</h2>
+      </div>
+      <div class="season-tabs" role="tablist" aria-label="Season"><button role="tab" aria-selected="true" data-season="all">Everything</button><button role="tab" aria-selected="false" data-season="winter">Winter</button><button role="tab" aria-selected="false" data-season="summer">Summer</button></div><div class="xp-grid"><article class="xp" data-season="winter"><div class="xp-img"><img src="/assets/photos/menu/skis.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>Skis and boots, delivered</h3><p>Sized at our partner shop and waiting at the house. 10% off rentals.</p><div class="xp-foot"><span class="xp-price">$95 + rental</span><button class="add" type="button" data-add="skis" data-title="Skis and boots, delivered" data-cents="9500" data-price="$95 + rental"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="winter"><div class="xp-img"><img src="/assets/photos/menu/backcountry.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>A guided backcountry ski day</h3><p>San Juan powder with a certified, permitted guide.</p><div class="xp-foot"><span class="xp-price">Priced on request</span><button class="add" type="button" data-add="backcountry" data-title="A guided backcountry ski day" data-cents="0" data-price="Priced on request"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="summer"><div class="xp-img"><img src="/assets/photos/menu/bikes.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>Bikes, fitted and delivered</h3><p>Fitted at our partner shop and delivered to the house.</p><div class="xp-foot"><span class="xp-price">$95 for up to 4 + rental</span><button class="add" type="button" data-add="bikes" data-title="Bikes, fitted and delivered" data-cents="9500" data-price="$95 for up to 4 + rental"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="summer"><div class="xp-img"><img src="/assets/photos/menu/guide.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>A guided high-country ride</h3><p>San Juan singletrack with a local guide, shuttle booked.</p><div class="xp-foot"><span class="xp-price">Priced on request</span><button class="add" type="button" data-add="guide" data-title="A guided high-country ride" data-cents="0" data-price="Priced on request"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="summer"><div class="xp-img"><img src="/assets/photos/menu/fishing.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>Fly fishing the Animas</h3><p>A half or full day on the river with a local guide.</p><div class="xp-foot"><span class="xp-price">Priced on request</span><button class="add" type="button" data-add="fishing" data-title="Fly fishing the Animas" data-cents="0" data-price="Priced on request"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="summer"><div class="xp-img"><img src="/assets/photos/menu/golf.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>A round of golf</h3><p>Tee time held, clubs and cart ready.</p><div class="xp-foot"><span class="xp-price">Priced on request</span><button class="add" type="button" data-add="golf" data-title="A round of golf" data-cents="0" data-price="Priced on request"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="all"><div class="xp-img"><img src="/assets/photos/menu/fridge.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>Fridge stocked</h3><p>Your grocery list, shopped the morning you arrive.</p><div class="xp-foot"><span class="xp-price">$95 + groceries</span><button class="add" type="button" data-add="fridge" data-title="Fridge stocked" data-cents="9500" data-price="$95 + groceries"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="all"><div class="xp-img"><img src="/assets/photos/menu/arrival.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>Arrival setup</h3><p>Fire laid, wine chosen, flowers on the table.</p><div class="xp-foot"><span class="xp-price">$95 + wine</span><button class="add" type="button" data-add="arrival" data-title="Arrival setup" data-cents="9500" data-price="$95 + wine"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article><article class="xp" data-season="all"><div class="xp-img"><img src="/assets/photos/menu/massage.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>In-home massage</h3><p>A licensed therapist at the house after a day outside.</p><div class="xp-foot"><span class="xp-price">Priced on request</span><button class="add" type="button" data-add="massage" data-title="In-home massage" data-cents="0" data-price="Priced on request"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div></article></div><div class="sm-row"><div class="sm-item"><b>Mid-stay clean</b><span>$195</span><button class="add add-sm" type="button" data-add="midclean" data-title="Mid-stay clean" data-cents="19500" data-price="$195"><span class="a1">Add</span><span class="a2">Added</span></button></div><div class="sm-item"><b>Early check-in</b><span>$95</span><button class="add add-sm" type="button" data-add="early" data-title="Early check-in" data-cents="9500" data-price="$95"><span class="a1">Add</span><span class="a2">Added</span></button></div><div class="sm-item"><b>Late checkout</b><span>$95</span><button class="add add-sm" type="button" data-add="late" data-title="Late checkout" data-cents="9500" data-price="$95"><span class="a1">Add</span><span class="a2">Added</span></button></div></div>
+      <p class="fine center" style="margin-top:22px">The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.</p>
+    </div>
+  </section>
+
+  <section class="tint" id="packages">
     <div class="wrap">
       <div class="center reveal" style="margin-bottom:36px">
-        <p class="eyebrow">Packages</p>
-        <h2 class="display">Four ways to stay.</h2>
+        <p class="eyebrow">Or let us handle all of it</p>
+        <h2 class="display">Packages.</h2>
+        <p class="lead" style="margin-top:14px">One fee per booking, for your whole group.</p>
       </div>
       <div class="ladder"><div class="rung reveal"><p class="rung-n">1</p><h3>The Stay</h3><div class="rung-price"><b>Included</b><span>with every booking</span></div>
         <p class="rung-line">The home, ready, with a local host on text.</p><p class="rung-for"><span>For</span> Guests who know Durango and want a great home.</p><a class="btn rung-cta" href="/homes">See the homes</a></div><div class="rung reveal rung-feature"><p class="rung-n">2</p><h3>The Arranged Stay</h3><div class="rung-price"><b>$395</b><span>up to 6 guests · $595 for 7 to 12</span></div>
-        <p class="rung-line">We plan and book your trip.</p><p class="rung-for"><span>For</span> Families and friends who want the trip planned.</p><a class="btn btn-rust rung-cta" href="#add">Add to my trip</a></div><div class="rung reveal"><p class="rung-n">3</p><h3>Basecamp</h3><div class="rung-price"><b>$495</b><span>up to 6 guests · $795 for 7 to 12</span></div>
-        <p class="rung-line">The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.</p><p class="rung-for"><span>For</span> Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.</p><a class="link rung-more" href="/basecamp">About Basecamp</a><a class="btn btn-rust rung-cta" href="#add">Add to my trip</a></div><div class="rung reveal"><p class="rung-n">4</p><h3>The Private Stay</h3><div class="rung-price"><b>$1,950</b><span>5 nights · $295 each extra</span></div>
-        <p class="rung-line">A host handles everything.</p><p class="rung-for"><span>For</span> Anyone who wants to do nothing but enjoy it.</p><a class="btn btn-rust rung-cta" href="#add">Add to my trip</a></div></div>
-      <div class="howto reveal" id="add"><p class="eyebrow center">How to add a package</p><h2 class="display center">Add to any stay, in three steps.</h2>
-      <ol class="steps steps3"><li><h3>Book your home</h3><p>Every booking comes with The Stay: the home, ready, and a local host on text.</p></li><li><h3>Pick what to add</h3><p>Your booking email has a link to your trip page. Choose a package or a single add-on and pay in one step. Prefer to talk? Text us.</p></li><li><h3>We take it from there</h3><p>One short form for sizes and preferences. We book the rest and send your plan a week before you arrive.</p></li></ol>
-      <p class="howto-note">Add or upgrade any time before you arrive. Already booked? Use the link in your booking email, or text us at <a href="sms:+19707798992">970-779-8992</a>.</p></div>
-      <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each one includes.</h2></div>
+        <p class="rung-line">We plan and book your trip.</p><p class="rung-for"><span>For</span> Families and friends who want the trip planned.</p><button type="button" class="btn btn-rust rung-cta add" data-add="arranged"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div><div class="rung reveal"><p class="rung-n">3</p><h3>Basecamp</h3><div class="rung-price"><b>$495</b><span>up to 6 guests · $795 for 7 to 12</span></div>
+        <p class="rung-line">The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.</p><p class="rung-for"><span>For</span> Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.</p><a class="link rung-more" href="/basecamp">About Basecamp</a><button type="button" class="btn btn-rust rung-cta add" data-add="basecamp"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div><div class="rung reveal"><p class="rung-n">4</p><h3>The Private Stay</h3><div class="rung-price"><b>$1,950</b><span>5 nights · $295 each extra</span></div>
+        <p class="rung-line">A host handles everything.</p><p class="rung-for"><span>For</span> Anyone who wants to do nothing but enjoy it.</p><button type="button" class="btn btn-rust rung-cta add" data-add="private"><span class="a1">Add to my trip</span><span class="a2">Added</span></button></div></div>
+      <div class="howto reveal" id="add"><p class="eyebrow center">How it works</p><h2 class="display center">Three steps. No calls required.</h2>
+      <ol class="steps steps3"><li><h3>Pick what you want</h3><p>Tap Add to my trip on a package or anything on the menu. Your trip builds at the bottom of the screen.</p></li><li><h3>Send it to us</h3><p>Casey replies within a day with your plan, the partner prices and one link to pay.</p></li><li><h3>Arrive</h3><p>Gear in the gear room, tables held, a host on text. Change anything until the day you arrive.</p></li></ol>
+      <p class="howto-note">Already booked? Add anything from the link in your booking email, or text us at <a href="sms:+19707798992">970-779-8992</a>.</p></div>
+      <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each package includes.</h2></div>
       <div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col"><span class="lg">The Stay</span><span class="sm">Stay</span></th><th scope="col" class="us"><span class="lg">The Arranged Stay</span><span class="sm">Arranged</span></th><th scope="col"><span class="lg">Basecamp</span><span class="sm">Basecamp</span></th><th scope="col"><span class="lg">The Private Stay</span><span class="sm">Private</span></th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="5">Every stay</th></tr><tr><th scope="row">Home inspected before every arrival</th><td><span class="yes" role="img" aria-label="Included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Hotel-grade linens, robes and toiletries, and a welcome kit</th><td><span class="yes" role="img" aria-label="Included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Door code and house guide in the app</th><td><span class="yes" role="img" aria-label="Included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">A local host by text, 7am to 10pm, reply within 30 minutes</th><td><span class="yes" role="img" aria-label="Included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr class="grp"><th scope="colgroup" colspan="5">Trip planning</th></tr><tr><th scope="row">A planning call before you arrive</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Skis, boots and bikes sized and waiting at the house (rental extra)</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Lift tickets, lessons, guides, rafting and fly fishing booked</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Dinner reservations held, and a drink per guest on us at one dinner</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Your itinerary in the app, moved when the weather moves</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Two Ophir tumblers to keep</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr class="grp"><th scope="colgroup" colspan="5">Bike and ski trips</th></tr><tr><th scope="row">A Basecamp home: bike storage, wash station, gear room and gear kit</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td></tr><tr><th scope="row">Ride and ski routes matched to each rider, with GPX files</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td></tr><tr><th scope="row">Trailhead shuttles booked (fare extra)</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td></tr><tr><th scope="row">Tailwind and recovery fuel stocked for every rider</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td></tr><tr><th scope="row">Same-day mechanical help and a 7am conditions text</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td></tr><tr class="grp"><th scope="colgroup" colspan="5">A private host</th></tr><tr><th scope="row">One host assigned to your group for the whole stay</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Fridge stocked to your list (groceries at cost)</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Fire laid, wine chosen, music on when you walk in</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Private chef, massage, sitter or airport transfer booked</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr><th scope="row">Mid-stay refresh: linens, towels, restock</th><td><span class="no" role="img" aria-label="Not included"></span></td><td class="us"><span class="no" role="img" aria-label="Not included"></span></td><td><span class="no" role="img" aria-label="Not included"></span></td><td><span class="yes" role="img" aria-label="Included"></span></td></tr><tr class="price-row"><th scope="row">Price, per stay</th><td><b>Included</b></td><td class="us"><b>$395</b><small>$595 for 7+</small></td><td><b>$495</b><small>$795 for 7+</small></td><td><b>$1,950</b><small>up to 5 nights</small></td></tr></tbody></table></div>
       <div class="money reveal">
-        <p><b>Per stay</b> means one fee per booking, for your whole group.</p>
         <p>The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.</p>
         <p>Upgrade any time before you arrive. Cancel a package up to 14 days before arrival for a full refund.</p>
       </div>
-      <div class="addons reveal">
-        <p class="eyebrow" style="text-align:center">Or add a single touch to any stay</p>
-        <div class="addon-row">
-          <div><b>Fridge stocked</b><span>$95 plus groceries</span></div>
-          <div><b>Arrival setup</b><span>Fire laid, wine chosen, flowers · $95 plus wine</span></div>
-          <div><b>Skis and boots delivered</b><span>Delivery and pickup · $95, plus rental at 10% off</span></div>
-          <div><b>Bikes fitted and delivered</b><span>$95 for up to 4 bikes, $20 each after, plus rental</span></div>
-          <div><b>Mid-stay clean</b><span>Fresh linens, full clean, restock · $195</span></div>
-          <div><b>Early check-in or late checkout</b><span>When the calendar allows · $95 each</span></div>
-        </div>
+    </div>
+  </section>
+
+  <section class="tint" id="request">
+    <div class="wrap split top">
+      <div class="reveal">
+        <p class="eyebrow">Your trip</p>
+        <h2 class="display">Send us your list.</h2>
+        <p class="lead">Casey replies within a day with your plan, the partner prices and one link to pay. Nothing is charged until you say yes.</p>
+        <div class="triplist" id="triplist"><p class="empty">Nothing added yet. Tap <b>Add to my trip</b> on anything above.</p></div>
+        <p class="fine">Prices for skis, bikes, guides and groceries are the shop's own, with no markup.</p>
+      </div>
+      <div class="reveal" id="rq-box">
+        <form class="form" id="rq-form" novalidate>
+          <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="r-size">Group size</label><select id="r-size" name="group_size"><option>1 to 2</option><option selected>3 to 6</option><option>7 to 12</option><option>13 or more</option></select></div>
+          <div class="field full"><label for="r-where">Where you're staying</label><select id="r-where" name="where"><option value="ophir_new">An Ophir home (I'd like to book one)</option><option value="ophir_booked">An Ophir home I've already booked</option><option value="elsewhere">Somewhere else in Durango</option></select><span class="hint" id="r-where-hint" hidden>Packages come with an Ophir home. Single add-ons like ski delivery work wherever you stay.</span></div>
+          <div class="field full"><label for="r-dates">Dates</label><input id="r-dates" name="dates" placeholder="Arrival and departure, or a month and how many nights" required></div>
+          <div class="field full"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Kids, dietary needs, the ride or run you have in mind"></textarea></div>
+          <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="field full"><button class="btn btn-rust" type="submit">Send my trip</button><p class="form-status" role="status" aria-live="polite"></p></div>
+        </form>
+        <div class="thanks" tabindex="-1"><h3>Thank you.</h3><p style="color:var(--muted);margin-top:8px">Your trip is with Casey. Expect your plan and prices within a day.</p></div>
       </div>
     </div>
   </section>
+  <div class="tripbar" id="tripbar" hidden><div class="wrap tb-in"><span class="tb-count" id="tb-count"></span><span class="tb-sum" id="tb-sum"></span><a class="btn btn-rust" href="#request">Review my trip</a></div></div>
 
   <div class="wrap" style="margin-top:clamp(48px,6vw,88px)"><div class="photo"><img src="/assets/photos/hero-fireplace.jpg" alt="A great room with the fire lit at dusk, ready for arrival" loading="lazy"></div></div>
 
@@ -174,6 +211,47 @@ var b=f.querySelector('button');b.disabled=true;
 try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});if(!r.ok)throw 0;
 st.textContent='Thank you. The next note arrives with the season.';f.email.value='';}catch(_){st.textContent='Something went wrong. Please email hello@ophirstays.com.';}
 b.disabled=false;});})();
+</script>
+<script>
+(function(){
+  var KEY='ophir-trip',list=[];
+  try{list=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){list=[]}
+  var PK={arranged:['The Arranged Stay',39500,'$395, $595 for 7 to 12'],basecamp:['Basecamp',49500,'$495, $795 for 7 to 12'],private:['The Private Stay',195000,'$1,950']};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+  function has(k){return list.some(function(i){return i.key===k})}
+  function usd(c){return '$'+(c/100).toLocaleString('en-US')}
+  function add(i){if(PK[i.key])list=list.filter(function(x){return !PK[x.key]});if(!has(i.key))list.push(i);save();render()}
+  function remove(k){list=list.filter(function(i){return i.key!==k});save();render()}
+  function fromBtn(b){var k=b.dataset.add;if(PK[k])return{key:k,title:PK[k][0],cents:PK[k][1],price:PK[k][2]};return{key:k,title:b.dataset.title,cents:+b.dataset.cents||0,price:b.dataset.price}}
+  function render(){
+    document.querySelectorAll('[data-add]').forEach(function(b){var on=has(b.dataset.add);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    var tl=document.getElementById('triplist'),bar=document.getElementById('tripbar');
+    var sum=list.reduce(function(n,i){return n+(i.cents||0)},0),extra=list.some(function(i){return !i.cents||/\+/.test(i.price)});
+    if(tl)tl.innerHTML=list.length?'<ul>'+list.map(function(i){return '<li><span><b>'+i.title+'</b><small>'+i.price+'</small></span><button type="button" data-rm="'+i.key+'" aria-label="Remove '+i.title+'">Remove</button></li>'}).join('')+'</ul><p class="tl-sum">'+(sum?'From '+usd(sum):'Priced for you')+(extra&&sum?' plus partner prices':'')+'</p>':'<p class="empty">Nothing added yet. Tap <b>Add to my trip</b> on anything above.</p>';
+    if(bar){bar.hidden=!list.length;document.getElementById('tb-count').textContent=list.length+(list.length===1?' thing':' things')+' in your trip';document.getElementById('tb-sum').textContent=sum?'From '+usd(sum)+(extra?' + partner prices':''):'Priced for you'}
+    var w=document.getElementById('r-where');if(w)document.getElementById('r-where-hint').hidden=!(w.value==='elsewhere'&&list.some(function(i){return PK[i.key]}));
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b){e.preventDefault();var k=b.dataset.add;if(has(k))remove(k);else add(fromBtn(b));return}
+    var r=e.target.closest('[data-rm]');if(r)remove(r.dataset.rm);
+    var t=e.target.closest('.season-tabs button');if(t){var s=t.dataset.season;t.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===t)});document.querySelectorAll('.xp').forEach(function(c){c.hidden=!(s==='all'||c.dataset.season===s||c.dataset.season==='all')})}});
+  var q=new URLSearchParams(location.search).get('add');if(q){var b=document.querySelector('[data-add="'+q+'"]');if(b&&!has(q))add(fromBtn(b));}
+  var w=document.getElementById('r-where');if(w)w.addEventListener('change',render);
+  // hide the bar while the request form is on screen
+  var rq=document.getElementById('request'),bar=document.getElementById('tripbar');
+  if(rq&&bar&&'IntersectionObserver' in window)new IntersectionObserver(function(es){bar.classList.toggle('away',es[0].isIntersecting)},{threshold:0}).observe(rq);
+  var f=document.getElementById('rq-form');if(f){var st=f.querySelector('.form-status');
+    f.addEventListener('submit',async function(e){e.preventDefault();st.className='form-status';
+      var miss=[].filter.call(f.querySelectorAll('[required]'),function(i){return !i.value.trim()});
+      if(miss.length){st.textContent='Please add your name, email and dates.';st.classList.add('err');miss[0].focus();return}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
+      if(!list.length&&!f.notes.value.trim()){st.textContent='Add something to your trip, or tell us what you have in mind.';st.classList.add('err');return}
+      var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+      var body=Object.fromEntries(new FormData(f));body.kind='trip';body.items=list.map(function(i){return i.title+' ('+i.price+')'});
+      try{var r=await fetch('/api/basecamp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;
+        list=[];save();render();var bx=document.getElementById('rq-box');bx.classList.add('sent');bx.querySelector('.thanks').focus();
+      }catch(_){st.textContent='Something went wrong. Please text 970-779-8992 or email casey@ophirstays.com.';st.classList.add('err');btn.disabled=false;btn.textContent='Send my trip'}});}
+  render();
+})();
 </script>
 </body>
 </html>

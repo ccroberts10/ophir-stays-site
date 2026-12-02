@@ -293,22 +293,23 @@ LADDER = [
 ]
 def rung_html(r, i, who=True, here=False):
     ln = f'<a class="link rung-more" href="{r["link"][0]}">{r["link"][1]}</a>' if r.get('link') else ''
-    add = ('#add' if here else '/stay#add')
-    ln += (f'<a class="btn btn-rust rung-cta" href="{add}">Add to my trip</a>' if r['key'] != 'stay' else '<a class="btn rung-cta" href="/homes">See the homes</a>')
+    if r['key'] == 'stay': ln += '<a class="btn rung-cta" href="/homes">See the homes</a>'
+    elif here: ln += f'<button type="button" class="btn btn-rust rung-cta add" data-add="{r["key"]}"><span class="a1">Add to my trip</span><span class="a2">Added</span></button>'
+    else: ln += f'<a class="btn btn-rust rung-cta" href="/stay?add={r["key"]}#packages">Add to my trip</a>'
     return f'''<div class="rung reveal{' rung-feature' if r['key']=='arranged' else ''}"><p class="rung-n">{i}</p><h3>{r['name']}</h3><div class="rung-price"><b>{r['price']}</b><span>{r['unit']}</span></div>
         <p class="rung-line">{r['line']}</p>{f'<p class="rung-for"><span>For</span> {r["who"]}</p>' if who else ''}{ln}</div>'''
 def ladder_html(who=True, here=False):
     return '<div class="ladder">' + ''.join(rung_html(r, i + 1, who, here) for i, r in enumerate(LADDER)) + '</div>'
 HOWTO = [
-  ('Book your home', 'Every booking comes with The Stay: the home, ready, and a local host on text.'),
-  ('Pick what to add', 'Your booking email has a link to your trip page. Choose a package or a single add-on and pay in one step. Prefer to talk? Text us.'),
-  ('We take it from there', 'One short form for sizes and preferences. We book the rest and send your plan a week before you arrive.'),
+  ('Pick what you want', 'Tap Add to my trip on a package or anything on the menu. Your trip builds at the bottom of the screen.'),
+  ('Send it to us', 'Casey replies within a day with your plan, the partner prices and one link to pay.'),
+  ('Arrive', 'Gear in the gear room, tables held, a host on text. Change anything until the day you arrive.'),
 ]
 def howto_html():
     steps = ''.join(f'<li><h3>{h}</h3><p>{t}</p></li>' for h, t in HOWTO)
-    return f'''<div class="howto reveal" id="add"><p class="eyebrow center">How to add a package</p><h2 class="display center">Add to any stay, in three steps.</h2>
+    return f'''<div class="howto reveal" id="add"><p class="eyebrow center">How it works</p><h2 class="display center">Three steps. No calls required.</h2>
       <ol class="steps steps3">{steps}</ol>
-      <p class="howto-note">Add or upgrade any time before you arrive. Already booked? Use the link in your booking email, or text us at <a href="sms:+19707798992">970-779-8992</a>.</p></div>'''
+      <p class="howto-note">Already booked? Add anything from the link in your booking email, or text us at <a href="sms:+19707798992">970-779-8992</a>.</p></div>'''
 # rows: (label, [stay, arranged, basecamp, private]); a str row is a group heading
 LADDER_ROWS = [
   'Every stay',
@@ -350,6 +351,102 @@ def ladder_table():
     prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>$795 for 7+</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
     body += f'<tr class="price-row"><th scope="row">Price, per stay</th>{prices}</tr>'
     return f'<div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+# ---- Add to your trip: one menu of experiences, a trip list, one request ----
+MENU = [
+  dict(key='skis', title='Skis and boots, delivered', line='Sized at our partner shop and waiting at the house. 10% off rentals.', price='$95 + rental', cents=9500, season='winter'),
+  dict(key='backcountry', title='A guided backcountry ski day', line='San Juan powder with a certified, permitted guide.', price='Priced on request', cents=0, season='winter'),
+  dict(key='bikes', title='Bikes, fitted and delivered', line='Fitted at our partner shop and delivered to the house.', price='$95 for up to 4 + rental', cents=9500, season='summer'),
+  dict(key='guide', title='A guided high-country ride', line='San Juan singletrack with a local guide, shuttle booked.', price='Priced on request', cents=0, season='summer'),
+  dict(key='fishing', title='Fly fishing the Animas', line='A half or full day on the river with a local guide.', price='Priced on request', cents=0, season='summer'),
+  dict(key='golf', title='A round of golf', line='Tee time held, clubs and cart ready.', price='Priced on request', cents=0, season='summer'),
+  dict(key='fridge', title='Fridge stocked', line='Your grocery list, shopped the morning you arrive.', price='$95 + groceries', cents=9500, season='all'),
+  dict(key='arrival', title='Arrival setup', line='Fire laid, wine chosen, flowers on the table.', price='$95 + wine', cents=9500, season='all'),
+  dict(key='massage', title='In-home massage', line='A licensed therapist at the house after a day outside.', price='Priced on request', cents=0, season='all'),
+]
+SMALL = [dict(key='midclean', title='Mid-stay clean', price='$195', cents=19500), dict(key='early', title='Early check-in', price='$95', cents=9500), dict(key='late', title='Late checkout', price='$95', cents=9500)]
+PKG_CENTS = {'arranged': 39500, 'basecamp': 49500, 'private': 195000}
+def menu_html(here=True):
+    def card(m):
+        btn = (f'<button class="add" type="button" data-add="{m["key"]}" data-title="{m["title"]}" data-cents="{m["cents"]}" data-price="{m["price"]}"><span class="a1">Add to my trip</span><span class="a2">Added</span></button>' if here
+               else f'<a class="add" href="/stay?add={m["key"]}#menu"><span class="a1">Add to my trip</span></a>')
+        return f'''<article class="xp" data-season="{m['season']}"><div class="xp-img"><img src="/assets/photos/menu/{m['key']}.jpg" alt="" loading="lazy" width="720" height="540"></div>
+          <div class="xp-in"><h3>{m['title']}</h3><p>{m['line']}</p><div class="xp-foot"><span class="xp-price">{m['price']}</span>{btn}</div></div></article>'''
+    small = ''.join(f'<div class="sm-item"><b>{m["title"]}</b><span>{m["price"]}</span>' + (f'<button class="add add-sm" type="button" data-add="{m["key"]}" data-title="{m["title"]}" data-cents="{m["cents"]}" data-price="{m["price"]}"><span class="a1">Add</span><span class="a2">Added</span></button>' if here else '') + '</div>' for m in SMALL)
+    tabs = '<div class="season-tabs" role="tablist" aria-label="Season"><button role="tab" aria-selected="true" data-season="all">Everything</button><button role="tab" aria-selected="false" data-season="winter">Winter</button><button role="tab" aria-selected="false" data-season="summer">Summer</button></div>' if here else ''
+    return f'''{tabs}<div class="xp-grid">{''.join(card(m) for m in MENU)}</div>{f'<div class="sm-row">{small}</div>' if here else ''}'''
+
+REQUEST_HTML = '''
+  <section class="tint" id="request">
+    <div class="wrap split top">
+      <div class="reveal">
+        <p class="eyebrow">Your trip</p>
+        <h2 class="display">Send us your list.</h2>
+        <p class="lead">Casey replies within a day with your plan, the partner prices and one link to pay. Nothing is charged until you say yes.</p>
+        <div class="triplist" id="triplist"><p class="empty">Nothing added yet. Tap <b>Add to my trip</b> on anything above.</p></div>
+        <p class="fine">Prices for skis, bikes, guides and groceries are the shop's own, with no markup.</p>
+      </div>
+      <div class="reveal" id="rq-box">
+        <form class="form" id="rq-form" novalidate>
+          <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="r-size">Group size</label><select id="r-size" name="group_size"><option>1 to 2</option><option selected>3 to 6</option><option>7 to 12</option><option>13 or more</option></select></div>
+          <div class="field full"><label for="r-where">Where you're staying</label><select id="r-where" name="where"><option value="ophir_new">An Ophir home (I'd like to book one)</option><option value="ophir_booked">An Ophir home I've already booked</option><option value="elsewhere">Somewhere else in Durango</option></select><span class="hint" id="r-where-hint" hidden>Packages come with an Ophir home. Single add-ons like ski delivery work wherever you stay.</span></div>
+          <div class="field full"><label for="r-dates">Dates</label><input id="r-dates" name="dates" placeholder="Arrival and departure, or a month and how many nights" required></div>
+          <div class="field full"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Kids, dietary needs, the ride or run you have in mind"></textarea></div>
+          <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="field full"><button class="btn btn-rust" type="submit">Send my trip</button><p class="form-status" role="status" aria-live="polite"></p></div>
+        </form>
+        <div class="thanks" tabindex="-1"><h3>Thank you.</h3><p style="color:var(--muted);margin-top:8px">Your trip is with Casey. Expect your plan and prices within a day.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="tripbar" id="tripbar" hidden><div class="wrap tb-in"><span class="tb-count" id="tb-count"></span><span class="tb-sum" id="tb-sum"></span><a class="btn btn-rust" href="#request">Review my trip</a></div></div>'''
+
+TRIP_JS = r'''
+<script>
+(function(){
+  var KEY='ophir-trip',list=[];
+  try{list=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){list=[]}
+  var PK={arranged:['The Arranged Stay',39500,'$395, $595 for 7 to 12'],basecamp:['Basecamp',49500,'$495, $795 for 7 to 12'],private:['The Private Stay',195000,'$1,950']};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+  function has(k){return list.some(function(i){return i.key===k})}
+  function usd(c){return '$'+(c/100).toLocaleString('en-US')}
+  function add(i){if(PK[i.key])list=list.filter(function(x){return !PK[x.key]});if(!has(i.key))list.push(i);save();render()}
+  function remove(k){list=list.filter(function(i){return i.key!==k});save();render()}
+  function fromBtn(b){var k=b.dataset.add;if(PK[k])return{key:k,title:PK[k][0],cents:PK[k][1],price:PK[k][2]};return{key:k,title:b.dataset.title,cents:+b.dataset.cents||0,price:b.dataset.price}}
+  function render(){
+    document.querySelectorAll('[data-add]').forEach(function(b){var on=has(b.dataset.add);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    var tl=document.getElementById('triplist'),bar=document.getElementById('tripbar');
+    var sum=list.reduce(function(n,i){return n+(i.cents||0)},0),extra=list.some(function(i){return !i.cents||/\+/.test(i.price)});
+    if(tl)tl.innerHTML=list.length?'<ul>'+list.map(function(i){return '<li><span><b>'+i.title+'</b><small>'+i.price+'</small></span><button type="button" data-rm="'+i.key+'" aria-label="Remove '+i.title+'">Remove</button></li>'}).join('')+'</ul><p class="tl-sum">'+(sum?'From '+usd(sum):'Priced for you')+(extra&&sum?' plus partner prices':'')+'</p>':'<p class="empty">Nothing added yet. Tap <b>Add to my trip</b> on anything above.</p>';
+    if(bar){bar.hidden=!list.length;document.getElementById('tb-count').textContent=list.length+(list.length===1?' thing':' things')+' in your trip';document.getElementById('tb-sum').textContent=sum?'From '+usd(sum)+(extra?' + partner prices':''):'Priced for you'}
+    var w=document.getElementById('r-where');if(w)document.getElementById('r-where-hint').hidden=!(w.value==='elsewhere'&&list.some(function(i){return PK[i.key]}));
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b){e.preventDefault();var k=b.dataset.add;if(has(k))remove(k);else add(fromBtn(b));return}
+    var r=e.target.closest('[data-rm]');if(r)remove(r.dataset.rm);
+    var t=e.target.closest('.season-tabs button');if(t){var s=t.dataset.season;t.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===t)});document.querySelectorAll('.xp').forEach(function(c){c.hidden=!(s==='all'||c.dataset.season===s||c.dataset.season==='all')})}});
+  var q=new URLSearchParams(location.search).get('add');if(q){var b=document.querySelector('[data-add="'+q+'"]');if(b&&!has(q))add(fromBtn(b));}
+  var w=document.getElementById('r-where');if(w)w.addEventListener('change',render);
+  // hide the bar while the request form is on screen
+  var rq=document.getElementById('request'),bar=document.getElementById('tripbar');
+  if(rq&&bar&&'IntersectionObserver' in window)new IntersectionObserver(function(es){bar.classList.toggle('away',es[0].isIntersecting)},{threshold:0}).observe(rq);
+  var f=document.getElementById('rq-form');if(f){var st=f.querySelector('.form-status');
+    f.addEventListener('submit',async function(e){e.preventDefault();st.className='form-status';
+      var miss=[].filter.call(f.querySelectorAll('[required]'),function(i){return !i.value.trim()});
+      if(miss.length){st.textContent='Please add your name, email and dates.';st.classList.add('err');miss[0].focus();return}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
+      if(!list.length&&!f.notes.value.trim()){st.textContent='Add something to your trip, or tell us what you have in mind.';st.classList.add('err');return}
+      var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+      var body=Object.fromEntries(new FormData(f));body.kind='trip';body.items=list.map(function(i){return i.title+' ('+i.price+')'});
+      try{var r=await fetch('/api/basecamp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;
+        list=[];save();render();var bx=document.getElementById('rq-box');bx.classList.add('sent');bx.querySelector('.thanks').focus();
+      }catch(_){st.textContent='Something went wrong. Please text 970-779-8992 or email casey@ophirstays.com.';st.classList.add('err');btn.disabled=false;btn.textContent='Send my trip'}});}
+  render();
+})();
+</script>'''
+
 
 home_body = f'''
   <section class="hero">
@@ -819,43 +916,45 @@ POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@contex
   faq_ld(STAY_FAQ)]}) + '</script>'
 
 stay_body = f'''
-  <section class="center" style="padding-bottom:40px">
+  <section class="center" style="padding-bottom:36px">
     <div class="wrap narrow reveal">
       <p class="eyebrow">Your Stay</p>
       <h1 class="display">Every Ophir stay comes with a local host.</h1>
       <hr class="rule">
-      <p class="lead">The home is ready when you arrive, and a local answers your texts. Add as much of the trip as you want us to handle, for one fee that covers your whole group.</p>
+      <p class="lead">Add anything else in a tap: skis waiting at the house, a guide for the high country, a stocked fridge. Or let us plan all of it.</p>
+      <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#menu">Build my trip</a> <a class="btn" href="#packages">See the packages</a></p>
     </div>
   </section>
 
-  <section class="tint" id="packages" style="padding-top:clamp(44px,5vw,72px)">
+  <section id="menu" style="padding-top:24px">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:28px">
+        <p class="eyebrow">Add to your trip</p>
+        <h2 class="display">Pick what you want. We handle the rest.</h2>
+      </div>
+      {menu_html()}
+      <p class="fine center" style="margin-top:22px">{MONEY}</p>
+    </div>
+  </section>
+
+  <section class="tint" id="packages">
     <div class="wrap">
       <div class="center reveal" style="margin-bottom:36px">
-        <p class="eyebrow">Packages</p>
-        <h2 class="display">Four ways to stay.</h2>
+        <p class="eyebrow">Or let us handle all of it</p>
+        <h2 class="display">Packages.</h2>
+        <p class="lead" style="margin-top:14px">{PER_STAY}</p>
       </div>
       {ladder_html(here=True)}
       {howto_html()}
-      <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each one includes.</h2></div>
+      <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each package includes.</h2></div>
       {ladder_table()}
       <div class="money reveal">
-        <p><b>Per stay</b> means {PER_STAY[0].lower()+PER_STAY[1:]}</p>
         <p>{MONEY}</p>
         <p>{CANCEL}</p>
       </div>
-      <div class="addons reveal">
-        <p class="eyebrow" style="text-align:center">Or add a single touch to any stay</p>
-        <div class="addon-row">
-          <div><b>Fridge stocked</b><span>$95 plus groceries</span></div>
-          <div><b>Arrival setup</b><span>Fire laid, wine chosen, flowers · $95 plus wine</span></div>
-          <div><b>Skis and boots delivered</b><span>Delivery and pickup · $95, plus rental at 10% off</span></div>
-          <div><b>Bikes fitted and delivered</b><span>$95 for up to 4 bikes, $20 each after, plus rental</span></div>
-          <div><b>Mid-stay clean</b><span>Fresh linens, full clean, restock · $195</span></div>
-          <div><b>Early check-in or late checkout</b><span>When the calendar allows · $95 each</span></div>
-        </div>
-      </div>
     </div>
   </section>
+{REQUEST_HTML}
 
   <div class="wrap" style="margin-top:clamp(48px,6vw,88px)">{photo('hero-fireplace', 'A great room with the fire lit at dusk, ready for arrival')}</div>
 
@@ -903,7 +1002,7 @@ stay_body = f'''
 '''
 stay_page = page('Durango Trip Planning, Ski and Bike Concierge · Ophir Stays',
                  'Skis and boots sized and waiting, bikes fitted, the fridge stocked and every table booked before you arrive. Ophir Stays packages for Durango, Colorado.',
-                 '/stay', 'stay', stay_body)
+                 '/stay', 'stay', stay_body, TRIP_JS)
 
 
 # ---------------- BASECAMP ----------------

@@ -550,3 +550,47 @@ table.ladder-table .sm{display:none}
 .howto-note{text-align:center;color:var(--muted);font-size:15.5px;margin:28px 0 0}
 .howto-note a{color:var(--charcoal)}
 @media (max-width:900px){.steps3{grid-template-columns:1fr}}
+
+/* Add to your trip: menu, toggle buttons, trip list, trip bar */
+.season-tabs{display:flex;justify-content:center;gap:6px;margin:0 0 28px;flex-wrap:wrap}
+.season-tabs button{font:inherit;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:10px 18px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.season-tabs button[aria-selected="true"]{border-color:var(--charcoal);color:var(--charcoal)}
+.xp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.xp{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.xp[hidden]{display:none}
+.xp-img{aspect-ratio:4/3;overflow:hidden;background:var(--paper)}
+.xp-img img{width:100%;height:100%;object-fit:cover}
+.xp-in{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.xp h3{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.2;margin:0}
+.xp p{margin:8px 0 18px;color:var(--muted);font-size:15.5px;line-height:1.5}
+.xp-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.xp-price{font-size:14px;letter-spacing:.04em;color:var(--charcoal);font-weight:500}
+.add{font:inherit;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;height:44px;padding:0 18px;border:1px solid var(--rust);background:#fff;color:var(--rust);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:all .15s}
+.add:hover{background:var(--rust);color:#fff}
+.add .a2{display:none}
+.add.on{background:var(--charcoal);border-color:var(--charcoal);color:#fff}
+.add.on .a1{display:none}.add.on .a2{display:inline}
+.add.on .a2::before{content:"";display:inline-block;width:10px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg);margin:0 9px 3px 0}
+.btn.add{height:46px}
+.btn.add:not(.on){background:var(--rust);color:#fff}
+.sm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:28px}
+.sm-item{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.sm-item+.sm-item{border-left:1px solid var(--line)}
+.sm-item b{font-weight:500}.sm-item span{color:var(--muted);font-size:15px;flex:1}
+.add-sm{height:38px;padding:0 14px;font-size:11px}
+@media (max-width:980px){.xp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.xp-grid{grid-template-columns:1fr}.sm-row{grid-template-columns:1fr}.sm-item+.sm-item{border-left:0;border-top:1px solid var(--line)}}
+.triplist{margin:24px 0 8px;border-top:1px solid var(--line)}
+.triplist ul{list-style:none;margin:0;padding:0}
+.triplist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.triplist li b{display:block;font-weight:500}.triplist li small{color:var(--muted);font-size:14px}
+.triplist li button{font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline}
+.triplist .empty{color:var(--muted);padding:16px 0;margin:0}
+.tl-sum{margin:14px 0 0;font-family:var(--serif);font-size:22px}
+.tripbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--charcoal);color:#ECE4D3;box-shadow:0 -10px 30px -20px rgba(0,0,0,.5);transition:transform .2s}
+.tripbar.away{transform:translateY(110%)}
+.tb-in{display:flex;align-items:center;gap:18px;min-height:68px;padding-top:10px;padding-bottom:10px}
+.tb-count{font-weight:500}.tb-sum{color:#C9BFAE;flex:1}
+.tripbar .btn{height:46px;padding:0 20px;font-size:12px}
+@media (max-width:640px){.tb-in{flex-wrap:wrap;gap:4px 12px}.tb-sum{font-size:14px}.tripbar .btn{width:100%}}
+body:has(.tripbar:not([hidden])) .site-foot{padding-bottom:110px}

@@ -1968,9 +1968,9 @@ purg_body = f"""
   <section class="center" style="padding-bottom:40px">
     <div class="wrap narrow reveal">
       <p class="eyebrow">Areas · Purgatory and Durango Mountain</p>
-      <h1 class="display">Vacation rental management at Purgatory</h1>
+      <h1 class="display">Rental management for Purgatory homeowners</h1>
       <p class="post-meta">By Casey Roberts · October 2026</p>
-      <p class="fine" style="margin-top:14px">Looking for a place to stay? <a href="/purgatory-vacation-rentals">Where to stay at Purgatory Resort</a>.</p>
+      <p class="note" style="margin-top:18px;text-align:left">Planning a ski trip instead? See <a href="/purgatory-vacation-rentals">Purgatory Resort vacation rentals: where to stay</a>, our guide to slopeside condos, mountain homes and when to book.</p>
     </div>
   </section>
   <div class="wrap">{photo('hero-ski', 'Skiers touring below the San Juan peaks near Purgatory')}</div>
@@ -2040,19 +2040,20 @@ purg_body = f"""
     </div>
   </section>
 """
-purg_page = page('Purgatory Vacation Rental Management for Owners · Ophir Stays',
-                 'Vacation rental management at Purgatory and Durango Mountain: which condos and homes can rent nightly, what they earn, and how a local manager runs them.',
+purg_page = page('Rental Management for Purgatory Homeowners · Ophir Stays',
+                 'For owners of condos and homes at Purgatory and Durango Mountain: which can rent nightly, what they earn, and how a local manager runs them.',
                  '/areas/purgatory', 'owners', purg_body, image='/assets/photos/hero-ski.jpg')
 
 # ---------------- GUEST GUIDE: PURGATORY VACATION RENTALS ----------------
 PG_FAQ = [
+ ("Are there vacation rentals at Purgatory Resort?", "Yes. Most are condos in Purgatory Village at the base of the lifts, with more in the homes and townhomes of the Durango Mountain neighborhoods above the village and in Cascade Village, about two miles north. For a big group, a home in the valley between the mountain and town gives you more space. Book holiday weeks by early fall."),
  ("How far is Purgatory from Durango?", "About 25 miles north on Highway 550, roughly 30 to 40 minutes by car in winter. Leave extra time on storm mornings; the road climbs over 2,000 feet."),
  ("Is it better to stay at Purgatory or in Durango?", "Stay at the mountain if skiing is the whole trip and you want to walk or drive five minutes to the lift. Stay in or near town if you want restaurants, the hot springs and a day or two off the slopes. Many families split it: a mountain home in the valley between the two."),
  ("When should I book a Purgatory vacation rental?", "For Christmas, New Year's, Presidents' Day and March spring break, book by early fall. January and early February are the quietest and best-value weeks of the season."),
  ("Does Ophir Stays have homes to book at Purgatory?", "Not yet. Our first homes open to guests in 2027. Join the list below and you'll hear first, with first pick of dates. Until then, we're happy to answer questions about where to stay."),
 ]
 POST_LD['/purgatory-vacation-rentals'] = '<script type="application/ld+json">' + _json.dumps({"@context":"https://schema.org","@graph":[
-  {"@type":"Article","headline":"Purgatory Resort vacation rentals: where to stay","datePublished":"2026-11-22","author":{"@type":"Person","name":"Casey Roberts","url":"https://ophirstays.com/about"},"publisher":{"@type":"Organization","name":"Ophir Stays"},"mainEntityOfPage":"https://ophirstays.com/purgatory-vacation-rentals"},
+  {"@type":"Article","headline":"Purgatory Resort vacation rentals: where to stay","datePublished":"2026-11-22","dateModified":"2026-12-02","author":{"@type":"Person","name":"Casey Roberts","url":"https://ophirstays.com/about"},"publisher":{"@type":"Organization","name":"Ophir Stays"},"mainEntityOfPage":"https://ophirstays.com/purgatory-vacation-rentals"},
   {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in PG_FAQ]}]}) + '</script>'
 pg_faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in PG_FAQ)
 pg_body = f'''
@@ -2128,7 +2129,7 @@ pg_body = f'''
   </section>
 '''
 pg_page = page('Purgatory Resort Vacation Rentals: Where to Stay (2026-27) · Ophir Stays',
-               'Where to stay at Purgatory Resort near Durango, Colorado: slopeside condos, Durango Mountain homes, Cascade Village and the valley, with what each is like and when to book.',
+               'Purgatory Resort vacation rentals compared by a local: slopeside condos at the base, Durango Mountain homes, Cascade Village and Durango, with drive times to the lifts and when to book.',
                '/purgatory-vacation-rentals', 'stay', pg_body, SIGNUP_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
 os.makedirs('areas', exist_ok=True)
 

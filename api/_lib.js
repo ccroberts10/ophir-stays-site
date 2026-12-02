@@ -155,7 +155,7 @@ export const DURANGO_NOTES = 'Durango, Colorado. Purgatory Resort is about 30 mi
 // ---------- Ski concierge: Durango Ski & Patio rates (cents). Guest pays the shop's price through Ophir; Ophir pays the shop's invoice. ----------
 export const SKI_SHOP = {
   name: 'Durango Ski & Patio', trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000,
-  rates: { basic: { adult: 3800, kid: 2700, label: 'Skis, boots and poles' }, performance: { adult: 4900, kid: 3500, label: 'Performance skis, boots and poles' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard, boots and bindings' } },
+  rates: { basic: { adult: 3800, kid: 2700, label: 'Basic ski package' }, performance: { adult: 4900, kid: 3500, label: 'Performance ski package' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard package' } },
   helmet: 800,
 };
 export function skiEstimate(skiers, days) {

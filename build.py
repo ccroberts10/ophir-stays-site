@@ -204,8 +204,28 @@ st.textContent='Thank you. The next note arrives with the season.';f.email.value
 b.disabled=false;});})();
 </script>'''
 
+# Email list band added to content pages, so every page that draws search traffic can collect an email.
+OWNER_SU_PATHS = ('/journal/switch-rental-managers-durango', '/journal/durango-short-term-rental-rules', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-home-earnings', '/areas/')
+GUEST_SU_PATHS = ('/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
+def su_band(path):
+    if 'class="su' in path: return ''
+    owner = path.startswith(OWNER_SU_PATHS)
+    if not owner and not path.startswith(GUEST_SU_PATHS): return ''
+    if owner:
+        eb, h, p_, btn, lst, src = 'For owners', "Seven things to check on your manager's statement", 'A one-page checklist from a local manager. Free, and useful even if you never call us.', 'Send me the checklist', 'owner', 'checklist'
+    else:
+        eb, h, p_, btn, lst, src = 'Coming to Durango?', 'Get first pick of dates in 2027.', 'Our homes open to guests in 2027. Join the list and hear first, plus a local\'s notes on where to ride, ski and eat. A few emails a year.', 'Join the list', 'guest', 'guest-2027'
+    fid = 'su-' + lst
+    return f'''
+  <section class="tint su-band"><div class="wrap narrow"><form class="su" data-list="{lst}" data-source="{src}:{path}" novalidate>
+    <p class="eyebrow">{eb}</p><h2 class="display" style="font-size:clamp(28px,3.4vw,40px)">{h}</h2><p>{p_}</p>
+    <div class="nl-row"><label class="sr" for="{fid}">Email</label><input id="{fid}" name="email" type="email" autocomplete="email" placeholder="Your email" required><button class="btn btn-rust" type="submit">{btn}</button></div>
+    <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="nl-status" role="status" aria-live="polite"></p></form></div></section>'''
+
 def page(title, desc, path, current, body, extra_js='', image='/assets/og.jpg'):
-    return _link_entities(head(title, desc, path, image) + masthead(current) + '\n<main id="main">\n' + body + '\n</main>\n' + FOOT + extra_js + '\n</body>\n</html>\n')
+    band = '' if 'class="su' in body else su_band(path)
+    if band and "fetch('/api/subscribe'" not in extra_js: extra_js += SIGNUP_JS
+    return _link_entities(head(title, desc, path, image) + masthead(current) + '\n<main id="main">\n' + body + band + '\n</main>\n' + FOOT + extra_js + '\n</body>\n</html>\n')
 
 def photo(name, alt, cls='photo'):
     return f'<div class="{cls}"><img src="/assets/photos/{name}.jpg" alt="{alt}" loading="lazy"></div>'

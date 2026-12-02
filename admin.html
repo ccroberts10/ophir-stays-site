@@ -77,6 +77,7 @@
     </div>
     <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div class="tools" style="margin-bottom:12px"><button class="btn sm" id="del-tests">Select test trips</button><button class="btn sm" id="del-go" disabled>Delete selected</button></div><p class="msg" id="del-m" style="margin-bottom:10px"></p><div id="trips"><p class="msg">Loading…</p></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Team to-do</h2><div id="tasks"></div></div>
+    <div class="panel" style="margin-bottom:24px"><h2>Email list</h2><p class="msg" id="sub-sum">Loading…</p><div class="tools" style="margin:10px 0"><button class="btn sm" id="sub-csv">Download CSV</button><button class="btn sm" id="sub-copy">Copy guest emails</button><button class="btn sm" id="sub-copy-o">Copy owner emails</button></div><div id="sub-list" class="msg" style="max-height:260px;overflow:auto"></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Homes</h2><p class="msg">Each home's details, access and house guide. Guests see the guide on their trip page once their plan is approved, and the door code and Wi-Fi on arrival day. Ask Ophir answers house questions from it.</p><div id="homes"><p class="msg">Loading…</p></div>
       <form id="hf" style="margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
         <input type="hidden" name="id">
@@ -123,7 +124,7 @@
   function signout(){pw='';try{sessionStorage.removeItem(KEY)}catch(e){}document.getElementById('main').hidden=true;document.getElementById('out').hidden=true;document.getElementById('login').hidden=false}
   document.getElementById('out').onclick=signout;
   document.getElementById('lf').onsubmit=async function(e){e.preventDefault();pw=document.getElementById('pw').value;try{await list();try{sessionStorage.setItem(KEY,pw)}catch(e){}show()}catch(err){document.getElementById('lm').textContent=err.message}};
-  function show(){document.getElementById('login').hidden=true;document.getElementById('main').hidden=false;document.getElementById('out').hidden=false}
+  function show(){document.getElementById('login').hidden=true;document.getElementById('main').hidden=false;document.getElementById('out').hidden=false;if(window.loadSubs)loadSubs()}
   var tripsById={};
   async function list(){var j=await api({action:'list'});tripsById={};j.trips.forEach(function(t){tripsById[t.id]=t});
     var g=j.give||{},gt=(g.trails||0)+(g.adaptive||0)+(g.housing||0),gb=document.getElementById('givebox');if(!gb){gb=document.createElement('p');gb.id='givebox';gb.className='msg';document.getElementById('trips').before(gb)}
@@ -131,6 +132,12 @@
     document.getElementById('trips').innerHTML=j.trips.length?j.trips.map(function(t){return '<div class="row" data-id="'+t.id+'"><input type="checkbox" class="del" data-del="'+t.id+'" data-test="'+(t.source==='simulated'||String(t.guest_email||'').toLowerCase()===OWNER?1:0)+'" style="width:18px;height:18px;flex:none;margin-right:10px;appearance:auto"><div style="flex:1"><b>'+esc(t.guest_name)+'</b><br><small>'+d(t.check_in)+'–'+d(t.check_out)+' · '+esc(t.homes?t.homes.name:(String(t.external_id||'').indexOf('GEAR-')===0?'Gear delivery':''))+' · '+esc(t.package)+' · '+esc(t.source)+'</small></div><span class="pill '+esc(t.status)+'">'+esc(t.status.replace('_',' '))+'</span></div>'}).join(''):'<p class="msg">No trips yet. Simulate a booking.</p>';
     document.getElementById('tasks').innerHTML=j.tasks.length?j.tasks.map(taskRow).join(''):'<p class="msg">Nothing open.</p>';}
   function taskRow(k){var t=tripsById[k.trip_id];return '<label class="task"><input type="checkbox" data-task="'+k.id+'"><span>'+esc(k.title)+'<small>'+esc(k.assignee||'')+(k.due_at?' · due '+d(k.due_at,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+(t?' · '+esc(t.guest_name):'')+(k.approved?'':' · awaiting approval')+'</small></span></label>'}
+  (function(){var SUB=[];function cp(list,btn){var t=SUB.filter(function(r){return r.list===list&&!r.unsubscribed}).map(function(r){return r.email}).join(', ');try{navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){prompt('Copy',t)}}
+  window.loadSubs=async function(){try{var j=await api({action:'subscribers'});SUB=j.rows||[];var g=SUB.filter(function(r){return r.list==='guest'}).length,o=SUB.length-g;
+    document.getElementById('sub-sum').textContent=g+' on the guest list, '+o+' on the owner list.';
+    document.getElementById('sub-list').innerHTML=SUB.slice(0,200).map(function(r){return esc(r.email)+' · '+r.list+' · '+esc(String(r.source||'').replace('guest-2027:','').replace('checklist:',''))+' · '+String(r.created_at||'').slice(0,10)}).join('<br>')}catch(e){document.getElementById('sub-sum').textContent=e.message}};
+  document.getElementById('sub-copy').onclick=function(){cp('guest',this)};document.getElementById('sub-copy-o').onclick=function(){cp('owner',this)};
+  document.getElementById('sub-csv').onclick=function(){var csv='email,list,source,signed_up\n'+SUB.map(function(r){return [r.email,r.list,'"'+String(r.source||'').replace(/"/g,'')+'"',String(r.created_at||'').slice(0,10)].join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ophir-email-list.csv';a.click()};})();
   document.getElementById('trips').onclick=function(e){if(e.target.classList.contains('del')){delSync();return}var r=e.target.closest('.row');if(r)detail(r.dataset.id)};
   var OWNER='ccroberts10@gmail.com',delArmed=false;
   function delBoxes(){return Array.prototype.slice.call(document.querySelectorAll('#trips .del'))}

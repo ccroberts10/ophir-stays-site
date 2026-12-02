@@ -121,6 +121,10 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
         if (!g || !Array.isArray(g.skiers) || !g.skiers.length) return json(res, 200, { estimate: null });
         return json(res, 200, { estimate: skiEstimate(g.skiers, g.days, g.mode), mode: g.mode || 'delivery', when: t.answers.arrival_time, address: g.address, return_txt: g.return_txt || '' });
       }
+      case 'subscribers': {
+        const rows = await db.select('subscribers', 'select=email,list,source,unsubscribed,created_at&order=created_at.desc&limit=2000').catch(() => []);
+        return json(res, 200, { rows });
+      }
       case 'trips_delete': {
         // Permanently removes trips and everything tied to them (tasks, party, answers, itinerary, messages, charges, payments cascade).
         const ids = (Array.isArray(b.ids) ? b.ids : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 200);

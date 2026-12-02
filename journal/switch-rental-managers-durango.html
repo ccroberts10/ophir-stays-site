@@ -119,6 +119,10 @@
     </div>
   </section>
 
+  <section class="tint su-band"><div class="wrap narrow"><form class="su" data-list="owner" data-source="checklist:/journal/switch-rental-managers-durango" novalidate>
+    <p class="eyebrow">For owners</p><h2 class="display" style="font-size:clamp(28px,3.4vw,40px)">Seven things to check on your manager's statement</h2><p>A one-page checklist from a local manager. Free, and useful even if you never call us.</p>
+    <div class="nl-row"><label class="sr" for="su-owner">Email</label><input id="su-owner" name="email" type="email" autocomplete="email" placeholder="Your email" required><button class="btn btn-rust" type="submit">Send me the checklist</button></div>
+    <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="nl-status" role="status" aria-live="polite"></p></form></div></section>
 </main>
 <footer class="site-foot">
   <div class="wrap">
@@ -150,6 +154,15 @@ var b=f.querySelector('button');b.disabled=true;
 try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});if(!r.ok)throw 0;
 st.textContent='Thank you. The next note arrives with the season.';f.email.value='';}catch(_){st.textContent='Something went wrong. Please email hello@ophirstays.com.';}
 b.disabled=false;});})();
+</script>
+<script>
+document.querySelectorAll('form.su').forEach(function(f){var st=f.querySelector('.nl-status');
+f.addEventListener('submit',async function(e){e.preventDefault();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';return}
+var b=f.querySelector('button');b.disabled=true;
+try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,list:f.dataset.list,source:f.dataset.source,website:f.website.value})});if(!r.ok)throw 0;
+st.innerHTML=f.dataset.list==='owner'?'Thank you. <a href="/owner-checklist">Open the checklist</a>.':'Thank you. You will hear from us first.';f.email.value='';}catch(_){st.textContent='Something went wrong. Please email casey@ophirstays.com.';}
+b.disabled=false;});});
 </script>
 </body>
 </html>

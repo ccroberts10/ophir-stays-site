@@ -490,3 +490,55 @@ table.data.wrap th[scope=row]{white-space:normal;padding-right:24px}
 
 /* wide screens: keep the alpenglow peaks in the top quarter of the hero */
 @media (min-width:721px) and (min-aspect-ratio:3/2){.hero>picture img{object-position:50% calc(min(78vh,760px) * 0.2 - 33.5vw)}}
+
+/* Package ladder: four rungs, same order everywhere */
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.rung{background:#fff;border:1px solid var(--line);padding:30px 26px 28px;display:flex;flex-direction:column}
+.rung-feature{border-color:var(--charcoal)}
+.rung-n{font-family:var(--serif);font-size:15px;color:var(--rust);margin:0 0 6px;letter-spacing:.08em}
+.rung h3{font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.15;margin:0}
+.rung-line{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.35;margin:16px 0 0;color:var(--charcoal)}
+.rung-price{border-bottom:1px solid var(--line);padding:14px 0 16px;margin-top:10px}
+.rung-price b{display:block;font-family:var(--serif);font-weight:500;font-size:38px;line-height:1}
+.rung-price span{display:block;color:var(--muted);font-size:13.5px;letter-spacing:.04em;margin-top:6px}
+.rung-for{font-size:15px;line-height:1.5;color:var(--muted);margin:auto 0 0;padding-top:16px}
+.rung-for span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--charcoal);font-weight:500;margin-right:4px}
+.rung-more{display:inline-block;margin-top:12px;font-size:15px}
+@media (max-width:1060px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ladder{grid-template-columns:1fr}.rung{padding:24px 22px}}
+
+.ladder-wrap{max-width:1040px;margin:0 auto}
+table.ladder-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:15.5px;line-height:1.4;table-layout:fixed}
+table.ladder-table th,table.ladder-table td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ladder-table thead th{position:sticky;top:0;background:#fff;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--charcoal);width:15%}
+table.ladder-table thead th:first-child{width:40%}
+table.ladder-table thead th.us{color:#fff;background:var(--rust)}
+table.ladder-table tbody th{text-align:left;font-weight:400;padding-left:18px}
+table.ladder-table td{text-align:center}
+table.ladder-table td.us{background:#FBF4EE}
+table.ladder-table tr.grp th{background:var(--paper);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--rust);padding-top:16px;padding-bottom:10px}
+table.ladder-table .yes{display:inline-block;width:13px;height:7px;border-left:2px solid var(--rust);border-bottom:2px solid var(--rust);transform:rotate(-45deg) translate(1px,-2px)}
+table.ladder-table .no{display:inline-block;width:10px;height:1px;background:var(--sand)}
+table.ladder-table tr.price-row th,table.ladder-table tr.price-row td{border-top:1px solid var(--charcoal);border-bottom:0;padding-top:16px;padding-bottom:16px}
+table.ladder-table tr.price-row th{font-weight:500}
+table.ladder-table tr.price-row b{display:block;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.1}
+table.ladder-table tr.price-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+table.ladder-table .sm{display:none}
+@media (max-width:760px){
+  table.ladder-table{font-size:14px}
+  table.ladder-table th,table.ladder-table td{padding:10px 4px}
+  table.ladder-table tbody th{padding-left:12px}
+  .ladder-wrap{margin:0 -16px}
+  table.ladder-table{border-left:0;border-right:0}
+  table.ladder-table thead th{font-size:8.5px;letter-spacing:.02em;width:15.5%;padding:10px 1px}
+  table.ladder-table thead th:first-child{width:38%}
+  table.ladder-table .lg{display:none}table.ladder-table .sm{display:inline}
+  table.ladder-table tr.price-row b{font-size:17px}
+  table.ladder-table tr.price-row small{font-size:10.5px}
+}
+.money{max-width:760px;margin:28px auto 0;text-align:center;font-size:15.5px;line-height:1.6;color:var(--muted)}
+.money p{margin:0 0 8px}
+.money b{color:var(--charcoal);font-weight:500}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+@media (max-width:760px){.split2{grid-template-columns:1fr;gap:24px}}
+@media (max-width:560px){table.rides thead th:nth-child(4),table.rides tbody td:nth-of-type(3){display:none}table.rides{font-size:14px}}

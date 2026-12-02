@@ -25,6 +25,7 @@ DEFS = f'''<svg width="0" height="0" style="position:absolute" aria-hidden="true
 NAV = [('/', 'Home', 'welcome', 'home'),
        ('/homes', 'The Collection', 'our homes', 'homes'),
        ('/stay', 'Your Stay', 'packages & details', 'stay'),
+       ('/basecamp', 'Basecamp', 'bike & ski trips', 'basecamp'),
        ('/owners', 'Owners', 'apply & estimate', 'owners'),
        ('/journal', 'Journal', 'stories & guides', 'journal'),
        ('/about', 'About', 'who we are', 'about')]
@@ -50,11 +51,11 @@ def _offer(name, desc, url, price=None):
     if price is not None: o.update({"price": str(price), "priceCurrency": "USD"})
     return o
 OFFERS = {"@type": "OfferCatalog", "name": "Ophir Stays services", "itemListElement": [
-  _offer("Durango vacation rental management", "Full-service management for no more than 25 homes: pricing, guests, cleaning, photography, trip planning and a monthly owner report. 22% founding rate for the first ten homes, 25% after, with a first-year take-home guarantee and thirty days' notice to leave.", "/owners"),
+  _offer("Durango vacation rental management", "Full-service management for no more than 25 homes: pricing, guests, cleaning, photography, a local host for every guest and a monthly owner report. 22% founding rate for the first ten homes, 25% after, with a first-year take-home guarantee and thirty days' notice to leave.", "/owners"),
   _offer("Free vacation rental earnings estimate", "A three-page report within 24 hours: expected rent month by month, what the owner keeps after every cost, and comparable homes.", "/estimate", 0),
   _offer("The Arranged Stay", "Trip planning for a stay of up to six guests: gear sized and waiting, lift tickets, guides and dinner reservations booked.", "/stay", 395),
   _offer("The Private Stay", "A dedicated host for a stay of up to five nights: groceries stocked, arrival setup, chef, massage and transfers booked.", "/stay", 1950),
-  _offer("Ophir Basecamp", "Mountain bike and ski trip planning for groups of up to six: routes, shuttles, fuel and repairs handled.", "/basecamp", 495)]}
+  _offer("Basecamp", "The Arranged Stay for bike and ski trips, in a home set up for riders: routes, shuttles, gear and fuel, for up to six guests.", "/basecamp", 495)]}
 PERSON = {"@type": "Person", "@id": PERSON_ID, "name": "Casey Roberts", "jobTitle": "Founder", "url": SITE + "/about", "worksFor": {"@id": ORG_ID},
   "homeLocation": {"@type": "City", "name": "Durango, Colorado"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Fort Lewis College"},
   "knowsAbout": ["Durango, Colorado", "vacation rental management", "mountain biking in the San Juan Mountains", "skiing at Purgatory Resort"]}
@@ -267,7 +268,7 @@ CHECKLIST = [('What the fee is charged on.', 'Nightly rent only, or cleaning and
 
 HOME_FAQ = [
   ('What is Ophir Stays?', 'Ophir Stays is a locally owned vacation rental management company in Durango, Colorado, founded by Casey Roberts, who has lived here since 2003. It manages a private collection capped at twenty-five homes and plans each guest\'s trip. <a href="/about">About Ophir</a>.'),
-  ('How much does Ophir Stays charge to manage a Durango vacation rental?', 'The management fee is 22% for the first ten founding homes, locked for as long as the owner stays, and 25% after that. It covers pricing, guests, cleaning, photography, trip planning and a monthly report. It costs $0 to join, and either side can leave with thirty days\' notice. <a href="/owners">See what owners get</a>.'),
+  ('How much does Ophir Stays charge to manage a Durango vacation rental?', 'The management fee is 22% for the first ten founding homes, locked for as long as the owner stays, and 25% after that. It covers pricing, guests, cleaning, photography, a local host for every guest and a monthly report. It costs $0 to join, and either side can leave with thirty days\' notice. <a href="/owners">See what owners get</a>.'),
   ('What is the first-year guarantee?', 'If an owner takes home less in the first twelve months with Ophir than in the twelve months before, Ophir refunds the difference, up to the full management fee it earned that year. Homes need at least twelve months of rental history to qualify. <a href="/owners#guarantee">How the guarantee works</a>.'),
   ('Where does Ophir Stays manage homes?', 'In Durango, the <a href="/areas/animas-valley">Animas Valley</a>, <a href="/areas/hermosa">Hermosa</a> and the <a href="/areas/purgatory">Purgatory</a> area, including <a href="/areas/cascade">Cascade Village</a>, wherever nightly rentals are allowed. Every home is within 45 minutes of town or Purgatory.'),
   ('How is Ophir different from a large vacation rental manager?', 'Ophir is one local manager with no more than twenty-five homes. Owners and guests text Casey directly from 7am to 10pm, repairs are billed at cost with no markup, there is no long contract, and every guest stay comes with trip planning.'),
@@ -455,6 +456,69 @@ ESTIMATE_FORM = f"""<form class="form" id="estimate-form" novalidate>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>"""
 
+# ---------------- YOUR STAY (packages) ----------------
+# One ladder, four rungs, same order everywhere. Every name appears with its plain line.
+MONEY = "The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup."
+PER_STAY = 'One fee per booking, for your whole group.'
+CANCEL = 'Upgrade any time before you arrive. Cancel a package up to 14 days before arrival for a full refund.'
+LADDER = [
+  dict(key='stay', name='The Stay', line='The home, ready, with a local host on text.', price='Included', unit='with every booking',
+       who='Guests who know Durango and want a great home.'),
+  dict(key='arranged', name='The Arranged Stay', line='We plan and book your trip.', price='$395', unit='up to 6 guests · $595 for 7 to 12',
+       who='Families and friends who want the trip planned.'),
+  dict(key='basecamp', name='Basecamp', line='The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
+       who='Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.', link=('/basecamp', 'How Basecamp works')),
+  dict(key='private', name='The Private Stay', line='A host handles everything.', price='$1,950', unit='5 nights · $295 each extra',
+       who='Anyone who wants to do nothing but enjoy it.'),
+]
+def rung_html(r, i, who=True):
+    ln = f'<a class="link rung-more" href="{r["link"][0]}">{r["link"][1]}</a>' if r.get('link') else ''
+    return f'''<div class="rung reveal{' rung-feature' if r['key']=='arranged' else ''}"><p class="rung-n">{i}</p><h3>{r['name']}</h3><div class="rung-price"><b>{r['price']}</b><span>{r['unit']}</span></div>
+        <p class="rung-line">{r['line']}</p>{f'<p class="rung-for"><span>For</span> {r["who"]}</p>' if who else ''}{ln}</div>'''
+def ladder_html(who=True):
+    return '<div class="ladder">' + ''.join(rung_html(r, i + 1, who) for i, r in enumerate(LADDER)) + '</div>'
+# rows: (label, [stay, arranged, basecamp, private]); a str row is a group heading
+LADDER_ROWS = [
+  'Every stay',
+  ('Home inspected before every arrival', '1111'),
+  ('Hotel-grade linens, robes and toiletries, and a welcome kit', '1111'),
+  ('Door code and house guide in the app', '1111'),
+  ('A local host by text, 7am to 10pm, reply within 30 minutes', '1111'),
+  'Trip planning',
+  ('A planning call before you arrive', '0111'),
+  ('Skis, boots and bikes sized and waiting at the house (rental extra)', '0111'),
+  ('Lift tickets, lessons, guides, rafting and fly fishing booked', '0111'),
+  ('Dinner reservations held, and a drink per guest on us at one dinner', '0111'),
+  ('Your itinerary in the app, moved when the weather moves', '0111'),
+  ('Two Ophir tumblers to keep', '0111'),
+  'Bike and ski trips',
+  ('A Basecamp home: bike storage, wash station, gear room and gear kit', '0010'),
+  ('Ride and ski routes matched to each rider, with GPX files', '0010'),
+  ('Trailhead shuttles booked (fare extra)', '0010'),
+  ('Tailwind and recovery fuel stocked for every rider', '0010'),
+  ('Same-day mechanical help and a 7am conditions text', '0010'),
+  'A private host',
+  ('One host assigned to your group for the whole stay', '0001'),
+  ('Fridge stocked to your list (groceries at cost)', '0001'),
+  ('Fire laid, wine chosen, music on when you walk in', '0001'),
+  ('Private chef, massage, sitter or airport transfer booked', '0001'),
+  ('Mid-stay refresh: linens, towels, restock', '0001'),
+]
+_SHORT = ['Stay', 'Arranged', 'Basecamp', 'Private']
+def ladder_table():
+    head = ''.join(f'<th scope="col"{" class=\"us\"" if r["key"]=="arranged" else ""}><span class="lg">{r["name"]}</span><span class="sm">{_SHORT[i]}</span></th>' for i, r in enumerate(LADDER))
+    body = ''
+    for row in LADDER_ROWS:
+        if isinstance(row, str):
+            body += f'<tr class="grp"><th scope="colgroup" colspan="5">{row}</th></tr>'
+        else:
+            label, marks = row
+            cells = ''.join(f'<td{" class=\"us\"" if i==1 else ""}>' + ('<span class="yes" role="img" aria-label="Included"></span>' if m=='1' else '<span class="no" role="img" aria-label="Not included"></span>') + '</td>' for i, m in enumerate(marks))
+            body += f'<tr><th scope="row">{label}</th>{cells}</tr>'
+    prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>$795 for 7+</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
+    body += f'<tr class="price-row"><th scope="row">Price, per stay</th>{prices}</tr>'
+    return f'<div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
 owners_body = f'''
   <section class="center" style="padding-bottom:56px">
     <div class="wrap narrow reveal">
@@ -557,16 +621,29 @@ owners_body = f'''
     <div class="wrap center">
       <div class="reveal"><p class="eyebrow">Pricing</p><h2 class="display">One fee. No surprises.</h2></div>
       <div class="price reveal">
-        <div><b>22%</b><span>Founding rate for the first ten homes, locked for as long as you stay. 25% after. Everything included: pricing, guests, cleaning, photography, trip planning and your monthly report.</span></div>
+        <div><b>22%</b><span>Founding rate for the first ten homes, locked for as long as you stay. 25% after. Everything included: pricing, guests, cleaning, photography, a local host for every guest and your monthly report.</span></div>
         <div><b>$0</b><span>to join. Readiness work is quoted up front and billed at cost.</span></div>
         <div><b>30 days</b><span>notice to leave, either way. No long contracts.</span></div>
       </div>
       <div class="reveal" style="max-width:980px;margin:56px auto 0;text-align:left">
         <p class="eyebrow" style="text-align:center">How we compare</p>
         <h2 class="display" style="text-align:center;margin-bottom:28px">Ophir, on your own, or a large manager</h2>
-        <table class="compare"><thead><tr><th scope="col"></th><th scope="col" class="us">Ophir</th><th scope="col">On your own</th><th scope="col">Large managers</th></tr></thead><tbody><tr><th scope="row">Fee</th><td class="us" data-l="Ophir">22% founding rate, all in</td><td data-l="On your own">0%, plus your time</td><td data-l="Large managers">Typically 25 to 40%, plus add-on fees</td></tr><tr><th scope="row">Hidden fees</th><td class="us" data-l="Ophir">None. Repairs at cost.</td><td data-l="On your own">None</td><td data-l="Large managers">Linen, setup, card and repair markups are common</td></tr><tr><th scope="row">Year-one guarantee</th><td class="us" data-l="Ophir">Yes, up to our fee</td><td data-l="On your own">No</td><td data-l="Large managers">Rarely</td></tr><tr><th scope="row">Contract</th><td class="us" data-l="Ophir">30 days’ notice</td><td data-l="On your own">None</td><td data-l="Large managers">Often 12 months, sometimes with an exit fee</td></tr><tr><th scope="row">Who answers</th><td class="us" data-l="Ophir">Casey, a 23-year local</td><td data-l="On your own">You, at 2am</td><td data-l="Large managers">A call center or a rotating team</td></tr><tr><th scope="row">Homes per manager</th><td class="us" data-l="Ophir">25, at most</td><td data-l="On your own">1</td><td data-l="Large managers">Hundreds</td></tr><tr><th scope="row">Trip planning for guests</th><td class="us" data-l="Ophir">Every stay</td><td data-l="On your own">No</td><td data-l="Large managers">Rarely</td></tr><tr><th scope="row">Pricing</th><td class="us" data-l="Ophir">Set daily, by season and event</td><td data-l="On your own">Usually set once</td><td data-l="Large managers">Software, set by region</td></tr></tbody></table>
+        <table class="compare"><thead><tr><th scope="col"></th><th scope="col" class="us">Ophir</th><th scope="col">On your own</th><th scope="col">Large managers</th></tr></thead><tbody><tr><th scope="row">Fee</th><td class="us" data-l="Ophir">22% founding rate, all in</td><td data-l="On your own">0%, plus your time</td><td data-l="Large managers">Typically 25 to 40%, plus add-on fees</td></tr><tr><th scope="row">Hidden fees</th><td class="us" data-l="Ophir">None. Repairs at cost.</td><td data-l="On your own">None</td><td data-l="Large managers">Linen, setup, card and repair markups are common</td></tr><tr><th scope="row">Year-one guarantee</th><td class="us" data-l="Ophir">Yes, up to our fee</td><td data-l="On your own">No</td><td data-l="Large managers">Rarely</td></tr><tr><th scope="row">Contract</th><td class="us" data-l="Ophir">30 days’ notice</td><td data-l="On your own">None</td><td data-l="Large managers">Often 12 months, sometimes with an exit fee</td></tr><tr><th scope="row">Who answers</th><td class="us" data-l="Ophir">Casey, a 23-year local</td><td data-l="On your own">You, at 2am</td><td data-l="Large managers">A call center or a rotating team</td></tr><tr><th scope="row">Homes per manager</th><td class="us" data-l="Ophir">25, at most</td><td data-l="On your own">1</td><td data-l="Large managers">Hundreds</td></tr><tr><th scope="row">Guest trip planning</th><td class="us" data-l="Ophir">Packages guests can add, paid by guests</td><td data-l="On your own">No</td><td data-l="Large managers">Rarely</td></tr><tr><th scope="row">Pricing</th><td class="us" data-l="Ophir">Set daily, by season and event</td><td data-l="On your own">Usually set once</td><td data-l="Large managers">Software, set by region</td></tr></tbody></table>
         <p class="fine" style="margin-top:12px">Large managers means national and regional companies with hundreds of homes. Terms vary by company and contract; ask yours for a full fee schedule.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="tint" id="guests">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:36px">
+        <p class="eyebrow">What your guests get</p>
+        <h2 class="display">Every Ophir stay comes with a local host.</h2>
+        <hr class="rule">
+        <p class="lead">Guests can add as much of the trip as they want us to handle. Package fees are paid by guests and never come out of your rental income.</p>
+      </div>
+      {ladder_html(who=False)}
+      <p class="fine center" style="margin-top:22px">{MONEY}<br><a class="link" href="/stay#packages" style="display:inline-block;margin-top:10px">See the packages as guests see them</a></p>
     </div>
   </section>
 
@@ -576,12 +653,12 @@ owners_body = f'''
         <p class="eyebrow">Now seeking five Basecamp homes</p>
         <h2 class="display">Guests for the weeks that sit empty.</h2>
         <p class="lead">Most Durango homes go quiet in May and October. Basecamp books riders, training camps and race-week athletes into exactly those weeks. We plan their routes, stock their fuel and book their shuttles and guides, so they stay longer and come back.</p>
-        <p class="lead">It's part of the Ophir service, at no extra cost to you. We're choosing the first five homes now.</p>
+        <p class="lead">Basecamp marks your home as rider-ready and puts it in front of bike and ski groups. We install the gear kit. Guests pay the trip fee, not you. We're choosing the first five homes now.</p>
         <p class="eyebrow" style="margin:32px 0 14px">Your home likely qualifies if it has</p>
         <ul class="standard">
           <li>A garage or locked bike storage</li><li>A hose or wash station</li><li>A mudroom or gear room</li><li>A spot in Durango, the Animas Valley, Hermosa or up toward Purgatory</li>
         </ul>
-        <p class="fine" style="margin-top:14px">Missing a stand, a pump or a bike rack? We source them at cost, usually $300 to $600.</p>
+        <p class="fine" style="margin-top:14px">Missing a bike rack or a wash station? We source them at cost, usually $300 to $600.</p>
         <p style="margin-top:18px"><a class="link" href="/basecamp">See Basecamp as guests see it</a></p>
       </div>
       <div class="reveal" id="bco-box">
@@ -667,7 +744,7 @@ FORM_JS = '''
 import re as _re, html as _html
 _faq = [(_html.unescape(_re.sub('<[^>]+>','',q)).strip(), _html.unescape(_re.sub('<[^>]+>','',x)).strip()) for q,x in _re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', owners_body, _re.S)]
 POST_LD['/owners'] = '<script type="application/ld+json">' + _json.dumps({"@context":"https://schema.org","@graph":[
-  {"@type":"Service","@id":SITE+"/owners#service","name":"Durango vacation rental management","serviceType":"Vacation rental management","url":SITE+"/owners","provider":{"@id":ORG_ID},"description":"Locally owned Durango vacation rental management: pricing, guests, cleaning, photography, trip planning and a monthly report, for no more than 25 homes. 22% founding rate for the first ten homes, 25% after, with a first-year take-home guarantee and thirty days' notice to leave.","areaServed":["Durango, CO","Animas Valley, CO","Hermosa, CO","Purgatory, CO","La Plata County, CO"]},
+  {"@type":"Service","@id":SITE+"/owners#service","name":"Durango vacation rental management","serviceType":"Vacation rental management","url":SITE+"/owners","provider":{"@id":ORG_ID},"description":"Locally owned Durango vacation rental management: pricing, guests, cleaning, photography, a local host for every guest and a monthly report, for no more than 25 homes. 22% founding rate for the first ten homes, 25% after, with a first-year take-home guarantee and thirty days' notice to leave.","areaServed":["Durango, CO","Animas Valley, CO","Hermosa, CO","Purgatory, CO","La Plata County, CO"]},
   {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":x}} for q,x in _faq]}]}) + '</script>'
 
 OWNER_BC_JS = '''
@@ -692,74 +769,54 @@ owners = page('Durango Vacation Rental Management: Fees and Guarantee · Ophir S
               '/owners', 'owners', owners_body, FORM_JS + OWNER_BC_JS)
 
 
-# ---------------- YOUR STAY (packages) ----------------
-TIERS = [
-  dict(name='The Stay', price='Included', unit='with every booking', lead='A beautiful home, kept to our standard, with a local on call.',
-       items=['Home inspected before every arrival', 'Hotel-grade linens, robes and toiletries', 'A welcome kit: local coffee, chocolate and a card with our favorite spots',
-              'Door code and house guide in the app', 'Weather-aware ideas for every day', 'A local host by text, 7am to 10pm. Urgent issues any hour']),
-  dict(name='The Arranged Stay', price='$395', unit='per stay, up to 6 guests', lead='Tell us what you love. We plan the trip around it.', feature=True,
-       items=['Everything in The Stay', 'Two Ophir tumblers to keep', 'A planning call before you arrive', 'Skis and boots sized to each guest and waiting in the gear room (rental extra)',
-              'Bikes fitted to each rider and delivered (rental extra)', 'Lift tickets, guides, rafting and fly fishing booked (paid at partner rates)',
-              'Dinner reservations held, first round on the house at our partner restaurants', 'Your itinerary in the app, moved when the weather moves'], note='Groups of 7 to 12: $595. The planning fee covers our work. Rentals, tickets and guides are paid separately, at our partners\u2019 rates.'),
-  dict(name='The Private Stay', price='$1,950', unit='per stay, up to five nights', lead='A dedicated host. Nothing left for you to do.',
-       items=['Everything in The Arranged Stay', 'Groceries shopped and the fridge stocked to your list (groceries at cost)', 'Fire laid, wine chosen, music on when you walk in',
-              'Your own host, on call for the whole stay', 'Private chef, in-home massage or a sitter booked for you (their fee extra)',
-              'Airport transfer booked (fare extra)', 'Mid-stay refresh: linens, towels, restock', 'Longer stays: $295 per additional night'], note='We book everything. You pay the chef, therapist, sitter, driver, rentals and groceries directly at their rates, in the app.'),
-]
-def tier_html(t):
-    items=''.join(f'<li>{i}</li>' for i in t['items'])
-    cls=' tier-feature' if t.get('feature') else ''
-    return f'''<div class="tier{cls} reveal"><p class="eyebrow" style="margin-bottom:10px">{t['name']}</p>
-        <div class="tier-price"><b>{t['price']}</b><span>{t['unit']}</span></div><p class="tier-lead">{t['lead']}</p><ul class="tier-list">{items}</ul>{f'<p class="tier-note">{t["note"]}</p>' if t.get('note') else ''}</div>'''
-
 TIMELINE = [('30 days before', 'Tell us what you love', 'Skiing, riding, the river, a slow morning with good coffee. A short form in the app, or a call with your host.'),
             ('14 days before', 'Sizes and lists', 'Heights, boot sizes and riding styles for everyone in the party. Your grocery list, dietary needs and how you take your coffee.'),
             ('7 days before', 'Your itinerary', 'Every day planned and built around the forecast: tickets, tee times, guides and tables confirmed.'),
-            ('Arrival day', 'Walk in', 'The fire is laid and the fridge is stocked. Skis, boots and bikes wait in the gear room, each labeled with a name. Your door code arrives at four.'),
-            ('During your stay', 'We adjust', 'Storms coming in? Your ride moves to tomorrow and we suggest the hot springs. Text us anything, any time.'),
+            ('Arrival day', 'Walk in', 'Skis, boots and bikes wait in the gear room, each labeled with a name. Your door code arrives at four.'),
+            ('During your stay', 'We adjust', 'Storms coming in? Your ride moves to tomorrow and we suggest the hot springs. Text your host from 7am to 10pm.'),
             ('After you leave', 'We remember', 'Your sizes, your coffee and your favorite table, saved for next time.')]
 timeline = ''.join(f'<li class="reveal"><span class="when">{w}</span><div><h3>{h}</h3><p>{p}</p></div></li>' for w,h,p in TIMELINE)
 
 STAY_FAQ = [
-  ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, weather-aware ideas for every day, and a local host by text from 7am to 10pm.'),
-  ('How much does trip planning cost?', 'The Arranged Stay is $395 per stay for up to six guests and $595 for groups of seven to twelve. The Private Stay, with a dedicated host, is $1,950 for up to five nights and $295 for each additional night.'),
-  ('Do package prices include rentals, lift tickets and guides?', 'No. Package prices cover our planning, booking and hosting. Rentals, lift tickets, guides, chefs, massage, transport and groceries are paid separately at our partners\' rates, with no markup. You see and confirm every price in the app before anything is charged.'),
-  ('Can skis, boots and bikes be waiting at the house?', 'Yes. With the Arranged Stay, skis and boots are sized to each guest and bikes are fitted and delivered before you arrive. On any other stay it is a single add-on, plus the rental: $95 for ski delivery and pickup, with 10% off rentals at our partner shop, or $95 for up to four bikes and $20 for each bike after.'),
-  ('What happens if the weather changes?', 'Your itinerary is built around the forecast and moves with it. If a storm is coming in, your ride moves to tomorrow and we suggest something else for today.'),
-  ('How do I reach someone during my stay?', 'Text your local host from 7am to 10pm. Urgent issues get a response at any hour.'),
+  ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, and a local host by text from 7am to 10pm who replies within 30 minutes. Urgent issues get a response at any hour.'),
+  ('What is Basecamp?', 'Basecamp is our package for bike and ski trips, hosted in homes set up for riders. It includes everything in the Arranged Stay, plus routes matched to each rider, trailhead shuttles booked, fuel stocked and same-day mechanical help. It is booked only in Basecamp homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
+  ('How much do the packages cost?', 'The Stay is included with every booking. The Arranged Stay is $395 for up to six guests and $595 for seven to twelve. Basecamp is $495 for up to six and $795 for seven to twelve. The Private Stay is $1,950 for up to five nights and $295 for each extra night. Each is one fee per booking, for your whole group, not per person.'),
+  ('What does the package fee cover?', MONEY + ' You see each price and confirm it in the app before anything is charged.'),
+  ('What is the difference between the Arranged Stay and Basecamp?', 'The Arranged Stay plans a trip with some skiing or riding in it: gear sized and waiting, tickets and guides booked, dinners held. Basecamp builds every day around riding or skiing: a route for each rider, shuttles to the trailheads, fuel stocked and a mechanic on call, in a home with bike storage and a wash station.'),
+  ('What is the difference between the local host and a private host?', 'Every stay has a local host you can text from 7am to 10pm, with a reply within 30 minutes. With the Private Stay, one host is assigned to your group for the whole stay and handles everything for you, from the groceries to the chef.'),
+  ('Can I upgrade later?', 'Yes. Add a package or a single add-on any time before you arrive, from the link in your booking email. If you move up to the Private Stay, what you paid for the Arranged Stay or Basecamp is credited.'),
+  ('What if I cancel a package?', 'Cancel a package up to 14 days before you arrive for a full refund. Inside 14 days the package fee is not refundable, because the planning is under way. Rentals, guides and tickets follow each partner\'s own cancellation policy.'),
+  ('Can skis, boots and bikes be waiting at the house?', 'Yes. With the Arranged Stay, Basecamp or the Private Stay, skis and boots are sized to each guest and bikes are fitted and delivered before you arrive. On The Stay it is a single add-on, plus the rental: $95 for ski delivery and pickup, with 10% off rentals at our partner shop, or $95 for up to four bikes and $20 for each bike after.'),
   ('When can I book?', 'Guest booking opens in 2027. Email us your dates and we will hold the first look at our homes for you.')]
 POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
   {"@type": "Service", "@id": SITE + "/stay#service", "name": "Durango trip planning and concierge", "serviceType": "Trip planning", "url": SITE + "/stay", "provider": {"@id": ORG_ID}, "areaServed": {"@type": "City", "name": "Durango, Colorado"},
-   "offers": [{"@type": "Offer", "name": "The Arranged Stay, up to 6 guests", "price": "395", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Arranged Stay, 7 to 12 guests", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Private Stay, up to five nights", "price": "1950", "priceCurrency": "USD"}]},
+   "offers": [{"@type": "Offer", "name": "The Arranged Stay, up to 6 guests", "price": "395", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Arranged Stay, 7 to 12 guests", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, up to 6 guests", "price": "495", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, 7 to 12 guests", "price": "795", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Private Stay, up to five nights", "price": "1950", "priceCurrency": "USD"}]},
   faq_ld(STAY_FAQ)]}) + '</script>'
 
 stay_body = f'''
-  <section class="center" style="padding-bottom:56px">
+  <section class="center" style="padding-bottom:40px">
     <div class="wrap narrow reveal">
       <p class="eyebrow">Your Stay</p>
-      <h1 class="display">We plan everything. You arrive.</h1>
+      <h1 class="display">Every Ophir stay comes with a local host.</h1>
       <hr class="rule">
-      <p class="lead">Skis and boots in your size, bikes fitted, the fridge stocked and every table booked, before you land.</p>
-    </div>
-  </section>
-  <div class="wrap">{photo('hero-fireplace', 'A great room with the fire lit at dusk, ready for arrival')}</div>
-
-  <section>
-    <div class="wrap">
-      <div class="center reveal" style="margin-bottom:48px"><p class="eyebrow">The details</p><h2 class="display">How a stay unfolds</h2></div>
-      <ol class="timeline">{timeline}</ol>
+      <p class="lead">The home is ready when you arrive, and a local answers your texts. Add as much of the trip as you want us to handle, for one fee that covers your whole group.</p>
     </div>
   </section>
 
-  <section class="tint" id="packages">
+  <section class="tint" id="packages" style="padding-top:clamp(44px,5vw,72px)">
     <div class="wrap">
-      <div class="center reveal" style="margin-bottom:52px">
+      <div class="center reveal" style="margin-bottom:36px">
         <p class="eyebrow">Packages</p>
-        <h2 class="display">Choose how much we handle.</h2>
-        <hr class="rule">
-        <p class="lead">Every stay starts with the home. Add as much of the trip as you like, and upgrade any time before you arrive.</p>
+        <h2 class="display">Four ways to stay.</h2>
       </div>
-      <div class="tiers">{''.join(tier_html(t) for t in TIERS)}</div>
+      {ladder_html()}
+      <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each one includes.</h2></div>
+      {ladder_table()}
+      <div class="money reveal">
+        <p><b>Per stay</b> means {PER_STAY[0].lower()+PER_STAY[1:]}</p>
+        <p>{MONEY}</p>
+        <p>{CANCEL}</p>
+      </div>
       <div class="addons reveal">
         <p class="eyebrow" style="text-align:center">Or add a single touch to any stay</p>
         <div class="addon-row">
@@ -771,18 +828,18 @@ stay_body = f'''
           <div><b>Early check-in or late checkout</b><span>When the calendar allows · $95 each</span></div>
         </div>
       </div>
-      <p class="fine center" style="margin-top:28px"><b>How it works:</b> package prices cover our planning, booking and hosting. Rentals, lift tickets, guides, chefs, massage, transport and groceries are paid separately at our partners' rates, with no markup to you. You see every price and confirm it in the app before anything is charged.</p>
     </div>
   </section>
 
-  <section style="padding:40px 0">
-    <div class="wrap narrow center reveal">
-      <p class="eyebrow">Coming to ride or ski hard?</p>
-      <p class="lead" style="margin-top:10px">Basecamp plans the San Juan high country for your group: routes, shuttles, fuel and repairs. <a class="link" href="/basecamp">See Basecamp</a></p>
+  <div class="wrap" style="margin-top:clamp(48px,6vw,88px)">{photo('hero-fireplace', 'A great room with the fire lit at dusk, ready for arrival')}</div>
+
+  <section>
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:48px"><p class="eyebrow">With the Arranged Stay</p><h2 class="display">How a planned trip unfolds</h2></div>
+      <ol class="timeline">{timeline}</ol>
     </div>
   </section>
 
-  
   <section>
     <div class="wrap split">
       <div class="reveal">{photo('ski', 'Wooden skis against a cabin wall')}</div>
@@ -825,12 +882,15 @@ stay_page = page('Durango Trip Planning, Ski and Bike Concierge · Ophir Stays',
 
 # ---------------- BASECAMP ----------------
 BASECAMP_FAQ = [
-  ('What is Ophir Basecamp?', 'Ophir Basecamp is a mountain bike and ski trip service in Durango, Colorado: a home set up for riders and skiers, and a local who plans the routes, books the shuttles, stocks the fuel and handles repairs. It opens for summer 2027.'),
-  ('How much does Basecamp cost?', 'Basecamp is $495 a stay for up to six guests and $795 for seven to twelve. Training camps of a week or more are quoted to the group. Shuttles, guides, rentals and lift tickets are booked at the partner\'s own rate, with no markup.'),
+  ('What is Basecamp?', 'Basecamp is our package for bike and ski trips, hosted in homes set up for riders. A Basecamp home has bike storage, a wash station, a gear room and our gear kit. A Basecamp trip includes everything in the Arranged Stay, plus routes matched to each rider, shuttles booked, fuel stocked and same-day mechanical help. It opens for summer 2027.'),
+  ('How much does Basecamp cost?', 'Basecamp is $495 per stay for up to six guests and $795 for seven to twelve: one fee per booking, for the whole group. Training camps of a week or more are quoted to the group. ' + MONEY + ' Shuttles, guides, rentals and lift tickets are extra, at partner rates.'),
+  ('Can I book Basecamp in any Ophir home?', 'No. Basecamp trips are booked in Basecamp homes, because the trip depends on the bike storage, wash station and gear room. Riders staying in other Ophir homes get the Arranged Stay, with gear sized and guides booked.'),
+  ('What if I cancel?', 'Cancel up to 14 days before you arrive for a full refund of the Basecamp fee. Shuttles, guides and rentals follow each partner\'s own cancellation policy.'),
+  ('What is Iron Horse week?', 'The Iron Horse Bicycle Classic is Durango\'s Memorial Day weekend race, a road ride over two mountain passes from Durango to Silverton. Groups come for the race week, and we plan the training rides and the recovery around it.'),
   ('When is the best time to mountain bike the high country near Durango?', 'Mid-July to early October for the San Juan rides above 10,000 feet from Coal Bank and Molas Pass. Start early and be off the ridges by noon. Spring and fall are for the lower trails closer to town.'),
   ('Which high-country rides does Basecamp plan?', 'Seven San Juan routes: <a href="/trails/pass-creek-coal-creek">Pass Creek to Coal Creek</a>, <a href="/trails/pass-creek-engineer-cascade">Engineer Mountain Trail from Pass Creek</a>, <a href="/trails/deer-creek">Deer Creek</a>, <a href="/trails/engine-creek">Engine Creek</a>, <a href="/trails/little-molas-engineer-cascade">Little Molas to Engineer Mountain</a>, the <a href="/trails/blackhawk-loop">Blackhawk Pass Loop</a> and the <a href="/trails/little-molas-hermosa-corral-draw">Colorado Trail from Little Molas to Hermosa</a>, from 7.8 to 52.7 miles. Closer to town there are <a href="/trails">ten Durango rides</a> for arrival and rest days.'),
   ('Do the rides need a shuttle?', 'Most do. Pass Creek to Coal Creek and the Blackhawk Pass Loop are loops back to the car. The other five are point to point, and we book the shuttle with a licensed local shuttle company.'),
-  ('What does a Basecamp home have?', 'A garage or locked bike storage, a wash station and a gear room, in Durango, the Animas Valley or up toward Purgatory.'),
+  ('What does a Basecamp home have?', 'A garage or locked bike storage, a wash station, a gear room and our Basecamp gear kit: a gear wall, a repair stand and pump, a Tailwind shelf and a route map. Basecamp homes are in Durango, the Animas Valley or up toward Purgatory.'),
   ('Does Basecamp offer guided backcountry skiing?', 'Yes, always with certified, permitted mountain guides, with Purgatory for the rest days.'),
   ('How far ahead should a group book?', 'Most groups book three months ahead. Spring and fall camps fill first.')]
 POST_LD['/basecamp'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
@@ -846,7 +906,8 @@ basecamp_body = f'''
       <p class="eyebrow">Ophir Basecamp</p>
       <h1 class="display">Come to ride. We handle everything else.</h1>
       <hr class="rule">
-      <p class="lead">A home built for riders and skiers, and a local who plans the routes, books the shuttles, stocks the fuel and fixes what breaks. You bring the legs.</p>
+      <p class="lead">Basecamp is our package for bike and ski trips, hosted in homes set up for riders.</p>
+      <p style="margin-top:14px;color:var(--muted)">$495 per stay for up to 6 guests, $795 for 7 to 12. Everything in the <a href="/stay#packages" style="color:inherit">Arranged Stay</a>, plus routes, shuttles, gear and fuel.</p>
       <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#inquire">Plan a trip</a> <a class="btn" href="#rides">See the rides</a></p>
       <p class="fine">Basecamp opens for summer 2027. Tell us your trip now and we'll plan it with you.</p>
     </div>
@@ -860,9 +921,18 @@ basecamp_body = f'''
     <div class="wrap split">
       <div class="reveal"><div class="photo tall"><video class="bg-video" src="/assets/video/lizard-head-pan.mp4" poster="/assets/video/lizard-head-pan.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pan from Lizard Head across fall high country to a parked bike and the San Juan peaks"></video></div></div>
       <div class="reveal">
-        <p class="eyebrow">What Basecamp handles</p>
-        <h2 class="display">Every day planned around your riders.</h2>
-        <ul class="standard" style="grid-template-columns:1fr;margin-top:28px">
+        <p class="eyebrow">The home</p>
+        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">Set up for riders.</h2>
+        <ul class="standard" style="grid-template-columns:1fr;columns:1;margin-top:18px">
+          <li>A garage or locked bike storage</li>
+          <li>A wash station and a gear room</li>
+          <li>Our gear kit: gear wall, repair stand and pump, Tailwind shelf, route map</li>
+          <li>In town, the Animas Valley or up toward Purgatory</li>
+        </ul>
+        <p class="eyebrow" style="margin-top:36px">The trip</p>
+        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">Every day planned around your riders.</h2>
+        <p style="margin:14px 0 0;color:var(--muted)">Everything in the Arranged Stay, plus:</p>
+        <ul class="standard" style="grid-template-columns:1fr;columns:1;margin-top:12px">
           <li>Routes matched to each rider, with GPX files before you arrive</li>
           <li>Shuttles booked with licensed local shuttle companies</li>
           <li>Tailwind and recovery basics stocked for every rider</li>
@@ -870,7 +940,7 @@ basecamp_body = f'''
           <li>A conditions text by 7am, and plans that move with the weather</li>
           <li>If someone gets hurt, we get the bike to the shop and rearrange the rest of the trip</li>
         </ul>
-        <p class="fine">Basecamp homes have a garage or locked bike storage, a wash station and a gear room, in town, the Animas Valley or up toward Purgatory.</p>
+        <p class="fine">Basecamp trips are booked only in Basecamp homes. Riders staying in other Ophir homes get the Arranged Stay.</p>
       </div>
     </div>
   </section>
@@ -928,9 +998,11 @@ basecamp_body = f'''
   <section>
     <div class="wrap narrow center reveal">
       <p class="eyebrow">Pricing</p>
-      <h2 class="display">$495 a stay.</h2>
-      <p class="lead" style="margin-top:18px">For up to six guests. $795 for seven to twelve. Training camps of a week or more are quoted to the group.</p>
-      <p class="fine">Shuttles, guides, rentals and lift tickets are booked at the partner's own rate, with no markup. Guided rides and backcountry days are led by permitted, certified guide services.</p>
+      <h2 class="display">$495 per stay.</h2>
+      <p class="lead" style="margin-top:18px">For up to six guests, $795 for seven to twelve. One fee per booking, for your whole group. Training camps of a week or more are quoted to the group.</p>
+      <p style="margin-top:18px;color:var(--muted)">{MONEY} Shuttles, guides, rentals and lift tickets are extra, at partner rates. Guided rides and backcountry days are led by permitted, certified guide services.</p>
+      <p class="fine">{CANCEL}</p>
+      <p style="margin-top:22px"><a class="link" href="/stay#packages">Compare all four packages</a></p>
     </div>
   </section>
 
@@ -955,7 +1027,7 @@ basecamp_body = f'''
           <div class="field"><label for="b-name">Your name</label><input id="b-name" name="name" autocomplete="name" required></div>
           <div class="field"><label for="b-email">Email</label><input id="b-email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
-          <div class="field"><label for="b-type">The trip</label><select id="b-type" name="trip_type"><option value="bike">Bike trip</option><option value="camp">Training camp</option><option value="iron_horse">Iron Horse week</option><option value="ski">Ski trip</option><option value="other">Something else</option></select></div>
+          <div class="field"><label for="b-type">The trip</label><select id="b-type" name="trip_type"><option value="bike">Bike trip</option><option value="camp">Training camp</option><option value="iron_horse">Iron Horse Bicycle Classic (Memorial Day weekend)</option><option value="ski">Ski trip</option><option value="other">Something else</option></select></div>
           <div class="field"><label for="b-size">Group size</label><select id="b-size" name="group_size"><option>2 to 4</option><option selected>5 to 8</option><option>9 to 12</option><option>13 or more</option></select></div>
           <div class="field"><label for="b-level">Riding level</label><select id="b-level" name="level"><option value="mixed">Mixed</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert or racing</option></select></div>
           <div class="field full"><label for="b-when">When</label><input id="b-when" name="dates" placeholder="Dates, or a month and how many nights" required></div>
@@ -986,7 +1058,7 @@ BASECAMP_JS = '''
 </script>'''
 basecamp_page = page('Durango Mountain Bike and Ski Trips, Planned · Ophir Basecamp',
   'Ophir Basecamp: Durango homes set up for riders and skiers. San Juan high-country routes planned, shuttles booked, fuel stocked, repairs handled.',
-  '/basecamp', 'stay', basecamp_body, BASECAMP_JS, image='/assets/photos/basecamp-hero.jpg')
+  '/basecamp', 'basecamp', basecamp_body, BASECAMP_JS, image='/assets/photos/basecamp-hero.jpg')
 
 # ---------------- ABOUT ----------------
 about_body = f'''
@@ -1153,7 +1225,7 @@ post3_body = f'''
       <p><strong><a href="https://ziataqueria.com/" rel="noopener">Zia Taqueria</a></strong> <span class="fine">· 2977 Main Ave and 400 S Camino del Rio</span><br>Counter service, burritos and tacos made from scratch, fast and cheap. A kids’ menu and two locations.</p>
       <p><strong><a href="https://rgpswraps.com/" rel="noopener">RGP&#x27;s Flame Grilled Wraps</a></strong> <span class="fine">· 835 Main Ave</span><br>Flame-grilled wraps at a weekday lunch counter downtown. Closed weekends, and not a dinner spot, but a great lunch.</p>
       <h2>Staying with Ophir?</h2>
-      <p>Tell us what you’re in the mood for before you arrive. We book the tables, match them to your days, and at some of these places the first round is on us.</p>
+      <p>Tell us what you’re in the mood for before you arrive. We book the tables, match them to your days, and with the Arranged Stay, a drink per guest is on us at one dinner.</p>
       <p style="margin-top:32px"><a class="btn btn-rust" href="/stay">See how a stay works</a></p>
       <p class="fine" style="margin-top:40px">Details checked October 2026. Hours change with the season, so check with the restaurant before you go. No restaurant paid to be on this list.</p>
     </div>
@@ -2324,14 +2396,19 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - What it does: full-service vacation rental management for homeowners, and trip planning for the guests who stay in those homes.
 - Where: Durango, the Animas Valley, Hermosa, and the Purgatory area including Cascade Village, wherever nightly rentals are allowed.
 - Size: never more than 25 homes. Ten founding homes; five being taken on before summer 2027.
-- Management fee: 22% founding rate for the first ten homes, locked for as long as the owner stays. 25% after. Pricing, guests, cleaning, photography, trip planning and a monthly report are included. $0 to join.
+- Management fee: 22% founding rate for the first ten homes, locked for as long as the owner stays. 25% after. Pricing, guests, cleaning, photography, a local host for every guest and a monthly report are included. $0 to join.
 - Contract: thirty days' notice to leave, either way, no penalty.
 - First-year guarantee: if an owner takes home less in the first twelve months with Ophir than in the twelve months before, Ophir refunds the difference, up to the full management fee it earned that year. Requires twelve months of rental history.
 - Repairs: small fixes included; larger repairs at cost with no markup; nothing over $300 without the owner's approval.
 - Free earnings estimate: a three-page report within 24 hours, checked by Casey personally.
 - Guests: booking opens in 2027. Every stay includes a local host by text, 7am to 10pm.
-- Trip planning packages: The Arranged Stay, $395 per stay for up to 6 guests or $595 for 7 to 12. The Private Stay, $1,950 for up to five nights. Rentals, lift tickets and guides are paid at partner rates with no markup.
-- Ophir Basecamp: mountain bike and ski trips with routes, shuttles, fuel and repairs handled. $495 a stay for up to 6 guests, $795 for 7 to 12. Opens summer 2027.
+- Guest packages, one ladder, one fee per booking for the whole group:
+  1. The Stay (included): the home, ready, with a local host on text 7am to 10pm, reply within 30 minutes.
+  2. The Arranged Stay ($395 up to 6 guests, $595 for 7 to 12): we plan and book your trip. Includes two Ophir tumblers.
+  3. Basecamp ($495 up to 6, $795 for 7 to 12): the Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel. Booked only in Basecamp homes (garage or locked bike storage, wash station, gear room, gear kit). Opens summer 2027.
+  4. The Private Stay ($1,950 up to 5 nights, $295 each extra night): a host handles everything. One host assigned to the group for the whole stay.
+- The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.
+- Packages: upgrade any time before arrival; full refund up to 14 days before arrival.
 - Giving: $10 from every stay goes to Durango Trails, Adaptive Sports Association or Housing Solutions for the Southwest. The guest chooses. It comes from Ophir's fee.
 - Contact: casey@ophirstays.com, 970-779-8992.
 

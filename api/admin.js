@@ -119,7 +119,7 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
         const t = await loadTrip(`id=eq.${b.id}`);
         const g = t?.answers?.raw?.gear;
         if (!g || !Array.isArray(g.skiers) || !g.skiers.length) return json(res, 200, { estimate: null });
-        return json(res, 200, { estimate: skiEstimate(g.skiers, g.days, g.mode), mode: g.mode || 'delivery', when: t.answers.arrival_time, address: g.address, pickup_code: g.pickup_code || '' });
+        return json(res, 200, { estimate: skiEstimate(g.skiers, g.days, g.mode), mode: g.mode || 'delivery', when: t.answers.arrival_time, address: g.address, return_txt: g.return_txt || '' });
       }
       case 'trips_delete': {
         // Permanently removes trips and everything tied to them (tasks, party, answers, itinerary, messages, charges, payments cascade).

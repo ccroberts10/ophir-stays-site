@@ -143,7 +143,7 @@ export const OFFERS = {
   addon_midclean: { title: 'Mid-stay clean', price: '$195', cents: 19500, blurb: 'Fresh linens and towels, a full clean and a restock, halfway through.' },
   addon_early: { title: 'Early check-in', price: '$95', cents: 9500, blurb: 'In the door by noon, when the calendar allows.' },
   addon_late: { title: 'Late checkout', price: '$95', cents: 9500, blurb: 'Stay until 1pm, when the calendar allows.' },
-  addon_gear: { title: 'Ski concierge, fitted at the house', price: '$170 per delivery + $10 per skier, plus rental', cents: 17000, blurb: 'Ski techs bring your gear and fit everyone at the door, then pick it all up after you leave.', grants: 'gear' },
+  addon_gear: { title: 'Ski concierge, fitted at the house', price: '$170 per delivery + $10 per skier, plus rental', cents: 17000, blurb: 'Ski techs bring your gear and fit everyone at the door, then collect it from you at the end of your stay.', grants: 'gear' },
   addon_bikes: { title: 'Bikes, fitted and delivered', price: '$95 for up to 4 bikes, $20 each after, plus rental', cents: 9500, blurb: 'Fitted at our partner shop, delivered by us, picked up when you leave.', grants: 'gear' },
   massage: { title: 'In-home massage', price: 'Priced on request', blurb: 'A licensed therapist at the house, after a day outside.' },
   golf: { title: 'A round of golf', price: 'Priced on request', blurb: 'Tee time held, clubs and cart ready.' },

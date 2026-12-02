@@ -73,7 +73,7 @@
         <div class="field"><label for="g-phone">Mobile</label><input id="g-phone" name="phone" type="tel" autocomplete="tel"><span class="hint">For delivery day only.</span></div>
         <div class="field"><label for="g-dates">Trip dates</label><input id="g-dates" name="dates" placeholder="March 15 to 20" required></div>
         <fieldset class="field full g-mode"><legend>How would you like your gear?</legend>
-          <label class="g-opt"><input type="radio" name="mode" value="delivery" checked><span><b>Fitted at your door</b><small>Ski techs bring everything and fit each person at the house, with boots a size up and down to try. They pick it up after you leave. $170 per delivery + $10 per skier, plus rentals.</small></span></label>
+          <label class="g-opt"><input type="radio" name="mode" value="delivery" checked><span><b>Fitted at your door</b><small>Ski techs bring everything and fit each person at the house, with boots a size up and down to try, then collect it from you at the end of your stay. $170 per delivery + $10 per skier, plus rentals.</small></span></label>
           <label class="g-opt"><input type="radio" name="mode" value="pickup"><span><b>Pick up at the shop, 10% off</b><small>Your gear is paid and waiting at Durango Ski &amp; Patio, 21516 Hwy 160, about 10 minutes west of downtown. 10% off rentals with code OPHIR. Return it to the shop when you're done.</small></span></label>
         </fieldset>
         <div class="field full dv"><label for="g-addr">Where you're staying</label><input id="g-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
@@ -82,7 +82,7 @@
         <div class="field full pu" hidden><span class="hint" style="margin-top:-6px">Everyone renting should come to the shop so boots can be fitted. The shop needs 3 days' notice to have your gear ready.</span></div>
         <div class="field full dv"><span class="hint" style="margin-top:-6px">Someone 13 or older from your group needs to be there for the fitting. It takes about 10 minutes a person. The shop needs 3 days' notice.</span></div>
         <div class="field"><label for="g-days">Rental days</label><select id="g-days" name="days"></select></div>
-        <div class="field dv"><label for="g-code">Door or garage code for pickup</label><input id="g-code" name="pickup_code" autocomplete="off" placeholder="Optional"><span class="hint">The shop picks up after you leave. Codes are kept private.</span></div>
+        <div class="field dv"><label for="g-ret">Gear pickup</label><select id="g-ret" name="return_window"><option value="evening">Evening before checkout, 4 to 7</option><option value="morning" selected>Checkout morning, 8 to 10</option></select><span class="hint">Someone from your group hands the gear back to the techs. We never share door codes.</span></div>
 
         <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your skiers</h2><span class="hint">Height, weight and shoe size are what the shop needs to size boots and set bindings safely.</span>
           <div class="pk-key"><div><b>Basic ski package</b><span>Skis, boots and poles for most skiers. $38 a day, kids $27.</span></div><div><b>Performance ski package</b><span>Higher-end skis for strong, confident skiers. $49 a day, kids $35.</span></div><div><b>Snowboard package</b><span>Board, boots and bindings. $49 a day, kids $30.</span></div></div></div>

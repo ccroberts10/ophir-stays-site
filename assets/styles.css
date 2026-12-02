@@ -510,7 +510,7 @@ table.data.wrap th[scope=row]{white-space:normal;padding-right:24px}
 .ladder-wrap{max-width:1040px;margin:0 auto}
 table.ladder-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:15.5px;line-height:1.4;table-layout:fixed}
 table.ladder-table th,table.ladder-table td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.ladder-table thead th{position:sticky;top:0;background:#fff;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--charcoal);width:15%}
+table.ladder-table thead th{background:#fff;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted);text-align:center;border-bottom:1px solid var(--charcoal);width:15%}
 table.ladder-table thead th:first-child{width:40%}
 table.ladder-table thead th.us{color:#fff;background:var(--rust)}
 table.ladder-table tbody th{text-align:left;font-weight:400;padding-left:18px}
@@ -542,3 +542,11 @@ table.ladder-table .sm{display:none}
 .split2{display:grid;grid-template-columns:1fr 1fr;gap:36px}
 @media (max-width:760px){.split2{grid-template-columns:1fr;gap:24px}}
 @media (max-width:560px){table.rides thead th:nth-child(4),table.rides tbody td:nth-of-type(3){display:none}table.rides{font-size:14px}}
+.rung-cta{margin-top:18px;height:46px;padding:0 14px;font-size:12px;letter-spacing:.16em;width:100%}
+.rung-more{align-self:flex-start}
+.howto{max-width:1040px;margin:72px auto 0}
+.howto .display{margin-top:6px}
+.steps3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px}
+.howto-note{text-align:center;color:var(--muted);font-size:15.5px;margin:28px 0 0}
+.howto-note a{color:var(--charcoal)}
+@media (max-width:900px){.steps3{grid-template-columns:1fr}}

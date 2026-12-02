@@ -276,6 +276,81 @@ HOME_FAQ = [
   ('Can I book a stay with Ophir Stays?', 'Guest booking opens in 2027. Join the guest list below for first pick of dates, or see <a href="/stay">how a stay works</a> and <a href="/basecamp">Ophir Basecamp</a> for bike and ski trips.')]
 POST_LD['/'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", **faq_ld(HOME_FAQ)}) + '</script>'
 
+# ---------------- YOUR STAY (packages) ----------------
+# One ladder, four rungs, same order everywhere. Every name appears with its plain line.
+MONEY = "The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup."
+PER_STAY = 'One fee per booking, for your whole group.'
+CANCEL = 'Upgrade any time before you arrive. Cancel a package up to 14 days before arrival for a full refund.'
+LADDER = [
+  dict(key='stay', name='The Stay', line='The home, ready, with a local host on text.', price='Included', unit='with every booking',
+       who='Guests who know Durango and want a great home.'),
+  dict(key='arranged', name='The Arranged Stay', line='We plan and book your trip.', price='$395', unit='up to 6 guests · $595 for 7 to 12',
+       who='Families and friends who want the trip planned.'),
+  dict(key='basecamp', name='Basecamp', line='The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
+       who='Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.', link=('/basecamp', 'About Basecamp')),
+  dict(key='private', name='The Private Stay', line='A host handles everything.', price='$1,950', unit='5 nights · $295 each extra',
+       who='Anyone who wants to do nothing but enjoy it.'),
+]
+def rung_html(r, i, who=True, here=False):
+    ln = f'<a class="link rung-more" href="{r["link"][0]}">{r["link"][1]}</a>' if r.get('link') else ''
+    add = ('#add' if here else '/stay#add')
+    ln += (f'<a class="btn btn-rust rung-cta" href="{add}">Add to my trip</a>' if r['key'] != 'stay' else '<a class="btn rung-cta" href="/homes">See the homes</a>')
+    return f'''<div class="rung reveal{' rung-feature' if r['key']=='arranged' else ''}"><p class="rung-n">{i}</p><h3>{r['name']}</h3><div class="rung-price"><b>{r['price']}</b><span>{r['unit']}</span></div>
+        <p class="rung-line">{r['line']}</p>{f'<p class="rung-for"><span>For</span> {r["who"]}</p>' if who else ''}{ln}</div>'''
+def ladder_html(who=True, here=False):
+    return '<div class="ladder">' + ''.join(rung_html(r, i + 1, who, here) for i, r in enumerate(LADDER)) + '</div>'
+HOWTO = [
+  ('Book your home', 'Every booking comes with The Stay: the home, ready, and a local host on text.'),
+  ('Pick what to add', 'Your booking email has a link to your trip page. Choose a package or a single add-on and pay in one step. Prefer to talk? Text us.'),
+  ('We take it from there', 'One short form for sizes and preferences. We book the rest and send your plan a week before you arrive.'),
+]
+def howto_html():
+    steps = ''.join(f'<li><h3>{h}</h3><p>{t}</p></li>' for h, t in HOWTO)
+    return f'''<div class="howto reveal" id="add"><p class="eyebrow center">How to add a package</p><h2 class="display center">Add to any stay, in three steps.</h2>
+      <ol class="steps steps3">{steps}</ol>
+      <p class="howto-note">Add or upgrade any time before you arrive. Already booked? Use the link in your booking email, or text us at <a href="sms:+19707798992">970-779-8992</a>.</p></div>'''
+# rows: (label, [stay, arranged, basecamp, private]); a str row is a group heading
+LADDER_ROWS = [
+  'Every stay',
+  ('Home inspected before every arrival', '1111'),
+  ('Hotel-grade linens, robes and toiletries, and a welcome kit', '1111'),
+  ('Door code and house guide in the app', '1111'),
+  ('A local host by text, 7am to 10pm, reply within 30 minutes', '1111'),
+  'Trip planning',
+  ('A planning call before you arrive', '0111'),
+  ('Skis, boots and bikes sized and waiting at the house (rental extra)', '0111'),
+  ('Lift tickets, lessons, guides, rafting and fly fishing booked', '0111'),
+  ('Dinner reservations held, and a drink per guest on us at one dinner', '0111'),
+  ('Your itinerary in the app, moved when the weather moves', '0111'),
+  ('Two Ophir tumblers to keep', '0111'),
+  'Bike and ski trips',
+  ('A Basecamp home: bike storage, wash station, gear room and gear kit', '0010'),
+  ('Ride and ski routes matched to each rider, with GPX files', '0010'),
+  ('Trailhead shuttles booked (fare extra)', '0010'),
+  ('Tailwind and recovery fuel stocked for every rider', '0010'),
+  ('Same-day mechanical help and a 7am conditions text', '0010'),
+  'A private host',
+  ('One host assigned to your group for the whole stay', '0001'),
+  ('Fridge stocked to your list (groceries at cost)', '0001'),
+  ('Fire laid, wine chosen, music on when you walk in', '0001'),
+  ('Private chef, massage, sitter or airport transfer booked', '0001'),
+  ('Mid-stay refresh: linens, towels, restock', '0001'),
+]
+_SHORT = ['Stay', 'Arranged', 'Basecamp', 'Private']
+def ladder_table():
+    head = ''.join(f'<th scope="col"{" class=\"us\"" if r["key"]=="arranged" else ""}><span class="lg">{r["name"]}</span><span class="sm">{_SHORT[i]}</span></th>' for i, r in enumerate(LADDER))
+    body = ''
+    for row in LADDER_ROWS:
+        if isinstance(row, str):
+            body += f'<tr class="grp"><th scope="colgroup" colspan="5">{row}</th></tr>'
+        else:
+            label, marks = row
+            cells = ''.join(f'<td{" class=\"us\"" if i==1 else ""}>' + ('<span class="yes" role="img" aria-label="Included"></span>' if m=='1' else '<span class="no" role="img" aria-label="Not included"></span>') + '</td>' for i, m in enumerate(marks))
+            body += f'<tr><th scope="row">{label}</th>{cells}</tr>'
+    prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>$795 for 7+</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
+    body += f'<tr class="price-row"><th scope="row">Price, per stay</th>{prices}</tr>'
+    return f'<div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
 home_body = f'''
   <section class="hero">
     <picture><source media="(min-width:721px)" srcset="{HERO_IMG_WIDE}"><img src="{HERO_IMG}" alt="{HERO_ALT}" fetchpriority="high"></picture>
@@ -360,6 +435,19 @@ home_body = f'''
         <h2 class="display">Durango, from a local.</h2>
       </div>
       <div class="grid3">{exps}</div>
+    </div>
+  </section>
+
+  <section id="packages">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:36px">
+        <p class="eyebrow">Every stay comes with a local host</p>
+        <h2 class="display">Add as much of the trip as you like.</h2>
+        <hr class="rule">
+        <p class="lead">One fee per booking, for your whole group. Add a package any time before you arrive.</p>
+      </div>
+      {ladder_html()}
+      <p class="center reveal" style="margin-top:30px"><a class="btn" href="/stay#packages">Compare the packages</a></p>
     </div>
   </section>
 
@@ -455,69 +543,6 @@ ESTIMATE_FORM = f"""<form class="form" id="estimate-form" novalidate>
           <button class="btn" type="submit">Send my request</button>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>"""
-
-# ---------------- YOUR STAY (packages) ----------------
-# One ladder, four rungs, same order everywhere. Every name appears with its plain line.
-MONEY = "The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup."
-PER_STAY = 'One fee per booking, for your whole group.'
-CANCEL = 'Upgrade any time before you arrive. Cancel a package up to 14 days before arrival for a full refund.'
-LADDER = [
-  dict(key='stay', name='The Stay', line='The home, ready, with a local host on text.', price='Included', unit='with every booking',
-       who='Guests who know Durango and want a great home.'),
-  dict(key='arranged', name='The Arranged Stay', line='We plan and book your trip.', price='$395', unit='up to 6 guests · $595 for 7 to 12',
-       who='Families and friends who want the trip planned.'),
-  dict(key='basecamp', name='Basecamp', line='The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
-       who='Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.', link=('/basecamp', 'How Basecamp works')),
-  dict(key='private', name='The Private Stay', line='A host handles everything.', price='$1,950', unit='5 nights · $295 each extra',
-       who='Anyone who wants to do nothing but enjoy it.'),
-]
-def rung_html(r, i, who=True):
-    ln = f'<a class="link rung-more" href="{r["link"][0]}">{r["link"][1]}</a>' if r.get('link') else ''
-    return f'''<div class="rung reveal{' rung-feature' if r['key']=='arranged' else ''}"><p class="rung-n">{i}</p><h3>{r['name']}</h3><div class="rung-price"><b>{r['price']}</b><span>{r['unit']}</span></div>
-        <p class="rung-line">{r['line']}</p>{f'<p class="rung-for"><span>For</span> {r["who"]}</p>' if who else ''}{ln}</div>'''
-def ladder_html(who=True):
-    return '<div class="ladder">' + ''.join(rung_html(r, i + 1, who) for i, r in enumerate(LADDER)) + '</div>'
-# rows: (label, [stay, arranged, basecamp, private]); a str row is a group heading
-LADDER_ROWS = [
-  'Every stay',
-  ('Home inspected before every arrival', '1111'),
-  ('Hotel-grade linens, robes and toiletries, and a welcome kit', '1111'),
-  ('Door code and house guide in the app', '1111'),
-  ('A local host by text, 7am to 10pm, reply within 30 minutes', '1111'),
-  'Trip planning',
-  ('A planning call before you arrive', '0111'),
-  ('Skis, boots and bikes sized and waiting at the house (rental extra)', '0111'),
-  ('Lift tickets, lessons, guides, rafting and fly fishing booked', '0111'),
-  ('Dinner reservations held, and a drink per guest on us at one dinner', '0111'),
-  ('Your itinerary in the app, moved when the weather moves', '0111'),
-  ('Two Ophir tumblers to keep', '0111'),
-  'Bike and ski trips',
-  ('A Basecamp home: bike storage, wash station, gear room and gear kit', '0010'),
-  ('Ride and ski routes matched to each rider, with GPX files', '0010'),
-  ('Trailhead shuttles booked (fare extra)', '0010'),
-  ('Tailwind and recovery fuel stocked for every rider', '0010'),
-  ('Same-day mechanical help and a 7am conditions text', '0010'),
-  'A private host',
-  ('One host assigned to your group for the whole stay', '0001'),
-  ('Fridge stocked to your list (groceries at cost)', '0001'),
-  ('Fire laid, wine chosen, music on when you walk in', '0001'),
-  ('Private chef, massage, sitter or airport transfer booked', '0001'),
-  ('Mid-stay refresh: linens, towels, restock', '0001'),
-]
-_SHORT = ['Stay', 'Arranged', 'Basecamp', 'Private']
-def ladder_table():
-    head = ''.join(f'<th scope="col"{" class=\"us\"" if r["key"]=="arranged" else ""}><span class="lg">{r["name"]}</span><span class="sm">{_SHORT[i]}</span></th>' for i, r in enumerate(LADDER))
-    body = ''
-    for row in LADDER_ROWS:
-        if isinstance(row, str):
-            body += f'<tr class="grp"><th scope="colgroup" colspan="5">{row}</th></tr>'
-        else:
-            label, marks = row
-            cells = ''.join(f'<td{" class=\"us\"" if i==1 else ""}>' + ('<span class="yes" role="img" aria-label="Included"></span>' if m=='1' else '<span class="no" role="img" aria-label="Not included"></span>') + '</td>' for i, m in enumerate(marks))
-            body += f'<tr><th scope="row">{label}</th>{cells}</tr>'
-    prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>$795 for 7+</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
-    body += f'<tr class="price-row"><th scope="row">Price, per stay</th>{prices}</tr>'
-    return f'<div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 owners_body = f'''
   <section class="center" style="padding-bottom:56px">
@@ -809,7 +834,8 @@ stay_body = f'''
         <p class="eyebrow">Packages</p>
         <h2 class="display">Four ways to stay.</h2>
       </div>
-      {ladder_html()}
+      {ladder_html(here=True)}
+      {howto_html()}
       <div class="center reveal" style="margin:64px 0 28px"><p class="eyebrow">Side by side</p><h2 class="display">What each one includes.</h2></div>
       {ladder_table()}
       <div class="money reveal">
@@ -1403,7 +1429,15 @@ def home_page(h):
     </div>
   </section>
 '''
-    return page(f"{h['name']} · {h['area']} · Ophir Stays", f"{h['name']}: {h['beds']}-bedroom luxury home in {h['area']}, Durango, Colorado. {h['line']}", f"/homes/{slug}", 'homes', body)
+    body += f'''
+  <section class="tint">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:32px"><p class="eyebrow">Add to this stay</p><h2 class="display">Choose how much we handle.</h2></div>
+      {ladder_html(who=False)}
+      <p class="fine center" style="margin-top:20px">{MONEY}</p>
+    </div>
+  </section>'''
+    return page(f"{h['name']} · {h['area']} · Ophir Stays", f"{h['name']}: {h['beds']}-bedroom vacation home in {h['area']}, Durango, Colorado. {h['line']}", f"/homes/{slug}", 'homes', body)
 
 
 post2_body = f'''

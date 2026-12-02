@@ -25,9 +25,9 @@ const canCancel = (trip, gear) => {
   const start = new Date(mtISO(date, WINDOW_START[(gear && gear.window)] || '09:00'));
   return trip.status !== 'cancelled' && start - Date.now() >= 48 * 36e5;
 };
-export function estimateHtml(est, total = 'Estimate, before sales tax') {
+export function estimateHtml(est, total = 'Estimated total') {
   const rows = est.lines.map((l) => `<tr><td style="padding:6px 12px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(l.label)}</td><td style="padding:6px 0;font-size:14px;text-align:right;border-bottom:1px solid #F0EBE3;white-space:nowrap">${usd(l.cents)}</td></tr>`).join('');
-  return `<table style="border-collapse:collapse;width:100%;margin:0 0 6px">${rows}<tr><td style="padding:10px 12px 0 0;font-weight:bold">${total}</td><td style="padding:10px 0 0;text-align:right;font-weight:bold">${usd(est.subtotal)}</td></tr></table>`;
+  return `<table style="border-collapse:collapse;width:100%;margin:0 0 6px">${rows}<tr><td style="padding:8px 12px 0 0;font-size:14px">Subtotal</td><td style="padding:8px 0 0;text-align:right;font-size:14px">${usd(est.subtotal)}</td></tr><tr><td style="padding:4px 12px 0 0;font-size:14px">Sales tax, ${(SKI_SHOP.taxRate * 100).toFixed(1)}%</td><td style="padding:4px 0 0;text-align:right;font-size:14px">${usd(est.tax)}</td></tr><tr><td style="padding:8px 12px 0 0;font-weight:bold">${total}</td><td style="padding:8px 0 0;text-align:right;font-weight:bold">${usd(est.total)}</td></tr></table>`;
 }
 
 export default async function handler(req, res) {
@@ -151,7 +151,7 @@ export default async function handler(req, res) {
     await sendEmail({
       to: row.email, replyTo: process.env.OWNER_INBOX,
       subject: `We have your sizes for ${row.dates || when}`,
-      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for all ${row.skiers.length} of you, ${pickup ? `with pickup at ${SKI_SHOP.name}, ${SKI_SHOP.address}, on ${esc(dayTxt)}` : `with delivery and fitting ${esc(when)}`}. I'll confirm the price and send one link to pay within a day.</p>${table}<p style="margin:18px 0 6px;font-weight:bold">Your estimate</p>${estimateHtml(row.estimate)}<p style="margin:0 0 16px;font-size:14px;color:#6F685F">Plus sales tax. These are the shop's own prices, with no markup.</p><p style="margin:0 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">${POLICY}${trip ? ` <a href="${SITE}/gear?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your order</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
+      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for all ${row.skiers.length} of you, ${pickup ? `with pickup at ${SKI_SHOP.name}, ${SKI_SHOP.address}, on ${esc(dayTxt)}` : `with delivery and fitting ${esc(when)}`}. I'll confirm the price and send one link to pay within a day.</p>${table}<p style="margin:18px 0 6px;font-weight:bold">Your estimate</p>${estimateHtml(row.estimate)}<p style="margin:0 0 16px;font-size:14px;color:#6F685F">These are the shop's own prices, with no markup.</p><p style="margin:0 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">${POLICY}${trip ? ` <a href="${SITE}/gear?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your order</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
     }).catch((e) => console.error('gear confirm', e.message));
     return json(res, 200, { ok: true });
   } catch (e) {

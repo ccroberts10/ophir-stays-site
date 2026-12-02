@@ -88,7 +88,7 @@ export default async function handler(req, res) {
         const pickup = g.mode === 'pickup';
         const TITLE = pickup ? 'Ski rentals, in-store pickup' : 'Ski concierge and rentals';
         const est = skiEstimate(g.skiers, g.days, g.mode);
-        const taxPct = Math.max(0, Math.min(20, parseFloat(b.tax_pct) || 0));
+        const taxPct = Math.max(0, Math.min(20, b.tax_pct === '' || b.tax_pct == null ? SKI_SHOP.taxRate * 100 : (parseFloat(b.tax_pct) || 0)));
         const tax = Math.round(est.subtotal * taxPct / 100);
         const override = Math.round(parseFloat(String(b.total || '').replace(/[$,]/g, '')) * 100);
         const total = Number.isFinite(override) && override > 0 ? override : est.subtotal + tax;
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
         const totals = `<table style="border-collapse:collapse;width:100%;margin:0 0 6px">${taxPct ? `<tr><td style="padding:4px 12px 4px 0;font-size:14px">Sales tax, ${taxPct}%</td><td style="padding:4px 0;text-align:right;font-size:14px">${usd(tax)}</td></tr>` : ''}<tr><td style="padding:8px 12px 0 0;font-weight:bold;font-size:16px">Total</td><td style="padding:8px 0 0;text-align:right;font-weight:bold;font-size:16px">${usd(total)}</td></tr></table>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">${pickup ? `You're all set. Your gear will be ready at ${SKI_SHOP.name}, ${SKI_SHOP.address}, on ${esc(when.replace(/, pickup at the shop$/, ''))}. Everyone renting should come along so the shop can fit boots. Just give your name at the counter; your rentals are paid and 10% off with code ${SKI_SHOP.code}. Return everything to the shop by ${esc(new Date(t.trip.check_out + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }))}.` : `You're all set. Ski techs from ${SKI_SHOP.name} will bring your gear to ${esc(g.address)} on ${esc(when)} and fit everyone on site, with boots a size up and down to try. Someone 13 or older from your group needs to be there, and it takes about 10 minutes a person. They pick everything up after you leave.`}</p>
-${estimateHtml(est, 'Subtotal')}${totals}
+${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px solid #F0EBE3"><span>${esc(l.label)}</span><span>${usd(l.cents)}</span></div>`).join('')}<table style="border-collapse:collapse;width:100%;margin:8px 0 6px"><tr><td style="padding:4px 12px 4px 0;font-size:14px">Subtotal</td><td style="padding:4px 0;text-align:right;font-size:14px">${usd(est.subtotal)}</td></tr></table>${totals}
 <p style="margin:0 0 16px;font-size:14px;color:#6F685F">These are the shop's own prices, with no markup. You pay once, through us.</p>${btn}
 <p style="margin:0 0 16px">Before ${pickup ? 'pickup' : 'delivery'}, everyone renting (a parent, for kids under 18) signs the shop's rental waiver. It takes a minute each on your ski page: <a href="${SITE}/gear?t=${t.trip.access_token}#waiver" style="color:#B4572B">sign the waivers</a>.</p>
 <p style="margin:0 0 16px;font-size:14px;color:#6F685F">Your card is saved securely with Stripe and only used if rental gear is lost or damaged. ${GEAR_POLICY}</p>

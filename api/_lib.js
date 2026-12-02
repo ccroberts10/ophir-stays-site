@@ -155,7 +155,7 @@ export const DURANGO_NOTES = 'Durango, Colorado. Purgatory Resort is about 30 mi
 // ---------- Ski concierge: Durango Ski & Patio rates (cents). Guest pays the shop's price through Ophir; Ophir pays the shop's invoice. ----------
 export const SKI_SHOP = {
   name: 'Durango Ski & Patio', address: '21516 Hwy 160, Durango', phone: '970-247-1461', email: (process.env.SHOP_EMAIL || 'sam@durangoskiandpatio.com').trim(),
-  trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR',
+  trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR', taxRate: 0.094, // sales tax on the whole invoice
   rates: { basic: { adult: 3800, kid: 2700, label: 'Basic ski package' }, performance: { adult: 4900, kid: 3500, label: 'Performance ski package' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard package' } },
   helmet: 800,
 };
@@ -172,7 +172,8 @@ export function skiEstimate(skiers, days, mode = 'delivery') {
     rentals += per * d;
   }
   if (pickup) lines.push({ label: `Ophir discount, 10% off rentals (code ${SKI_SHOP.code})`, cents: -Math.round(rentals * SKI_SHOP.pickupDiscount) });
-  return { days: d, mode: pickup ? 'pickup' : 'delivery', lines, subtotal: lines.reduce((n, l) => n + l.cents, 0) };
+  const subtotal = lines.reduce((n, l) => n + l.cents, 0), tax = Math.round(subtotal * SKI_SHOP.taxRate);
+  return { days: d, mode: pickup ? 'pickup' : 'delivery', lines, subtotal, tax, total: subtotal + tax };
 }
 
 // ---------- Core flows ----------

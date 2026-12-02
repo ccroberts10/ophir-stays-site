@@ -16,7 +16,7 @@ export default async function handler(req, res) {
       if (!c || c.status === 'void') return json(res, 400, { error: 'This item is no longer available.' });
       if (c.status === 'paid') return json(res, 409, { error: 'Already paid. Thank you.' });
       price = { cents: c.amount_cents, label: c.title }; blurb = c.note || 'Arranged by Ophir Stays for your trip.';
-      saveCard = c.title === 'Ski concierge and rentals'; // card kept on file for lost or damaged rental gear
+      saveCard = /^Ski (concierge|rentals)/.test(c.title); // card kept on file for lost or damaged rental gear
     } else {
       const home = trip.home_id ? await db.one('homes', `id=eq.${trip.home_id}`) : null;
       const onMenu = menuFor(trip, await paidAddons(trip.id), home).some((m) => m.key === key);

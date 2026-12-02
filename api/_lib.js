@@ -80,12 +80,12 @@ export async function aiJSON(system, user, maxTokens = 4000) {
 }
 
 // ---------- Email ----------
-export async function sendEmail({ to, subject, html, replyTo }) {
+export async function sendEmail({ to, subject, html, replyTo, attachments }) {
   const key = env('RESEND_API_KEY');
   if (!key || !to) throw new Error('Email not configured');
   const send = (from) => fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(attachments ? { attachments } : {}) }),
   });
   let r = await send(env('FROM_ADDRESS') || 'Ophir Stays <hello@ophirstays.com>');
   if (!r.ok) { console.error('Resend', r.status, await r.text()); r = await send('Ophir Stays <onboarding@resend.dev>'); }
@@ -154,19 +154,25 @@ export const DURANGO_NOTES = 'Durango, Colorado. Purgatory Resort is about 30 mi
 
 // ---------- Ski concierge: Durango Ski & Patio rates (cents). Guest pays the shop's price through Ophir; Ophir pays the shop's invoice. ----------
 export const SKI_SHOP = {
-  name: 'Durango Ski & Patio', trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000,
+  name: 'Durango Ski & Patio', address: '21516 Hwy 160, Durango', phone: '970-247-1461', email: (process.env.SHOP_EMAIL || 'sam@durangoskiandpatio.com').trim(),
+  trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR',
   rates: { basic: { adult: 3800, kid: 2700, label: 'Basic ski package' }, performance: { adult: 4900, kid: 3500, label: 'Performance ski package' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard package' } },
   helmet: 800,
 };
-export function skiEstimate(skiers, days) {
+// mode 'delivery' = shop techs deliver and fit at the house; 'pickup' = guest picks up at the shop, 10% off rentals (code OPHIR).
+export function skiEstimate(skiers, days, mode = 'delivery') {
   const d = Math.max(1, Math.min(30, parseInt(days, 10) || 1));
-  const lines = [{ label: 'Concierge delivery, fitting and pickup', cents: SKI_SHOP.trip }, { label: `Fitting, ${skiers.length} × $10`, cents: skiers.length * SKI_SHOP.perFit }];
+  const pickup = mode === 'pickup';
+  const lines = pickup ? [] : [{ label: 'Concierge delivery, fitting and pickup', cents: SKI_SHOP.trip }, { label: `Fitting, ${skiers.length} × $10`, cents: skiers.length * SKI_SHOP.perFit }];
+  let rentals = 0;
   for (const s of skiers) {
     const r = SKI_SHOP.rates[s.pkg] || SKI_SHOP.rates.basic; const kid = (parseInt(s.age, 10) || 99) <= 12;
     const per = (kid ? r.kid : r.adult) + (s.helmet ? SKI_SHOP.helmet : 0);
     lines.push({ label: `${s.name || 'Skier'}: ${r.label.toLowerCase()}${s.helmet ? ', helmet' : ''}${kid ? ' (kid)' : ''}, ${d} day${d === 1 ? '' : 's'}`, cents: per * d });
+    rentals += per * d;
   }
-  return { days: d, lines, subtotal: lines.reduce((n, l) => n + l.cents, 0) };
+  if (pickup) lines.push({ label: `Ophir discount, 10% off rentals (code ${SKI_SHOP.code})`, cents: -Math.round(rentals * SKI_SHOP.pickupDiscount) });
+  return { days: d, mode: pickup ? 'pickup' : 'delivery', lines, subtotal: lines.reduce((n, l) => n + l.cents, 0) };
 }
 
 // ---------- Core flows ----------

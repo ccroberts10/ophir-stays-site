@@ -2,6 +2,7 @@
 // Stripe Dashboard -> Developers -> Webhooks -> endpoint https://ophirstays.com/api/stripe-webhook, event checkout.session.completed.
 import crypto from 'node:crypto';
 import { db, json, planTrip, sendEmail, emailShell, esc, OFFERS, SITE } from './_lib.js';
+import { skiUpdate } from './_ski.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
     if (cm) {
       const [c] = await db.update('charges', `id=eq.${cm[1]}`, { status: 'paid', paid_at: new Date().toISOString() });
       const title = c ? c.title : 'Custom item';
+      if (/^Ski (concierge|rentals)/.test(title)) { try { await skiUpdate(trip, 'paid'); } catch (e) { console.error('notify shop', e.message); } } // payment verification to the shop
       await db.insert('tasks', [{ trip_id: trip.id, title: `Paid, now confirm with the partner: ${title}`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true }]);
       if (inbox0) await sendEmail({ to: inbox0, subject: `Paid: ${trip.guest_name}, ${title} ($${(pay.amount_cents / 100).toFixed(2)})`,
         html: emailShell(`<p><strong>${esc(trip.guest_name)}</strong> paid <strong>$${(pay.amount_cents / 100).toFixed(2)}</strong> for <strong>${esc(title)}</strong>.</p><p>Confirm the booking with the partner. A task is on your list.</p><p><a href="${SITE}/admin">Open admin</a></p>`) });

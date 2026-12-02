@@ -9,13 +9,14 @@ export default async function handler(req, res) {
     const trip = await db.one('trips', `access_token=eq.${token}`);
     if (!trip || trip.status === 'cancelled') return json(res, 404, { error: 'Trip not found' });
     const key = String(readBody(req).key || '');
-    let price, blurb;
+    let price, blurb, saveCard = false;
     const cm = key.match(/^charge_([0-9a-f-]{36})$/);
     if (cm) {
       const c = await db.one('charges', `id=eq.${cm[1]}&trip_id=eq.${trip.id}`);
       if (!c || c.status === 'void') return json(res, 400, { error: 'This item is no longer available.' });
       if (c.status === 'paid') return json(res, 409, { error: 'Already paid. Thank you.' });
       price = { cents: c.amount_cents, label: c.title }; blurb = c.note || 'Arranged by Ophir Stays for your trip.';
+      saveCard = c.title === 'Ski concierge and rentals'; // card kept on file for lost or damaged rental gear
     } else {
       const home = trip.home_id ? await db.one('homes', `id=eq.${trip.home_id}`) : null;
       const onMenu = menuFor(trip, await paidAddons(trip.id), home).some((m) => m.key === key);
@@ -40,7 +41,8 @@ export default async function handler(req, res) {
       'line_items[0][price_data][product_data][name]': `${price.label} · Ophir Stays`,
       'line_items[0][price_data][product_data][description]': `${blurb} Your stay: ${dates}.`,
       metadata: { trip_id: trip.id, item: key },
-      payment_intent_data: { metadata: { trip_id: trip.id, item: key }, statement_descriptor_suffix: 'OPHIR STAYS' },
+      payment_intent_data: { metadata: { trip_id: trip.id, item: key }, statement_descriptor_suffix: 'OPHIR STAYS', ...(saveCard ? { setup_future_usage: 'off_session' } : {}) },
+      ...(saveCard ? { customer_creation: 'always', custom_text: { submit: { message: 'Your card is saved with Stripe and only charged if rental gear is lost or damaged, as described in your confirmation email.' } } } : {}),
     });
     await db.insert('payments', [{ trip_id: trip.id, item: key, amount_cents: price.cents, stripe_session_id: session.id, status: 'pending' }]);
     return json(res, 200, { url: session.url });

@@ -1,6 +1,7 @@
 // Admin API for Casey. Every call needs header x-admin-key = ADMIN_PASSWORD.
 // POST { action: 'list' | 'detail' | 'approve' | 'replan' | 'simulate' | 'task' | 'resend_welcome' | 'send_upgrade' | 'preview_upgrade', ... }
-import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken } from './_lib.js';
+import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken, SKI_SHOP, skiEstimate } from './_lib.js';
+import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
@@ -70,9 +71,9 @@ export default async function handler(req, res) {
         const first = name.split(/\s+/)[0];
         const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Ski delivery</a></td></tr></table>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. We'll have skis and boots sized by our partner shop and delivered by us to your place for ${esc(dates)}.</p>
-<p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability. It takes about three minutes, and you'll see the details of the delivery there.</p>${btn}
-<p style="margin:0 0 16px">Once I have them, I'll confirm the shop, the price and your delivery window by email. Nothing is charged until you say yes, and you can cancel up to 14 days before you arrive for a full refund.</p>
+<p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. For ${esc(dates)}, ski techs from ${SKI_SHOP.name}, our rental partner, will bring your skis, boots and helmets to where you're staying and fit everyone on site, with boots a size up and down to try. They pick it all up after you leave.</p>
+<p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability, and pick a delivery time. It takes about three minutes, and you'll see your estimate as you go.</p>${btn}
+<p style="margin:0 0 16px">Once I have them, I'll confirm the price and your delivery time by email, and you pay once, through us. Nothing is charged until you say yes.</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
         const subject = `Your ski gear for ${dates}`;
         await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });
@@ -82,26 +83,41 @@ export default async function handler(req, res) {
       case 'gear_confirm': {
         const t = await loadTrip(`id=eq.${b.id}`);
         if (!t || !String(t.trip.external_id || '').startsWith('GEAR-')) return json(res, 404, { error: 'Not a gear trip' });
-        const shop = String(b.shop || '').trim().slice(0, 80) || 'our partner shop';
-        const windowTxt = String(b.window || '').trim().slice(0, 120);
-        if (!windowTxt) return json(res, 400, { error: 'Add the delivery window' });
-        const existing = await db.select('charges', `trip_id=eq.${t.trip.id}&title=eq.Ski%20delivery%20and%20pickup&status=neq.void`);
-        const [c] = existing.length ? existing : await db.insert('charges', [{ trip_id: t.trip.id, title: 'Ski delivery and pickup', note: `${shop} · delivery ${windowTxt}`, amount_cents: 9500 }]);
-        for (const k of (await db.select('tasks', `trip_id=eq.${t.trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Send ') || x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
+        const g = t.answers?.raw?.gear;
+        if (!g || !Array.isArray(g.skiers) || !g.skiers.length || !g.delivery_date) return json(res, 400, { error: 'No sizes yet. The guest needs to fill in the ski form first.' });
+        const est = skiEstimate(g.skiers, g.days);
+        const taxPct = Math.max(0, Math.min(20, parseFloat(b.tax_pct) || 0));
+        const tax = Math.round(est.subtotal * taxPct / 100);
+        const override = Math.round(parseFloat(String(b.total || '').replace(/[$,]/g, '')) * 100);
+        const total = Number.isFinite(override) && override > 0 ? override : est.subtotal + tax;
+        const when = String(t.answers?.arrival_time || g.delivery_date);
+        const existing = await db.select('charges', `trip_id=eq.${t.trip.id}&title=eq.Ski%20concierge%20and%20rentals&status=neq.void`);
+        if (existing.some((x) => x.status === 'paid')) return json(res, 409, { error: 'Already paid.' });
+        for (const x of existing) await db.update('charges', `id=eq.${x.id}`, { status: 'void' });
+        const [c] = await db.insert('charges', [{ trip_id: t.trip.id, title: 'Ski concierge and rentals', note: `${SKI_SHOP.name} · delivery and fitting ${when} · ${est.days} rental day${est.days === 1 ? '' : 's'} · ${g.skiers.length} skier${g.skiers.length === 1 ? '' : 's'}`, amount_cents: total }]);
+        for (const k of (await db.select('tasks', `trip_id=eq.${t.trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Confirm ') || x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
         await db.update('trips', `id=eq.${t.trip.id}`, { status: 'approved' });
-        const leave = t.answers?.raw?.gear?.dropoff === 'leave';
         const link = `${SITE}/gear?t=${t.trip.access_token}#pay`;
         const first = String(t.trip.guest_name).split(/\s+/)[0];
-        const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Confirm and pay delivery fee</a></td></tr></table>`;
+        const usd = (x) => '$' + (x / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Confirm and pay ${usd(total)}</a></td></tr></table>`;
+        const totals = `<table style="border-collapse:collapse;width:100%;margin:0 0 6px">${taxPct ? `<tr><td style="padding:4px 12px 4px 0;font-size:14px">Sales tax, ${taxPct}%</td><td style="padding:4px 0;text-align:right;font-size:14px">${usd(tax)}</td></tr>` : ''}<tr><td style="padding:8px 12px 0 0;font-weight:bold;font-size:16px">Total</td><td style="padding:8px 0 0;text-align:right;font-weight:bold;font-size:16px">${usd(total)}</td></tr></table>`;
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px">You're all set. ${esc(shop)} has your group's sizes, and we'll deliver your gear ${esc(windowTxt)}. ${leave ? `We'll leave it where you told us, ready when you get there.` : `Someone from your group just needs to be there to receive it, and we'll text before we arrive.`}</p>
-<p style="margin:0 0 16px">You'll get an email from ${esc(shop)}, our rental partner, to pay for your rentals, with 10% off as Ophir guests, and to sign their rental agreement and liability waiver.</p>
-<p style="margin:0 0 16px">To lock in your delivery and pickup, confirm and pay the $95 delivery fee below.</p>${btn}
-<p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel up to 14 days before you arrive for a full refund.</p>
+<p style="margin:0 0 16px">You're all set. Ski techs from ${SKI_SHOP.name} will bring your gear to ${esc(g.address)} on ${esc(when)} and fit everyone on site, with boots a size up and down to try. Someone 13 or older from your group needs to be there, and it takes about 10 minutes a person. They pick everything up after you leave.</p>
+${estimateHtml(est, 'Subtotal')}${totals}
+<p style="margin:0 0 16px;font-size:14px;color:#6F685F">These are the shop's own prices, with no markup. You pay once, through us.</p>${btn}
+<p style="margin:0 0 16px">Before delivery, everyone renting (a parent, for kids under 18) signs the shop's rental agreement and waiver. I'll send it over.</p>
+<p style="margin:0 0 16px;font-size:14px;color:#6F685F">Your card is saved securely with Stripe and only used if rental gear is lost or damaged. ${GEAR_POLICY}</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
-        if (t.trip.guest_email) await sendEmail({ to: t.trip.guest_email, subject: 'Your ski delivery is set', html, replyTo: process.env.OWNER_INBOX });
-        await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: 'Your ski delivery is set', body: `Delivery confirmed: ${shop}, ${windowTxt}. $95 fee requested.`, status: 'sent', sent_at: new Date().toISOString() }]);
-        return json(res, 200, { ok: true, charge: c });
+        if (t.trip.guest_email) await sendEmail({ to: t.trip.guest_email, subject: 'Your ski concierge is set', html, replyTo: process.env.OWNER_INBOX });
+        await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: 'Your ski concierge is set', body: `Confirmed: ${when}. ${usd(total)} requested (${usd(est.subtotal)} + ${taxPct}% tax${Number.isFinite(override) && override > 0 ? ', total set by hand' : ''}).`, status: 'sent', sent_at: new Date().toISOString() }]);
+        return json(res, 200, { ok: true, charge: c, total });
+      }
+      case 'gear_estimate': {
+        const t = await loadTrip(`id=eq.${b.id}`);
+        const g = t?.answers?.raw?.gear;
+        if (!g || !Array.isArray(g.skiers) || !g.skiers.length) return json(res, 200, { estimate: null });
+        return json(res, 200, { estimate: skiEstimate(g.skiers, g.days), when: t.answers.arrival_time, address: g.address, pickup_code: g.pickup_code || '' });
       }
       case 'trips_delete': {
         // Permanently removes trips and everything tied to them (tasks, party, answers, itinerary, messages, charges, payments cascade).

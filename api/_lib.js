@@ -213,7 +213,7 @@ export async function createTrip(b) {
 export async function sendWelcome(trip, home) {
   const link = `${SITE}/trip/${trip.access_token}`;
   const w = await aiJSON(
-    `You are the concierge voice of Ophir Stays, a small luxury vacation home collection in Durango, Colorado. Voice: short, warm, certain. No exclamation marks. Never use the word "luxury". Sign as "Casey, Ophir Stays".`,
+    `You are the concierge voice of Ophir Stays, a small, locally owned collection of vacation homes in Durango, Colorado. Voice: short, warm, certain. No exclamation marks. Never use the word "luxury". Sign as "Casey, Ophir Stays".`,
     `Write the welcome email for a new booking. Guest first name: ${firstName(trip.guest_name)}. Home: ${home?.name || 'your home'} (${home?.area || 'Durango'}). Dates: ${fmt(trip.check_in)} to ${fmt(trip.check_out)}. Party: ${trip.adults} adults, ${trip.children} children. Package: ${PACKAGES[trip.package]}
 The email must invite them to tell us about their trip at a private link (a button is added for you; do not include the URL). Explain in one sentence what we'll do with it (sizes for gear, groceries, the itinerary). 90 to 140 words.
 JSON: {"subject": "...", "body": "plain text, paragraphs separated by blank lines"}`, 800);

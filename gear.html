@@ -191,6 +191,7 @@ b.disabled=false;});})();
   if(q.get('n'))f.name.value=q.get('n');if(q.get('e'))f.email.value=q.get('e');if(q.get('d'))f.dates.value=q.get('d');
   var tok=q.get('t');if(tok){var hid=document.createElement('input');hid.type='hidden';hid.name='t';hid.value=tok;f.appendChild(hid);
     fetch('/api/gear?t='+encodeURIComponent(tok)).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+      if(j.kind&&j.kind!=='ski'){location.replace((j.kind==='bike'?'/bikes':'/fishing')+location.search+location.hash);return}
       var nice=function(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})};
       f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
       document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', your rentals for '+f.dates.value+' come from Durango Ski & Patio, our partner shop. Have them fitted at your door, or pick them up at the shop for 10% off.';

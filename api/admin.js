@@ -84,6 +84,7 @@ export default async function handler(req, res) {
         const t = await loadTrip(`id=eq.${b.id}`);
         if (!t || !String(t.trip.external_id || '').startsWith('GEAR-')) return json(res, 404, { error: 'Not a gear trip' });
         const g = t.answers?.raw?.gear;
+        if (g && g.kind && g.kind !== 'ski') return json(res, 400, { error: 'For bikes and fishing, use Add charge on this trip to send the price and pay link.' });
         if (!g || !Array.isArray(g.skiers) || !g.skiers.length || !g.delivery_date) return json(res, 400, { error: 'No sizes yet. The guest needs to fill in the ski form first.' });
         const pickup = g.mode === 'pickup';
         const TITLE = pickup ? 'Ski rentals, in-store pickup' : 'Ski concierge and rentals';

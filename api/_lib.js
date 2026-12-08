@@ -159,6 +159,17 @@ export const SKI_SHOP = {
   rates: { basic: { adult: 3800, kid: 2700, label: 'Basic ski package' }, performance: { adult: 4900, kid: 3500, label: 'Performance ski package' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard package' } },
   helmet: 800,
 };
+// Bikes: Ophir delivers bikes fitted at a partner shop. Rentals are billed at the shop's price, confirmed by Casey.
+export const BIKE = { delivery: 9500, perExtra: 2000, included: 4, noticeDays: 3,
+  types: { trail: 'Mountain bike (trail)', emtb: 'E-mountain bike', gravel: 'Gravel bike', road: 'Road bike', town: 'Town e-bike', kids: 'Kids bike' },
+  // Partners (not yet signed): match each order to a shop by the bikes in it.
+  shops: { mtb: 'Mountain Bike Specialists or 2nd Ave Sports', town: 'Roll or Pedal the Peaks' } };
+export const bikeDelivery = (n) => BIKE.delivery + Math.max(0, n - BIKE.included) * BIKE.perExtra;
+// Fishing: San Juan Angler guides (for now). Guide rates, licenses and boats are billed at cost, confirmed by Casey.
+export const FISH = { guide: 'San Juan Angler', noticeDays: 5,
+  trips: { lake: 'Guided lake trip on Vallecito (pike and trout)', creek: 'Guided fly fishing on a creek or river', both: 'A lake day and a creek day' },
+  lengths: { half: 'Half day, about 4 hours', full: 'Full day, about 8 hours' },
+  boats: { none: 'No boat', pontoon: 'Pontoon boat', fishing: 'Fishing boat', paddle: 'Paddleboards or kayaks' } };
 // mode 'delivery' = shop techs deliver and fit at the house; 'pickup' = guest picks up at the shop, 10% off rentals (code OPHIR).
 export function skiEstimate(skiers, days, mode = 'delivery') {
   const d = Math.max(1, Math.min(30, parseInt(days, 10) || 1));

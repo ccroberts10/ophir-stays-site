@@ -744,7 +744,7 @@ owners_body = f'''
         <p class="lead">Every Ophir home is cleaned by <a href="https://www.instagram.com/peaksandpolish" rel="noopener" target="_blank">Peaks &amp; Polish</a>, voted first place in the Durango Herald's 2026 Best of Durango and La Plata County.</p>
         <p style="color:var(--muted)">They're an independent local company that takes real pride in its work, and they clean to our checklist at every turnover: every bed stripped and every duvet cover washed, three sets of linens per bed so a fresh set is always ready, and photos of every room before they leave. Anything that needs attention reaches us the same day.</p>
       </div>
-      <div class="reveal" style="display:flex;justify-content:center"><img src="/assets/peaks-polish-best-of-durango-2026.png" width="225" height="225" alt="Durango Herald 2026 Best of Durango and La Plata County, first place" loading="lazy" style="width:200px;height:auto;border-radius:8px;background:#fff"></div>
+      <div class="reveal" style="display:flex;justify-content:center"><img src="/assets/peaks-polish-best-of-durango-2026.png" width="417" height="450" alt="Durango Herald 2026 Best of Durango and La Plata County, first place" loading="lazy" style="width:200px;height:auto;border-radius:8px;background:#fff"></div>
     </div>
   </section>
 

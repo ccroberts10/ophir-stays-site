@@ -489,6 +489,35 @@ export async function runUpgradeOffers() {
   return sent;
 }
 
+// ---------- Post-stay thank-you ----------
+// The day after checkout: a thank-you, a review request where they booked, and (for guests who did not book on
+// Airbnb, whose rules forbid steering guests off-platform) an invitation to book direct next time at returning-guest pricing.
+export async function sendThankYous() {
+  const fmtD = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  const yesterday = fmtD(new Date(Date.now() - 864e5)), weekAgo = fmtD(new Date(Date.now() - 7 * 864e5));
+  const trips = await db.select('trips', `status=neq.cancelled&check_out=gte.${weekAgo}&check_out=lte.${yesterday}&guest_email=not.is.null&home_id=not.is.null&limit=40`);
+  let sent = 0;
+  for (const trip of trips) {
+    if (isGearTrip(trip)) continue;
+    const done = await db.select('messages', `trip_id=eq.${trip.id}&subject=eq.Thank%20you&select=id&limit=1`);
+    if (done.length) continue;
+    try {
+      const home = await db.one('homes', `id=eq.${trip.home_id}`).catch(() => null);
+      const first = String(trip.guest_name || '').split(/\s+/)[0] || 'there';
+      const src = String(trip.source || '').toLowerCase();
+      const where = src.includes('airbnb') ? 'on Airbnb' : src.includes('vrbo') ? 'on Vrbo' : '';
+      const direct = src.includes('airbnb') ? '' : `<p style="margin:0 0 16px">When you come back, book with us directly at <a href="${SITE}/book-direct" style="color:#B4572B">ophirstays.com/book-direct</a>. Our direct price is always lower than the booking sites for the same home and dates, and as a returning guest you take another 10% off. Just reply to this email with your dates.</p>`;
+      const review = where ? `<p style="margin:0 0 16px">If you have two minutes, a review ${where} helps more than you'd think. It's how the next family finds ${esc(home?.name || 'the home')}.</p>`
+        : `<p style="margin:0 0 16px">If you have two minutes, just reply and tell us how it went. Good or bad, I read every one.</p>`;
+      await sendEmail({ to: trip.guest_email, replyTo: process.env.OWNER_INBOX, subject: `Thank you for staying at ${home?.name || 'our home'}`,
+        html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you for staying with us at ${esc(home?.name || 'the home')}. I hope Durango treated you well and that you got home safely.</p>${review}${direct}<p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) });
+      await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject: 'Thank you', body: where || 'direct', status: 'sent', sent_at: new Date().toISOString() }]);
+      sent++;
+    } catch (e) { console.error('thank you', trip.id, e.message); }
+  }
+  return sent;
+}
+
 // ---------- Gear-only trips, calendar feed and daily agenda ----------
 // A gear-only trip is a guest who isn't staying in an Ophir home but wants ski gear delivered. It lives in "trips"
 // with no home and an external_id starting GEAR-, so it shows in admin, the calendar and the agenda, but never gets upgrade offers.

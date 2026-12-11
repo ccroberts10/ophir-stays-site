@@ -187,7 +187,7 @@ FOOT = '''<footer class="site-foot">
       <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       <p class="nl-status" role="status" aria-live="polite"></p>
     </form>
-    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
+    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
     <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>Guest booking opens 2027</span></div>
   </div>
 </footer>
@@ -206,7 +206,7 @@ b.disabled=false;});})();
 
 # Email list band added to content pages, so every page that draws search traffic can collect an email.
 OWNER_SU_PATHS = ('/journal/switch-rental-managers-durango', '/journal/durango-short-term-rental-rules', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-home-earnings', '/areas/')
-GUEST_SU_PATHS = ('/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
+GUEST_SU_PATHS = ('/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
 def su_band(path):
     if 'class="su' in path: return ''
     owner = path.startswith(OWNER_SU_PATHS)
@@ -2766,8 +2766,145 @@ bikes_page = page('Bike Rentals Delivered in Durango · Ophir Stays', 'Mountain,
 fishing_page = page('Vallecito Lake Fishing Trips · Ophir Stays', 'Guided fishing on Vallecito Lake and fly fishing on local creeks, with the guide, boat and licenses arranged by Ophir Stays.',
                     '/fishing', 'stay', fishing_body, OUT_JS)
 
+# ---------------- DIRECT BOOKING, GROUPS AND SEASONAL GUIDES ----------------
+def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay', 'Plan your stay'), image='/assets/og.jpg', date='December 2026', extra_js='', crumb=('Your Stay', '/stay')):
+    faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)
+    graph = [{"@type": "Article", "headline": h1, "datePublished": "2026-12-10", "author": {"@type": "Person", "name": "Casey Roberts", "url": "https://ophirstays.com/about"}, "publisher": {"@type": "Organization", "name": "Ophir Stays"}, "mainEntityOfPage": "https://ophirstays.com" + path},
+             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ophir Stays", "item": "https://ophirstays.com/"}, {"@type": "ListItem", "position": 2, "name": crumb[0], "item": "https://ophirstays.com" + crumb[1]}, {"@type": "ListItem", "position": 3, "name": h1, "item": "https://ophirstays.com" + path}]}]
+    if faq:
+        graph.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _re.sub('<[^>]+>', '', a)}} for q, a in faq]})
+    POST_LD[path] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": graph}) + '</script>'
+    body_html = f"""
+  <section class="center" style="padding-bottom:40px">
+    <div class="wrap narrow reveal">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="display">{h1}</h1>
+      <p class="post-meta">By Casey Roberts · {date}</p>
+    </div>
+  </section>
+  {f'<div class="wrap">{pic}</div>' if pic else ''}
+  <section style="padding-top:56px">
+    <div class="wrap narrow article">
+{body}
+      {('<h2>Questions guests ask</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
+      {f'<p style="margin-top:36px"><a class="btn btn-rust" href="{cta[0]}">{cta[1]}</a></p>' if cta else ''}
+      <p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a></p>
+    </div>
+  </section>
+"""
+    return page(title, desc, path, 'stay', body_html, extra_js, image=image)
+
+BOOK_DIRECT_FAQ = [
+ ('Is it really cheaper to book direct?', 'Yes. Airbnb and Vrbo charge service fees that end up in what you pay, either added at checkout or built into the nightly price. When you book with us, there is no platform in the middle, so our direct price for the same home and dates is always lower.'),
+ ('Is booking direct safe?', 'You pay through a secure Stripe checkout, you get a written confirmation and rental agreement, and you can reach a local by phone or text. Our cancellation terms are on every quote before you pay.'),
+ ('What do returning guests get?', 'Another 10% off your stay when you book again with us directly, on top of the direct price. Just reply to any of our emails, or text Casey, with your dates.'),
+ ('Can I still plan the trip with you?', 'That is the point. Direct guests get the same trip planning as every Ophir guest: skis fitted at the house, bikes delivered, a fishing guide booked, dinner held for your group.'),
+]
+book_direct_page = guest_guide('/book-direct', 'Book Direct with Ophir Stays · Lower Prices on Durango Vacation Homes',
+  'Book your Durango vacation home directly with Ophir Stays: a lower price than Airbnb or Vrbo for the same home and dates, 10% off for returning guests, and your trip planned by a local.',
+  'Book direct', 'Book direct. Pay less. Get more.', photo('hero-fireplace', 'A great room with the fire lit in a Durango home'),
+  """<p class="lead">Every Ophir home is on Airbnb and Vrbo, so you can find us there. But when you book with us directly, you pay less and get the same home, the same local, and your whole trip planned.</p>
+<h2>Why book direct</h2>
+<ul>
+<li><b>A lower price, always.</b> No booking-site service fees. Our direct price is lower than Airbnb and Vrbo for the same home and the same dates.</li>
+<li><b>10% off when you come back.</b> Returning guests take another 10% off when they book with us directly.</li>
+<li><b>Your trip, planned.</b> Skis fitted at the house, bikes delivered, a guide booked, dinner held. One local plans it and one bill covers it.</li>
+<li><b>A person, not a platform.</b> Questions go to Casey, a Durango local for 23 years, who answers his own phone.</li>
+</ul>
+<h2>How to book</h2>
+<p>Text Casey at <a href="sms:+19707798992">970-779-8992</a> or email <a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a> with your dates and your group. You'll get a quote and a secure link to pay, usually within a few hours. Our first homes open for booking this winter, and online direct booking follows.</p>
+<p>Traveling with a big group? See <a href="/groups">group trips</a>.</p>""", BOOK_DIRECT_FAQ, cta=('sms:+19707798992', 'Text Casey your dates'))
+
+GROUPS_FAQ = [
+ ('How big a group can you host?', 'We match your group to a home with enough beds, or put you in two or three homes close together and plan the trip as one.'),
+ ('Can you plan the whole trip?', 'Yes. Ski or bike rentals for everyone, guides, rafting, a private chef or a dinner reservation for the whole group, and transportation. You get one plan and one bill.'),
+ ('Do you host events or parties?', 'We host family gatherings, small rehearsal dinners and team dinners at the home. We do not host parties or large events, and every home has quiet hours.'),
+]
+groups_body = """<p class="lead">Family reunions, cycling clubs, ski weeks with three families, a small wedding weekend, a team retreat. Tell us your group and we'll put you in the right home, or homes close together, and plan the whole trip.</p>
+<h2>Who we plan for</h2>
+<ul>
+<li><b>Family reunions</b> with room for the cousins, a big table and a day planned for every age.</li>
+<li><b>Cycling and ski clubs</b> with gear space, routes and shuttles. See <a href="/basecamp">Ophir Basecamp</a>.</li>
+<li><b>Wedding weekends</b> for the families and the wedding party, close to the venue.</li>
+<li><b>Company retreats</b> with a place to work in the morning and something worth doing in the afternoon.</li>
+</ul>
+<h2>Tell us about your group</h2>
+<p>Casey replies within a day with homes that fit and a first plan.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap narrow" id="bc-box">
+<form class="form" id="bc-form" novalidate>
+  <div class="field"><label for="g-name">Your name</label><input id="g-name" name="name" autocomplete="name" required></div>
+  <div class="field"><label for="g-email">Email</label><input id="g-email" name="email" type="email" autocomplete="email" required></div>
+  <div class="field"><label for="g-phone">Mobile</label><input id="g-phone" name="phone" type="tel" autocomplete="tel"></div>
+  <div class="field"><label for="g-type">Your group</label><select id="g-type" name="trip_type"><option value="reunion">Family reunion</option><option value="friends">Friends trip</option><option value="team">Team or club</option><option value="wedding">Wedding weekend</option><option value="retreat">Company retreat</option><option value="other">Something else</option></select></div>
+  <div class="field"><label for="g-size">How many people</label><input id="g-size" name="group_size" inputmode="numeric" placeholder="16"></div>
+  <div class="field"><label for="g-dates">When</label><input id="g-dates" name="dates" placeholder="June 12 to 16, or flexible in September" required></div>
+  <div class="field full"><label for="g-notes">What you have in mind</label><textarea id="g-notes" name="notes" placeholder="Bedrooms you need, ages, a rehearsal dinner, a day on the river"></textarea></div>
+  <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  <div class="field full"><button class="btn btn-rust" type="submit">Send our group</button><p class="form-status" role="status" aria-live="polite"></p></div>
+</form>
+<div class="thanks" tabindex="-1"><h3>Thank you.</h3><p style="color:var(--muted);margin-top:8px">Your group is with Casey. Expect homes and a first plan within a day.</p></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap narrow article">"""
+groups_page = guest_guide('/groups', 'Durango Group Vacation Rentals · Reunions, Clubs and Retreats · Ophir Stays',
+  'Durango vacation homes for groups: family reunions, cycling and ski clubs, wedding weekends and company retreats, with the whole trip planned by a local.',
+  'Groups', 'Bring everyone. We plan the trip.', lib('ridge-top-four', 'Four riders on a ridge above Durango'),
+  groups_body, GROUPS_FAQ, cta=None, extra_js=BASECAMP_JS)
+
+VALLECITO_FAQ = [
+ ('How far is Vallecito Lake from Durango?', 'About 25 to 30 miles northeast of downtown, roughly 45 minutes to an hour by car through Bayfield or up Florida Road.'),
+ ('What fish are in Vallecito Lake?', 'Northern pike, including trophy fish, plus rainbow and brown trout, kokanee salmon, walleye and smallmouth bass. The creeks that feed the lake hold trout for fly fishing.'),
+ ('When is the best time to visit Vallecito?', 'Summer for the lake, boats and families. September and early October for fall color, quieter trails and the kokanee run. Spring for pike as the ice comes off.'),
+ ('Can you set up a fishing trip?', 'Yes. We book a guide for the lake or a creek, reserve a boat at the marina, buy your Colorado fishing licenses ahead of time and leave rods on the porch. <a href="/fishing">Plan a fishing trip</a>.'),
+]
+vallecito_page = guest_guide('/vallecito-lake-cabin-rentals', 'Vallecito Lake Cabin Rentals: Where to Stay and What to Do · Ophir Stays',
+  'Vallecito Lake cabin rentals near Durango and Bayfield, Colorado: where to stay, the fishing, the Weminuche trailheads, and a trip planned by a local.',
+  'Vallecito Lake', 'Vallecito Lake cabin rentals: where to stay, and what to do', lib('lake-campfire', 'A campfire beside a mountain lake at dusk'),
+  """<p class="lead">Vallecito is the mountain lake most visitors to Durango never find. A reservoir ringed by ponderosa and aspen at the edge of the Weminuche Wilderness, about 45 minutes from town, with creekside cabins, a marina, and some of the best lake fishing in Colorado.</p>
+<h2>Why stay at Vallecito</h2>
+<ul>
+<li><b>The fishing.</b> Trophy northern pike, big rainbow and brown trout, and kokanee. Fly fish the creek out the back door, or take a guide's boat onto the lake.</li>
+<li><b>The Weminuche at your door.</b> The Vallecito Creek and Pine River trailheads lead into Colorado's largest wilderness.</li>
+<li><b>A real lake week.</b> Pontoon days, paddleboards, kids on the dock, a fish fry on the deck.</li>
+<li><b>Quiet.</b> No traffic, no crowds, dark skies. Durango is close enough for a dinner downtown.</li>
+</ul>
+<h2>Where to stay</h2>
+<p>Most of the cabins sit along the creeks at the north end of the valley or on the hillsides above the lake. For a group, look for a home with a garage or covered porch for gear, a deck with a grill, and room to park a boat trailer. Our Vallecito homes are planned around the water: rods and waders waiting, licenses handled, the boat reserved.</p>
+<h2>A week, planned</h2>
+<p>Here's how a summer week at a Vallecito cabin looks with us: a guided pike trip at sunrise, a casting lesson for the kids on the creek, a pontoon afternoon, a hike up the Vallecito Creek Trail, and dinner held at the lake. When afternoon storms roll in, we move the boat to the morning. <a href="/emails/vallecito">See it on a guest's phone</a>.</p>
+<h2>When to come</h2>
+<p><b>June to August</b> for the lake and families. <b>September and early October</b> for gold aspens, cool days and the kokanee run, with far fewer people. <b>May</b> for pike as the water warms. Most cabins close or slow down in winter, when the lake freezes and the roads take a four-wheel drive.</p>""",
+  VALLECITO_FAQ, cta=('/fishing', 'Plan a fishing trip'), image='/assets/photos/library/lake-campfire.jpg')
+
+SEASON_FAQ = [
+ ('When do the aspens turn around Durango?', 'Usually from the last week of September into the first week of October, starting high on the passes and working down the valleys. Coal Bank and Molas passes, Kennebec Pass and the road to Vallecito are the classic drives.'),
+ ('Is spring a good time to visit Durango?', 'Late April through early June is the best-kept secret. The low trails dry out first for riding, the Animas runs big for rafting in late May and June, and the town is quiet before summer.'),
+ ('Are vacation rentals cheaper in fall and spring?', 'Usually, yes. Nightly rates and minimum stays drop outside ski season and July, and the best homes are easier to get.'),
+]
+season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Spring: The Best Time to Visit · Ophir Stays',
+  'Why fall and spring are the best seasons in Durango, Colorado: gold aspens, empty trails, the kokanee run, spring riding and big-water rafting, at lower rates.',
+  'Fall and spring', 'Durango in fall and spring: the best time to come', photo('journal-3', 'Gold aspens below Mount Sneffels'),
+  """<p class="lead">Ask a local when Durango is at its best and most will say September. Or May. The weeks between ski season and summer are quieter, cheaper, and often the best weather of the year to be outside.</p>
+<h2>Fall: late September to October</h2>
+<ul>
+<li><b>Aspens.</b> The high country turns gold in the last week of September and the first week of October. Drive Coal Bank and Molas passes, or ride under the aspens on the Colorado Trail.</li>
+<li><b>Riding.</b> Cool mornings, dry trails and no one on them. Hermosa Creek and the high-country rides are at their best. <a href="/trails">See the routes</a>.</li>
+<li><b>Fishing.</b> Kokanee run up the creeks at <a href="/vallecito-lake-cabin-rentals">Vallecito</a>, and big brown trout follow them.</li>
+<li><b>Hot springs and patios.</b> Warm afternoons downtown, cold nights for the hot tub.</li>
+</ul>
+<h2>Spring: late April to early June</h2>
+<ul>
+<li><b>Riding comes back first here.</b> Horse Gulch and the lower trails dry out early while the mountains are still white.</li>
+<li><b>Big water.</b> The Animas runs high for rafting from late May into June.</li>
+<li><b>Spring skiing, then summer.</b> Purgatory's last weeks in March and April, and the first warm days in town.</li>
+<li><b>Pike season.</b> As the ice goes off Vallecito, the pike move shallow.</li>
+</ul>
+<h2>Why it's the smart time to book</h2>
+<p>Rates and minimum stays come down, the best homes are open, and the restaurants have tables. We plan shoulder-season trips around the weather: a ride in the morning, the hot springs when it rains, a dinner held downtown. <a href="/book-direct">Book direct</a> for the lowest price, or <a href="/stay">see how we plan a stay</a>.</p>""",
+  SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
+
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('purgatory-vacation-rentals.html', pg_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -2782,7 +2919,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

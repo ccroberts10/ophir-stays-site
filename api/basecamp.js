@@ -1,7 +1,7 @@
 // Basecamp trip inquiry. POST from /basecamp -> saved to Supabase "basecamp_inquiries" (if the table exists) and emailed to Casey.
 import { db, json, readBody, sendEmail, emailShell, esc } from './_lib.js';
 
-const TYPES = { trip: 'Trip request', owner: 'Owner: Basecamp home', bike: 'Bike trip', camp: 'Training camp', iron_horse: 'Iron Horse week', ski: 'Ski trip', other: 'Something else' };
+const TYPES = { trip: 'Trip request', owner: 'Owner: Basecamp home', bike: 'Bike trip', camp: 'Training camp', iron_horse: 'Iron Horse week', ski: 'Ski trip', reunion: 'Group: family reunion', wedding: 'Group: wedding', team: 'Group: team or club', retreat: 'Group: company retreat', friends: 'Group: friends trip', other: 'Something else' };
 const clip = (v, n) => String(v || '').trim().slice(0, n);
 
 export default async function handler(req, res) {

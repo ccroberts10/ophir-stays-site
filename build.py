@@ -941,7 +941,7 @@ STAY_FAQ = [
   ('Can I upgrade later?', 'Yes. Add a package or a single add-on any time before you arrive, from the link in your booking email. If you move up to the Private Stay, what you paid for the Arranged Stay or Basecamp is credited.'),
   ('What if I cancel a package?', 'Cancel a package up to 14 days before you arrive for a full refund. Inside 14 days the package fee is not refundable, because the planning is under way. Rentals, guides and tickets follow each partner\'s own cancellation policy.'),
   ('Can skis and bikes come to the house?', 'Yes. Our ski concierge sends techs from Durango Ski & Patio to the house to fit everyone on site, with boots a size up and down to try, and collect it from you at the end of your stay: $170 per delivery and $10 a skier, plus the shop\'s rental prices. Or pick your gear up at the shop and get 10% off rentals. Bikes are fitted at our partner shop and delivered by us: $95 for up to four bikes and $20 for each bike after, plus the rental. <a href="/bikes">Send your riders\' sizes</a>. Any package books it for you. You pay the shop\'s prices through us, with no markup.'),
-  ('Can someone pick us up at the airport?', 'Yes. A local driver meets your flight at the Durango airport, loads your bags and skis, and drives you to the home, with a grocery stop on the way if you want one. We bring you back for your flight home. You pay our transport partner\'s own fare through us, with no markup. <a href="/airport">Book an airport ride</a>.'),
+  ('Can someone pick us up at the airport?', 'Yes. A local driver meets your flight at the Durango airport, loads your bags and skis, and drives you to the home, with a grocery stop on the way if you want one. We bring you back for your flight home, and the same drivers can take you to Purgatory, Silverton, Ouray or dinner in town. You pay our transport partner\'s own fare through us, with no markup. <a href="/airport">Book an airport ride</a>.'),
   ('Can you set up a fishing trip?', 'Yes. We book a guide for Vallecito Lake, where trophy northern pike and big brown and rainbow trout live, or for fly fishing on a creek, and we can reserve a boat and buy your Colorado fishing licenses ahead of time. You pay the guide\'s own rates through us, with no markup. <a href="/fishing">Plan a fishing trip</a>.'),
   ('When can I book?', 'Guest booking opens in 2027. Email us your dates and we will hold the first look at our homes for you.')]
 POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
@@ -2694,10 +2694,10 @@ fishing_body = """
 airport_body = """
   <section class="center" style="padding-bottom:40px">
     <div class="wrap narrow reveal">
-      <p class="eyebrow">Airport rides</p>
+      <p class="eyebrow">Airport rides and day trips</p>
       <h1 class="display">Met at the gate, driven to the door.</h1>
       <hr class="rule">
-      <p class="lead" id="o-intro">A local driver meets your flight at Durango's airport, loads the bags and the skis, and drives you to where you're staying, with a grocery stop on the way if you want one. We bring you back for your flight home.</p>
+      <p class="lead" id="o-intro">A local driver meets your flight at Durango's airport, loads the bags and the skis, and drives you to where you're staying, with a grocery stop on the way if you want one. We bring you back for your flight home. The same drivers take you to Purgatory for the day, up to Silverton or Ouray, or into town for dinner.</p>
       <p class="fine" style="margin-top:14px">From the Durango airport: about 25 minutes to downtown, 45 to Vallecito Lake, an hour to Purgatory.</p>
     </div>
   </section>
@@ -2705,21 +2705,32 @@ airport_body = """
     <div class="wrap" style="max-width:900px" id="g-box">
       <form class="form" id="g-form" novalidate data-kind="ride">""" + _TRIP_FIELDS + """
         <div class="field full"><label for="o-addr">Where you're staying</label><input id="o-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
-        <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your flight in</h2></div>
-        <div class="field full"><label for="o-port">Airport</label><select id="o-port" name="airport"><option value="dro" selected>Durango-La Plata County Airport (DRO)</option><option value="mtj">Montrose (MTJ), about 2.5 hours</option><option value="abq">Albuquerque (ABQ), about 3.5 hours</option><option value="other">Another airport</option></select></div>
-        <div class="field"><label for="o-dd">Landing day</label><input id="o-dd" name="delivery_date" type="date" required></div>
-        <div class="field"><label for="o-at">Landing time</label><input id="o-at" name="arr_time" type="time" required></div>
-        <div class="field"><label for="o-af">Airline and flight</label><input id="o-af" name="arr_flight" placeholder="United 5521"><span class="hint">So the driver can track a late flight.</span></div>
-        <div class="field full chk"><input type="checkbox" id="o-ret" name="ret" checked><label for="o-ret">We need a ride back for our flight home</label></div>
-        <div class="field o-ret"><label for="o-dpd">Flight home</label><input id="o-dpd" name="dep_date" type="date"></div>
-        <div class="field o-ret"><label for="o-dt">Departure time</label><input id="o-dt" name="dep_time" type="time"></div>
-        <div class="field o-ret"><label for="o-df">Airline and flight</label><input id="o-df" name="dep_flight" placeholder="United 5534"></div>
+        <fieldset class="field full g-mode"><legend>The ride</legend>
+          <label class="g-opt"><input type="radio" name="ride_type" value="airport" checked><span><b>Airport</b><small>Met at your flight and driven to the home, and back for your flight out.</small></span></label>
+          <label class="g-opt"><input type="radio" name="ride_type" value="local"><span><b>Around the area</b><small>Purgatory for the day, Silverton, Ouray's hot springs, Telluride, Mesa Verde, or dinner in town.</small></span></label>
+        </fieldset>
+        <div class="field full o-loc" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Where to</h2></div>
+        <div class="field o-loc"><label for="o-dest">Going to</label><select id="o-dest" name="dest"><option value="purgatory">Purgatory Resort</option><option value="silverton">Silverton</option><option value="ouray">Ouray and the hot springs</option><option value="telluride">Telluride</option><option value="mesaverde">Mesa Verde</option><option value="town">Downtown Durango (dinner, the train)</option><option value="other">Somewhere else</option></select></div>
+        <div class="field o-loc o-dx"><label for="o-dxo">Where</label><input id="o-dxo" name="dest_other" placeholder="A trailhead, a restaurant, an address"></div>
+        <div class="field o-loc"><label for="o-ld">Day</label><input id="o-ld" name="l_date" type="date"></div>
+        <div class="field o-loc"><label for="o-lt">Pickup time</label><input id="o-lt" name="l_time" type="time"></div>
+        <div class="field full chk o-loc"><input type="checkbox" id="o-lr" name="l_ret" checked><label for="o-lr">Bring us back the same day</label></div>
+        <div class="field o-loc o-lb"><label for="o-lbt">Ride back at</label><input id="o-lbt" name="l_back" type="time"></div>
+        <div class="field full o-air" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your flight in</h2></div>
+        <div class="field full o-air"><label for="o-port">Airport</label><select id="o-port" name="airport"><option value="dro" selected>Durango-La Plata County Airport (DRO)</option><option value="mtj">Montrose (MTJ), about 2.5 hours</option><option value="abq">Albuquerque (ABQ), about 3.5 hours</option><option value="other">Another airport</option></select></div>
+        <div class="field o-air"><label for="o-dd">Landing day</label><input id="o-dd" name="delivery_date" type="date" required></div>
+        <div class="field o-air"><label for="o-at">Landing time</label><input id="o-at" name="arr_time" type="time" required></div>
+        <div class="field o-air"><label for="o-af">Airline and flight</label><input id="o-af" name="arr_flight" placeholder="United 5521"><span class="hint">So the driver can track a late flight.</span></div>
+        <div class="field full chk o-air"><input type="checkbox" id="o-ret" name="ret" checked><label for="o-ret">We need a ride back for our flight home</label></div>
+        <div class="field o-ret o-air"><label for="o-dpd">Flight home</label><input id="o-dpd" name="dep_date" type="date"></div>
+        <div class="field o-ret o-air"><label for="o-dt">Departure time</label><input id="o-dt" name="dep_time" type="time"></div>
+        <div class="field o-ret o-air"><label for="o-df">Airline and flight</label><input id="o-df" name="dep_flight" placeholder="United 5534"></div>
         <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your group</h2><span class="hint">So we send a vehicle with room for everyone and everything.</span></div>
         <div class="field"><label for="o-px">Passengers</label><input id="o-px" name="passengers" type="number" min="1" max="30" value="2" inputmode="numeric"></div>
-        <div class="field"><label for="o-bg">Suitcases</label><input id="o-bg" name="bags" type="number" min="0" max="60" value="2" inputmode="numeric"></div>
-        <div class="field"><label for="o-sk">Ski or board bags</label><input id="o-sk" name="ski_bags" type="number" min="0" max="30" value="0" inputmode="numeric"></div>
+        <div class="field o-air"><label for="o-bg">Suitcases</label><input id="o-bg" name="bags" type="number" min="0" max="60" value="2" inputmode="numeric"></div>
+        <div class="field"><label for="o-sk">Skis or boards</label><input id="o-sk" name="ski_bags" type="number" min="0" max="30" value="0" inputmode="numeric"></div>
         <div class="field"><label for="o-cs">Child car seats</label><input id="o-cs" name="car_seats" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
-        <div class="field full chk"><input type="checkbox" id="o-gro" name="groceries"><label for="o-gro">Stop for groceries on the way in</label></div>
+        <div class="field full chk o-air"><input type="checkbox" id="o-gro" name="groceries"><label for="o-gro">Stop for groceries on the way in</label></div>
         <div class="field full" style="margin-top:12px"><label for="o-notes">Anything else</label><textarea id="o-notes" name="notes" placeholder="Kids' ages for the car seats, a dog, a bike box, an early flight out"></textarea></div>
         <div class="field full"><button class="btn btn-rust" type="submit">Book our ride</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the ride and the fare by email, then you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge.</p><p class="form-status" role="status" aria-live="polite"></p></div>""" + _out_tail('ride')
 OUT_JS = GEAR_CSS + r"""
@@ -2731,7 +2742,15 @@ OUT_JS = GEAR_CSS + r"""
   function opt(a){return a.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')}
   var today=new Date().toISOString().slice(0,10);f.check_in.min=today;f.delivery_date.min=today;
   if(bike){for(var dd=1;dd<=14;dd++){var o=document.createElement('option');o.value=dd;o.textContent=dd+(dd===1?' day':' days');if(dd===3)o.selected=true;f.days.appendChild(o)}}
-  else if(ride){var rt=f.querySelector('.o-ret');function tg(){var on=f.ret.checked;rt.forEach(function(x){x.hidden=!on});f.dep_date.required=f.dep_time.required=on}rt=[].slice.call(f.querySelectorAll('.o-ret'));f.ret.addEventListener('change',tg);tg();f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today}
+  else if(ride){var all=function(c){return [].slice.call(f.querySelectorAll(c))};
+    function tg(){var loc=f.ride_type.value==='local',on=f.ret.checked,lr=f.l_ret.checked,dx=f.dest.value==='other';
+      all('.o-air').forEach(function(x){x.hidden=loc});all('.o-loc').forEach(function(x){x.hidden=!loc});
+      if(!loc)all('.o-ret').forEach(function(x){x.hidden=!on});else{all('.o-lb').forEach(function(x){x.hidden=!lr});all('.o-dx').forEach(function(x){x.hidden=!dx})}
+      f.delivery_date.required=f.arr_time.required=!loc;f.dep_date.required=f.dep_time.required=!loc&&on;
+      f.l_date.required=f.l_time.required=loc;f.l_back.required=loc&&lr;f.dest_other.required=loc&&dx}
+    [f.ret,f.l_ret,f.dest].forEach(function(x){x.addEventListener('change',tg)});all('[name=ride_type]').forEach(function(x){x.addEventListener('change',tg)});tg();
+    f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today;f.l_date.min=today;
+    f.check_in.addEventListener('change',function(){if(!f.l_date.value)f.l_date.value=f.check_in.value})}
   else{var two=f.querySelector('.o-two');f.querySelectorAll('[name=trip]').forEach(function(x){x.addEventListener('change',function(){two.hidden=f.trip.value!=='both'})})}
   f.check_in.addEventListener('change',function(){if(!f.delivery_date.value)f.delivery_date.value=f.check_in.value;f.check_out.min=f.check_in.value});
   var LV=[['Beginner','Beginner'],['Intermediate','Intermediate'],['Advanced','Advanced'],['Expert','Expert']];
@@ -2780,10 +2799,10 @@ OUT_JS = GEAR_CSS + r"""
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
-    if(miss.length){st.textContent=ride?'Please fill in your dates, where you\'re staying, and your arrival day and landing time.':bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
+    if(miss.length){st.textContent=ride?(f.ride_type.value==='local'?'Please fill in your dates, where you\'re staying, and the day and pickup time.':'Please fill in your dates, where you\'re staying, and your arrival day and landing time.'):bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
     if(f.check_out.value<=f.check_in.value){st.textContent='Your leaving date needs to be after your arrival.';st.classList.add('err');f.check_out.focus();return}
-    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear','ret','groceries'].forEach(function(x){if(f[x])body[x]=f[x].checked});
+    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear','ret','groceries','l_ret'].forEach(function(x){if(f[x])body[x]=f[x].checked});
     if(party){var list=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});var ft=d.querySelector('[data-ft]');if(ft)o.height=ft.value+' ft '+d.querySelector('[data-in]').value+' in';return o});
     if(bike)body.riders=list;else body.anglers=list}
     var btn=f.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
@@ -2796,7 +2815,7 @@ OUT_JS = GEAR_CSS + r"""
 </script>"""
 bikes_page = page('Bike Rentals Delivered in Durango · Ophir Stays', 'Mountain, gravel, road and e-bikes fitted to each rider and delivered to where you are staying in Durango and Vallecito.',
                   '/bikes', 'stay', bikes_body, OUT_JS)
-airport_page = page('Durango Airport Shuttle and Transfers · Ophir Stays', 'A local driver meets your flight at the Durango airport (DRO) and drives you to your rental in Durango, Purgatory or Vallecito, with room for skis, car seats and a grocery stop.',
+airport_page = page('Durango Airport Shuttle and Transfers · Ophir Stays', 'A local driver meets your flight at the Durango airport (DRO) and drives you to your rental, and takes you to Purgatory, Silverton, Ouray or dinner in town. Room for skis and car seats.',
                     '/airport', 'stay', airport_body, OUT_JS)
 fishing_page = page('Vallecito Lake Fishing Trips · Ophir Stays', 'Guided fishing on Vallecito Lake and fly fishing on local creeks, with the guide, boat and licenses arranged by Ophir Stays.',
                     '/fishing', 'stay', fishing_body, OUT_JS)

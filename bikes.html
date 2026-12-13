@@ -175,7 +175,15 @@ b.disabled=false;});})();
   function opt(a){return a.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')}
   var today=new Date().toISOString().slice(0,10);f.check_in.min=today;f.delivery_date.min=today;
   if(bike){for(var dd=1;dd<=14;dd++){var o=document.createElement('option');o.value=dd;o.textContent=dd+(dd===1?' day':' days');if(dd===3)o.selected=true;f.days.appendChild(o)}}
-  else if(ride){var rt=f.querySelector('.o-ret');function tg(){var on=f.ret.checked;rt.forEach(function(x){x.hidden=!on});f.dep_date.required=f.dep_time.required=on}rt=[].slice.call(f.querySelectorAll('.o-ret'));f.ret.addEventListener('change',tg);tg();f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today}
+  else if(ride){var all=function(c){return [].slice.call(f.querySelectorAll(c))};
+    function tg(){var loc=f.ride_type.value==='local',on=f.ret.checked,lr=f.l_ret.checked,dx=f.dest.value==='other';
+      all('.o-air').forEach(function(x){x.hidden=loc});all('.o-loc').forEach(function(x){x.hidden=!loc});
+      if(!loc)all('.o-ret').forEach(function(x){x.hidden=!on});else{all('.o-lb').forEach(function(x){x.hidden=!lr});all('.o-dx').forEach(function(x){x.hidden=!dx})}
+      f.delivery_date.required=f.arr_time.required=!loc;f.dep_date.required=f.dep_time.required=!loc&&on;
+      f.l_date.required=f.l_time.required=loc;f.l_back.required=loc&&lr;f.dest_other.required=loc&&dx}
+    [f.ret,f.l_ret,f.dest].forEach(function(x){x.addEventListener('change',tg)});all('[name=ride_type]').forEach(function(x){x.addEventListener('change',tg)});tg();
+    f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today;f.l_date.min=today;
+    f.check_in.addEventListener('change',function(){if(!f.l_date.value)f.l_date.value=f.check_in.value})}
   else{var two=f.querySelector('.o-two');f.querySelectorAll('[name=trip]').forEach(function(x){x.addEventListener('change',function(){two.hidden=f.trip.value!=='both'})})}
   f.check_in.addEventListener('change',function(){if(!f.delivery_date.value)f.delivery_date.value=f.check_in.value;f.check_out.min=f.check_in.value});
   var LV=[['Beginner','Beginner'],['Intermediate','Intermediate'],['Advanced','Advanced'],['Expert','Expert']];
@@ -224,10 +232,10 @@ b.disabled=false;});})();
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
-    if(miss.length){st.textContent=ride?'Please fill in your dates, where you\'re staying, and your arrival day and landing time.':bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
+    if(miss.length){st.textContent=ride?(f.ride_type.value==='local'?'Please fill in your dates, where you\'re staying, and the day and pickup time.':'Please fill in your dates, where you\'re staying, and your arrival day and landing time.'):bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
     if(f.check_out.value<=f.check_in.value){st.textContent='Your leaving date needs to be after your arrival.';st.classList.add('err');f.check_out.focus();return}
-    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear','ret','groceries'].forEach(function(x){if(f[x])body[x]=f[x].checked});
+    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear','ret','groceries','l_ret'].forEach(function(x){if(f[x])body[x]=f[x].checked});
     if(party){var list=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});var ft=d.querySelector('[data-ft]');if(ft)o.height=ft.value+' ft '+d.querySelector('[data-in]').value+' in';return o});
     if(bike)body.riders=list;else body.anglers=list}
     var btn=f.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Sending…';

@@ -266,6 +266,7 @@ async function outdoorOrder(req, res, b) {
 // the fare with the partner, then uses Add charge in admin; the guest pays on /airport. Orders create a GEAR-R trip.
 const okTime = (t) => /^\d{2}:\d{2}$/.test(String(t || ''));
 async function rideOrder(req, res, b) {
+  if (b.ride_type === 'local') return localRide(req, res, b);
   const ci = okDate(b.check_in) ? b.check_in : '', co = okDate(b.check_out) ? b.check_out : '';
   const int = (v, lo, hi, d) => Math.max(lo, Math.min(hi, parseInt(v, 10) || d));
   const row = {
@@ -314,5 +315,52 @@ async function rideOrder(req, res, b) {
   const first = row.name.split(/\s+/)[0];
   await sendEmail({ to: row.email, replyTo: process.env.OWNER_INBOX, subject: `Your airport ride, ${short(row.delivery_date)}`,
     html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. A driver will meet your flight at ${esc(port)} on ${esc(arr)} and take you to ${esc(row.address)}${row.groceries ? ', with a stop for groceries on the way' : ''}.${row.ret ? ` We'll pick you up again for your flight on ${esc(dep)}.` : ''}</p>${kvHtml}<p style="margin:0 0 16px">I'll confirm the ride and the fare and send one link to pay within a day. Fares are our transport partner's own, with no markup. The day you fly in, I'll text you your driver's name.</p><p style="margin:0 0 16px">If anything needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel or change up to 48 hours before at no charge.${trip ? ` <a href="${SITE}/airport?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your ride</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) }).catch((e) => console.error('ride confirm', e.message));
+  return json(res, 200, { ok: true, saved, t: trip?.access_token });
+}
+
+// Local rides and day trips: town to Purgatory, Silverton, Ouray, Telluride, Mesa Verde or dinner downtown, with an optional
+// ride back the same day. Same flow as airport rides: Casey confirms the fare with the partner, then Add charge.
+async function localRide(req, res, b) {
+  const ci = okDate(b.check_in) ? b.check_in : '', co = okDate(b.check_out) ? b.check_out : '';
+  const row = {
+    kind: 'ride', ride_type: 'local', name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 40), address: clip(b.address, 240), notes: clip(b.notes, 2000),
+    dest: RIDE.dests[b.dest] ? b.dest : 'other', dest_other: clip(b.dest_other, 160),
+    delivery_date: okDate(b.l_date) ? b.l_date : '', arr_time: okTime(b.l_time) ? b.l_time : '', ret: !!b.l_ret, back_time: okTime(b.l_back) ? b.l_back : '',
+    passengers: Math.max(1, Math.min(30, parseInt(b.passengers, 10) || 2)), ski_bags: Math.max(0, Math.min(30, parseInt(b.ski_bags, 10) || 0)), car_seats: Math.max(0, Math.min(10, parseInt(b.car_seats, 10) || 0)),
+  };
+  if (!row.name || !row.address || !row.delivery_date || !row.arr_time || !ci || !co || co <= ci || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)
+    || (row.dest === 'other' && !row.dest_other) || (row.ret && !row.back_time)) return json(res, 400, { error: 'Missing details' });
+  row.dep_date = row.ret ? row.delivery_date : '';
+  const nice = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const short = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const clock = (t) => { const [h, m] = t.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+  const dest = row.dest === 'other' ? row.dest_other : RIDE.dests[row.dest];
+  const when = `${nice(row.delivery_date)}, pickup ${clock(row.arr_time)}`;
+  const back = row.ret ? `ride back at ${clock(row.back_time)}` : 'one way';
+  const load = `${row.passengers} passenger${row.passengers === 1 ? '' : 's'}${row.ski_bags ? `, ${row.ski_bags} pair${row.ski_bags === 1 ? '' : 's'} of skis or boards` : ''}${row.car_seats ? `, ${row.car_seats} car seat${row.car_seats === 1 ? '' : 's'}` : ''}`;
+  let trip = null, saved = true;
+  try {
+    if (okToken(b.t)) trip = await db.one('trips', `access_token=eq.${b.t}&external_id=like.GEAR-*`);
+    if (!trip) [trip] = await db.insert('trips', [{ home_id: null, source: 'direct', external_id: `GEAR-R${Date.now().toString(36)}`, guest_name: row.name, guest_email: row.email,
+      guest_phone: row.phone || null, check_in: ci, check_out: co, adults: row.passengers, children: 0, package: 'stay', status: 'planning' }]);
+    else await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, status: 'planning' });
+    const notes = [`Ride to: ${dest}`, `Pickup at: ${row.address}`, `When: ${when}`, `Return: ${back}`, load, row.notes];
+    await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: when, notes: notes.filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
+    await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear`, { status: 'cancelled' }).catch(() => {});
+    const tomorrow = addDays(today(), 1);
+    const T = (title, assignee, due) => ({ trip_id: trip.id, title: title.slice(0, 240), assignee, due_at: due, created_by: 'gear', approved: true });
+    await db.insert('tasks', [
+      T(`Book ${RIDE.partner} for ${row.name}: ${row.address} to ${dest}, ${when}, ${back}. ${load}. Then add the charge in admin`, 'Casey', mtISO(tomorrow, '10:00')),
+      T(`Pick up ${row.name} at ${row.address} for ${dest}`, 'Transport partner', mtISO(row.delivery_date, row.arr_time)),
+      ...(row.ret ? [T(`Bring ${row.name}'s group back from ${dest}`, 'Transport partner', mtISO(row.delivery_date, row.back_time))] : []),
+      T(`Pay the transport invoice for ${row.name} (net of our commission)`, 'Casey', mtISO(addDays(row.delivery_date, 10), '10:00')),
+    ]);
+  } catch (e) { saved = false; console.error('local ride save', e.message); }
+  const kv = [['Trip dates', `${short(ci)} to ${short(co)}`], ['Ride to', dest], ['Pickup at', row.address], ['When', when], ['Return', back], ['Group', load], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
+  const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
+  await sendEmail({ to: process.env.OWNER_INBOX, replyTo: row.email, subject: `Ride: ${row.name} to ${dest}, ${short(row.delivery_date)}`,
+    html: emailShell(`<p><strong>${esc(row.name)}</strong> sent a ride request.${daysUntil(row.delivery_date) < RIDE.noticeDays ? ' <strong>Short notice. Call today.</strong>' : ''}</p>${kvHtml}<p style="color:#6F685F;font-size:13px;margin-top:18px">Next: confirm with ${esc(RIDE.partner)}, then use Add charge on the trip in admin to send the fare and pay link.${saved ? ' Added to admin and your calendar.' : ' (Could not save the trip. Check the Vercel logs.)'}</p>`) });
+  await sendEmail({ to: row.email, replyTo: process.env.OWNER_INBOX, subject: `Your ride to ${dest}, ${short(row.delivery_date)}`,
+    html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(row.name.split(/\s+/)[0])},</p><p style="margin:0 0 16px">Thank you. A driver will pick you up at ${esc(row.address)} on ${esc(when)} for ${esc(dest)}${row.ret ? `, and bring you back at ${esc(clock(row.back_time))}` : ''}.</p>${kvHtml}<p style="margin:0 0 16px">I'll confirm the ride and the fare and send one link to pay within a day. Fares are our transport partner's own, with no markup.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel or change up to 48 hours before at no charge.${trip ? ` <a href="${SITE}/airport?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your ride</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) }).catch((e) => console.error('local ride confirm', e.message));
   return json(res, 200, { ok: true, saved, t: trip?.access_token });
 }

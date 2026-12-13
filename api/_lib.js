@@ -170,6 +170,10 @@ export const FISH = { guide: 'San Juan Angler', noticeDays: 5,
   trips: { lake: 'Guided lake trip on Vallecito (pike and trout)', creek: 'Guided fly fishing on a creek or river', both: 'A lake day and a creek day' },
   lengths: { half: 'Half day, about 4 hours', full: 'Full day, about 8 hours' },
   boats: { none: 'No boat', pontoon: 'Pontoon boat', fishing: 'Fishing boat', paddle: 'Paddleboards or kayaks' } };
+// Airport rides: a licensed local transport partner meets the flight. Fares are the partner's own, billed through Ophir and
+// confirmed by Casey; the partner pays Ophir a referral commission on its side, so the guest's price has no markup.
+export const RIDE = { partner: 'RAD Transportation (not yet signed)', noticeDays: 2,
+  airports: { dro: 'Durango-La Plata County Airport (DRO)', mtj: 'Montrose Regional Airport (MTJ)', abq: 'Albuquerque Sunport (ABQ)', other: 'Another airport' } };
 // mode 'delivery' = shop techs deliver and fit at the house; 'pickup' = guest picks up at the shop, 10% off rentals (code OPHIR).
 export function skiEstimate(skiers, days, mode = 'delivery') {
   const d = Math.max(1, Math.min(30, parseInt(days, 10) || 1));

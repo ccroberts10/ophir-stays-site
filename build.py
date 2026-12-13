@@ -941,6 +941,7 @@ STAY_FAQ = [
   ('Can I upgrade later?', 'Yes. Add a package or a single add-on any time before you arrive, from the link in your booking email. If you move up to the Private Stay, what you paid for the Arranged Stay or Basecamp is credited.'),
   ('What if I cancel a package?', 'Cancel a package up to 14 days before you arrive for a full refund. Inside 14 days the package fee is not refundable, because the planning is under way. Rentals, guides and tickets follow each partner\'s own cancellation policy.'),
   ('Can skis and bikes come to the house?', 'Yes. Our ski concierge sends techs from Durango Ski & Patio to the house to fit everyone on site, with boots a size up and down to try, and collect it from you at the end of your stay: $170 per delivery and $10 a skier, plus the shop\'s rental prices. Or pick your gear up at the shop and get 10% off rentals. Bikes are fitted at our partner shop and delivered by us: $95 for up to four bikes and $20 for each bike after, plus the rental. <a href="/bikes">Send your riders\' sizes</a>. Any package books it for you. You pay the shop\'s prices through us, with no markup.'),
+  ('Can someone pick us up at the airport?', 'Yes. A local driver meets your flight at the Durango airport, loads your bags and skis, and drives you to the home, with a grocery stop on the way if you want one. We bring you back for your flight home. You pay our transport partner\'s own fare through us, with no markup. <a href="/airport">Book an airport ride</a>.'),
   ('Can you set up a fishing trip?', 'Yes. We book a guide for Vallecito Lake, where trophy northern pike and big brown and rainbow trout live, or for fly fishing on a creek, and we can reserve a boat and buy your Colorado fishing licenses ahead of time. You pay the guide\'s own rates through us, with no markup. <a href="/fishing">Plan a fishing trip</a>.'),
   ('When can I book?', 'Guest booking opens in 2027. Email us your dates and we will hold the first look at our homes for you.')]
 POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
@@ -2514,7 +2515,7 @@ GEAR_JS = """
   if(q.get('n'))f.name.value=q.get('n');if(q.get('e'))f.email.value=q.get('e');if(q.get('d'))f.dates.value=q.get('d');
   var tok=q.get('t');if(tok){var hid=document.createElement('input');hid.type='hidden';hid.name='t';hid.value=tok;f.appendChild(hid);
     fetch('/api/gear?t='+encodeURIComponent(tok)).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
-      if(j.kind&&j.kind!=='ski'){location.replace((j.kind==='bike'?'/bikes':'/fishing')+location.search+location.hash);return}
+      if(j.kind&&j.kind!=='ski'){location.replace((j.kind==='bike'?'/bikes':j.kind==='ride'?'/airport':'/fishing')+location.search+location.hash);return}
       var nice=function(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})};
       f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.dates.value=nice(j.check_in)+' to '+nice(j.check_out);
       document.getElementById('g-intro').textContent=String(j.name||'').split(' ')[0]+', your rentals for '+f.dates.value+' come from Durango Ski & Patio, our partner shop. Have them fitted at your door, or pick them up at the shop for 10% off.';
@@ -2613,7 +2614,7 @@ gear_page = page('Ski Concierge · Ophir Stays', 'Send your group\'s sizes. Ski 
 # ---------------- BIKES AND FISHING INTAKE ----------------
 GEAR_CSS = GEAR_JS.split('</style>')[0] + '</style>'
 def _out_tail(kind):
-    what = 'bike order' if kind == 'bike' else 'fishing trip'
+    what = 'bike order' if kind == 'bike' else 'airport ride' if kind == 'ride' else 'fishing trip'
     return f"""
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       </form>
@@ -2690,15 +2691,47 @@ fishing_body = """
         <div class="field full" style="flex-direction:row;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="g-add">Add an angler</button></div>
         <div class="field full" style="margin-top:12px"><label for="o-notes">Anything else</label><textarea id="o-notes" name="notes" placeholder="Fish you're after, a kid's first trip, catch and release"></textarea></div>
         <div class="field full"><button class="btn btn-rust" type="submit">Send our trip</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the day with the guide and sends your total, then you pay once, through Ophir, at the guide's own rates. Cancel or change up to 48 hours before at no charge.</p><p class="form-status" role="status" aria-live="polite"></p></div>""" + _out_tail('fish')
+airport_body = """
+  <section class="center" style="padding-bottom:40px">
+    <div class="wrap narrow reveal">
+      <p class="eyebrow">Airport rides</p>
+      <h1 class="display">Met at the gate, driven to the door.</h1>
+      <hr class="rule">
+      <p class="lead" id="o-intro">A local driver meets your flight at Durango's airport, loads the bags and the skis, and drives you to where you're staying, with a grocery stop on the way if you want one. We bring you back for your flight home.</p>
+      <p class="fine" style="margin-top:14px">From the Durango airport: about 25 minutes to downtown, 45 to Vallecito Lake, an hour to Purgatory.</p>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap" style="max-width:900px" id="g-box">
+      <form class="form" id="g-form" novalidate data-kind="ride">""" + _TRIP_FIELDS + """
+        <div class="field full"><label for="o-addr">Where you're staying</label><input id="o-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
+        <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your flight in</h2></div>
+        <div class="field full"><label for="o-port">Airport</label><select id="o-port" name="airport"><option value="dro" selected>Durango-La Plata County Airport (DRO)</option><option value="mtj">Montrose (MTJ), about 2.5 hours</option><option value="abq">Albuquerque (ABQ), about 3.5 hours</option><option value="other">Another airport</option></select></div>
+        <div class="field"><label for="o-dd">Landing day</label><input id="o-dd" name="delivery_date" type="date" required></div>
+        <div class="field"><label for="o-at">Landing time</label><input id="o-at" name="arr_time" type="time" required></div>
+        <div class="field"><label for="o-af">Airline and flight</label><input id="o-af" name="arr_flight" placeholder="United 5521"><span class="hint">So the driver can track a late flight.</span></div>
+        <div class="field full chk"><input type="checkbox" id="o-ret" name="ret" checked><label for="o-ret">We need a ride back for our flight home</label></div>
+        <div class="field o-ret"><label for="o-dpd">Flight home</label><input id="o-dpd" name="dep_date" type="date"></div>
+        <div class="field o-ret"><label for="o-dt">Departure time</label><input id="o-dt" name="dep_time" type="time"></div>
+        <div class="field o-ret"><label for="o-df">Airline and flight</label><input id="o-df" name="dep_flight" placeholder="United 5534"></div>
+        <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">Your group</h2><span class="hint">So we send a vehicle with room for everyone and everything.</span></div>
+        <div class="field"><label for="o-px">Passengers</label><input id="o-px" name="passengers" type="number" min="1" max="30" value="2" inputmode="numeric"></div>
+        <div class="field"><label for="o-bg">Suitcases</label><input id="o-bg" name="bags" type="number" min="0" max="60" value="2" inputmode="numeric"></div>
+        <div class="field"><label for="o-sk">Ski or board bags</label><input id="o-sk" name="ski_bags" type="number" min="0" max="30" value="0" inputmode="numeric"></div>
+        <div class="field"><label for="o-cs">Child car seats</label><input id="o-cs" name="car_seats" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
+        <div class="field full chk"><input type="checkbox" id="o-gro" name="groceries"><label for="o-gro">Stop for groceries on the way in</label></div>
+        <div class="field full" style="margin-top:12px"><label for="o-notes">Anything else</label><textarea id="o-notes" name="notes" placeholder="Kids' ages for the car seats, a dog, a bike box, an early flight out"></textarea></div>
+        <div class="field full"><button class="btn btn-rust" type="submit">Book our ride</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the ride and the fare by email, then you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge.</p><p class="form-status" role="status" aria-live="polite"></p></div>""" + _out_tail('ride')
 OUT_JS = GEAR_CSS + r"""
 <style>.field.chk{flex-direction:row;align-items:center;gap:10px}.field.chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;accent-color:#B4572B}.field.chk label{text-transform:none;letter-spacing:normal;font-size:16px;font-weight:400}</style>
 <script>
 (function(){
-  var q=new URLSearchParams(location.search),f=document.getElementById('g-form'),kind=f.dataset.kind,bike=kind==='bike',party=document.getElementById('g-party'),st=f.querySelector('.form-status'),n=0,tok=q.get('t');
+  var q=new URLSearchParams(location.search),f=document.getElementById('g-form'),kind=f.dataset.kind,bike=kind==='bike',party=document.getElementById('g-party'),st=f.querySelector('.form-status'),n=0,tok=q.get('t'),ride=kind==='ride';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function opt(a){return a.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')}
   var today=new Date().toISOString().slice(0,10);f.check_in.min=today;f.delivery_date.min=today;
   if(bike){for(var dd=1;dd<=14;dd++){var o=document.createElement('option');o.value=dd;o.textContent=dd+(dd===1?' day':' days');if(dd===3)o.selected=true;f.days.appendChild(o)}}
+  else if(ride){var rt=f.querySelector('.o-ret');function tg(){var on=f.ret.checked;rt.forEach(function(x){x.hidden=!on});f.dep_date.required=f.dep_time.required=on}rt=[].slice.call(f.querySelectorAll('.o-ret'));f.ret.addEventListener('change',tg);tg();f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today}
   else{var two=f.querySelector('.o-two');f.querySelectorAll('[name=trip]').forEach(function(x){x.addEventListener('change',function(){two.hidden=f.trip.value!=='both'})})}
   f.check_in.addEventListener('change',function(){if(!f.delivery_date.value)f.delivery_date.value=f.check_in.value;f.check_out.min=f.check_in.value});
   var LV=[['Beginner','Beginner'],['Intermediate','Intermediate'],['Advanced','Advanced'],['Expert','Expert']];
@@ -2718,11 +2751,11 @@ OUT_JS = GEAR_CSS + r"""
     d.querySelector('h3 button').onclick=function(){if(party.children.length>1){d.remove();est()}};party.appendChild(d);est()}
   function est(){if(!bike)return;var el=document.getElementById('g-est'),k=party.children.length,fee=95+Math.max(0,k-4)*20;
     el.innerHTML='<p class="eyebrow" style="margin:0 0 10px">Delivery</p><div><span>Delivery and pickup, up to 4 bikes</span><b>$95</b></div>'+(k>4?'<div><span>'+(k-4)+' more bike'+(k-4===1?'':'s')+' × $20</span><b>$'+((k-4)*20)+'</b></div>':'')+'<div class="tot"><span>Delivery</span><b>$'+fee+'</b></div><p class="fine" style="margin:8px 0 0">Plus the shop\'s own rental prices, with no markup. Casey confirms your bikes and the total.</p>'}
-  for(var k=0;k<Math.min(Math.max(parseInt(q.get('s'),10)||1,1),12);k++)row();
-  document.getElementById('g-add').onclick=function(){if(party.children.length<12)row()};
+  if(party){for(var k=0;k<Math.min(Math.max(parseInt(q.get('s'),10)||1,1),12);k++)row();
+  document.getElementById('g-add').onclick=function(){if(party.children.length<12)row()}}
   if(q.get('n'))f.name.value=q.get('n');if(q.get('e'))f.email.value=q.get('e');
   if(tok){fetch('/api/gear?t='+encodeURIComponent(tok)).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
-    if(j.kind&&j.kind!==kind){location.replace((j.kind==='ski'?'/gear':j.kind==='bike'?'/bikes':'/fishing')+'?t='+encodeURIComponent(tok)+location.hash);return}
+    if(j.kind&&j.kind!==kind){location.replace((j.kind==='ski'?'/gear':j.kind==='bike'?'/bikes':j.kind==='ride'?'/airport':'/fishing')+'?t='+encodeURIComponent(tok)+location.hash);return}
     var hid=document.createElement('input');hid.type='hidden';hid.name='t';hid.value=tok;f.appendChild(hid);
     f.name.value=j.name||'';f.email.value=j.email||'';if(j.phone)f.phone.value=j.phone;f.check_in.value=j.check_in||'';f.check_out.value=j.check_out||'';
     if(j.when){f.hidden=true;var eb=document.createElement('p');eb.innerHTML='<b>We have your details.</b> '+esc(j.when)+' <button type="button" class="btn" style="margin-left:10px;height:44px">Change them</button>';eb.style.margin='0 0 8px';f.parentNode.insertBefore(eb,f);eb.querySelector('button').onclick=function(){eb.remove();f.hidden=false}}
@@ -2747,12 +2780,12 @@ OUT_JS = GEAR_CSS + r"""
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
-    if(miss.length){st.textContent=bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
+    if(miss.length){st.textContent=ride?'Please fill in your dates, where you\'re staying, and your arrival day and landing time.':bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
     if(f.check_out.value<=f.check_in.value){st.textContent='Your leaving date needs to be after your arrival.';st.classList.add('err');f.check_out.focus();return}
-    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear'].forEach(function(x){if(f[x])body[x]=f[x].checked});
-    var list=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});var ft=d.querySelector('[data-ft]');if(ft)o.height=ft.value+' ft '+d.querySelector('[data-in]').value+' in';return o});
-    if(bike)body.riders=list;else body.anglers=list;
+    var body=Object.fromEntries(new FormData(f));body.kind=kind;['licenses','gear','ret','groceries'].forEach(function(x){if(f[x])body[x]=f[x].checked});
+    if(party){var list=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});var ft=d.querySelector('[data-ft]');if(ft)o.height=ft.value+' ft '+d.querySelector('[data-in]').value+' in';return o});
+    if(bike)body.riders=list;else body.anglers=list}
     var btn=f.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
     try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var k=await r.json().catch(function(){return{}});if(!r.ok)throw 0;
       if(k.t&&!tok)history.replaceState(null,'','?t='+k.t);
@@ -2763,6 +2796,8 @@ OUT_JS = GEAR_CSS + r"""
 </script>"""
 bikes_page = page('Bike Rentals Delivered in Durango · Ophir Stays', 'Mountain, gravel, road and e-bikes fitted to each rider and delivered to where you are staying in Durango and Vallecito.',
                   '/bikes', 'stay', bikes_body, OUT_JS)
+airport_page = page('Durango Airport Shuttle and Transfers · Ophir Stays', 'A local driver meets your flight at the Durango airport (DRO) and drives you to your rental in Durango, Purgatory or Vallecito, with room for skis, car seats and a grocery stop.',
+                    '/airport', 'stay', airport_body, OUT_JS)
 fishing_page = page('Vallecito Lake Fishing Trips · Ophir Stays', 'Guided fishing on Vallecito Lake and fly fishing on local creeks, with the guide, boat and licenses arranged by Ophir Stays.',
                     '/fishing', 'stay', fishing_body, OUT_JS)
 
@@ -2788,7 +2823,7 @@ def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay',
 {body}
       {('<h2>Questions guests ask</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
       {f'<p style="margin-top:36px"><a class="btn btn-rust" href="{cta[0]}">{cta[1]}</a></p>' if cta else ''}
-      <p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a></p>
+      <p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a> · <a href="/airport">airport rides</a></p>
     </div>
   </section>
 """
@@ -2904,7 +2939,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -2919,7 +2954,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

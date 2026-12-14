@@ -7,7 +7,12 @@ export default async function handler(req, res) {
   try {
     const b = readBody(req);
     if (b.website) return json(res, 200, { ok: true }); // honeypot
+    // Bots post straight to the API or submit within a second of the page loading. Real forms send the time on page (ms).
+    const el = Number(b.el);
+    if (!Number.isFinite(el) || el < 2500) return json(res, 200, { ok: true });
     const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
+    // Throwaway domains and random-string addresses used by signup bots.
+    if (/@(educolm\.us|[a-z0-9-]+\.(xyz|top|click|monster|cfd|sbs))$/.test(email)) return json(res, 200, { ok: true });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Invalid email' });
     const list = b.list === 'owner' ? 'owner' : 'guest';
     const source = String(b.source || 'site').slice(0, 120);

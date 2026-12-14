@@ -199,7 +199,7 @@ document.querySelectorAll('.reveal').forEach(function(el){io?io.observe(el):el.c
 f.addEventListener('submit',async function(e){e.preventDefault();
 if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';return}
 var b=f.querySelector('button');b.disabled=true;
-try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});if(!r.ok)throw 0;
+try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(Object.fromEntries(new FormData(f)),{el:Math.round(performance.now())}))});if(!r.ok)throw 0;
 st.textContent='Thank you. The next note arrives with the season.';f.email.value='';}catch(_){st.textContent='Something went wrong. Please email hello@ophirstays.com.';}
 b.disabled=false;});})();
 </script>'''
@@ -612,7 +612,7 @@ document.querySelectorAll('form.su').forEach(function(f){var st=f.querySelector(
 f.addEventListener('submit',async function(e){e.preventDefault();
 if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';return}
 var b=f.querySelector('button');b.disabled=true;
-try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,list:f.dataset.list,source:f.dataset.source,website:f.website.value})});if(!r.ok)throw 0;
+try{var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value,list:f.dataset.list,source:f.dataset.source,website:f.website.value,el:Math.round(performance.now())})});if(!r.ok)throw 0;
 st.innerHTML=f.dataset.list==='owner'?'Thank you. <a href="/owner-checklist">Open the checklist</a>.':'Thank you. You will hear from us first.';f.email.value='';}catch(_){st.textContent='Something went wrong. Please email casey@ophirstays.com.';}
 b.disabled=false;});});
 </script>'''

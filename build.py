@@ -2734,7 +2734,7 @@ airport_body = """
         <div class="field"><label for="o-cs">Child car seats</label><input id="o-cs" name="car_seats" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
         <div class="field full chk o-air"><input type="checkbox" id="o-gro" name="groceries"><label for="o-gro">Stop for groceries on the way in</label></div>
         <div class="field full" style="margin-top:12px"><label for="o-notes">Anything else</label><textarea id="o-notes" name="notes" placeholder="Kids' ages for the car seats, a dog, a bike box, an early flight out"></textarea></div>
-        <div class="field full"><button class="btn btn-rust" type="submit">Book our ride</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the ride and the fare by email, then you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge.</p><p class="form-status" role="status" aria-live="polite"></p></div>""" + _out_tail('ride')
+        <div class="field full"><button class="btn btn-rust" type="submit">Book our ride</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the ride and the fare by email, then you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge. Need a ride in the next 12 hours? Call 970-779-8992.</p><p class="form-status" role="status" aria-live="polite"></p></div>""" + _out_tail('ride')
 OUT_JS = GEAR_CSS + r"""
 <style>.field.chk{flex-direction:row;align-items:center;gap:10px}.field.chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;accent-color:#B4572B}.field.chk label{text-transform:none;letter-spacing:normal;font-size:16px;font-weight:400}</style>
 <script>
@@ -2801,6 +2801,7 @@ OUT_JS = GEAR_CSS + r"""
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
+    if(ride&&!miss.length){var loc=f.ride_type.value==='local',dd=loc?f.l_date.value:f.delivery_date.value,tt=loc?f.l_time.value:f.arr_time.value;if(dd&&tt&&(new Date(dd+'T'+tt+':00-07:00')-Date.now())<12*36e5){st.textContent='Rides within 12 hours are booked by phone so we can confirm a driver right away. Please call 970-779-8992.';st.className='form-status err';return}}
     if(miss.length){st.textContent=ride?(f.ride_type.value==='local'?'Please fill in your dates, where you\'re staying, and the day and pickup time.':'Please fill in your dates, where you\'re staying, and your arrival day and landing time.'):bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
     if(f.check_out.value<=f.check_in.value){st.textContent='Your leaving date needs to be after your arrival.';st.classList.add('err');f.check_out.focus();return}

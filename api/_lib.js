@@ -180,7 +180,8 @@ export const FISH = { guide: 'San Juan Angler', noticeDays: 5,
   boats: { none: 'No boat', pontoon: 'Pontoon boat', fishing: 'Fishing boat', paddle: 'Paddleboards or kayaks' } };
 // Airport rides: a licensed local transport partner meets the flight. Fares are the partner's own, billed through Ophir and
 // confirmed by Casey; the partner pays Ophir a referral commission on its side, so the guest's price has no markup.
-export const RIDE = { partner: 'RAD Transportation (not yet signed)', noticeDays: 2,
+// Rides inside 12 hours of pickup are phone-only (RAD's rule), so the guest calls and a person confirms the driver.
+export const RIDE = { partner: 'RAD Transportation (not yet signed)', noticeDays: 2, minHours: 12, phone: '970-779-8992',
   dests: { purgatory: 'Purgatory Resort', silverton: 'Silverton', ouray: 'Ouray and the hot springs', telluride: 'Telluride', mesaverde: 'Mesa Verde', town: 'Downtown Durango (dinner, the train)', other: 'Somewhere else' },
   airports: { dro: 'Durango-La Plata County Airport (DRO)', mtj: 'Montrose Regional Airport (MTJ)', abq: 'Albuquerque Sunport (ABQ)', other: 'Another airport' } };
 // mode 'delivery' = shop techs deliver and fit at the house; 'pickup' = guest picks up at the shop, 10% off rentals (code OPHIR).

@@ -232,6 +232,7 @@ b.disabled=false;});})();
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     var miss=[].filter.call(f.querySelectorAll('[required]'),function(x){return !x.value.trim()});
+    if(ride&&!miss.length){var loc=f.ride_type.value==='local',dd=loc?f.l_date.value:f.delivery_date.value,tt=loc?f.l_time.value:f.arr_time.value;if(dd&&tt&&(new Date(dd+'T'+tt+':00-07:00')-Date.now())<12*36e5){st.textContent='Rides within 12 hours are booked by phone so we can confirm a driver right away. Please call 970-779-8992.';st.className='form-status err';return}}
     if(miss.length){st.textContent=ride?(f.ride_type.value==='local'?'Please fill in your dates, where you\'re staying, and the day and pickup time.':'Please fill in your dates, where you\'re staying, and your arrival day and landing time.'):bike?'Please fill in the highlighted details: your dates, delivery day, where you\'re staying, and a name and height for every rider.':'Please fill in your dates, the fishing day and a name for everyone fishing.';st.classList.add('err');miss[0].focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
     if(f.check_out.value<=f.check_in.value){st.textContent='Your leaving date needs to be after your arrival.';st.classList.add('err');f.check_out.focus();return}

@@ -271,6 +271,9 @@ async function outdoorOrder(req, res, b) {
 // The partner meets the flight and drives the group to the home, and back for the return flight if asked. Casey confirms
 // the fare with the partner, then uses Add charge in admin; the guest pays on /airport. Orders create a GEAR-R trip.
 const okTime = (t) => /^\d{2}:\d{2}$/.test(String(t || ''));
+// RAD takes no online bookings for pickups inside 12 hours: those are a phone call.
+const tooSoon = (date, time) => new Date(mtISO(date, time)).getTime() - Date.now() < RIDE.minHours * 3600e3;
+const soonMsg = () => `Rides within ${RIDE.minHours} hours are booked by phone so we can confirm a driver right away. Please call ${RIDE.phone}.`;
 async function rideOrder(req, res, b) {
   if (b.ride_type === 'local') return localRide(req, res, b);
   const ci = okDate(b.check_in) ? b.check_in : '', co = okDate(b.check_out) ? b.check_out : '';
@@ -284,6 +287,7 @@ async function rideOrder(req, res, b) {
   };
   if (!row.name || !row.address || !row.delivery_date || !row.arr_time || !ci || !co || co <= ci || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)
     || (row.ret && (!row.dep_date || !row.dep_time))) return json(res, 400, { error: 'Missing details' });
+  if (tooSoon(row.delivery_date, row.arr_time)) return json(res, 400, { error: soonMsg() });
   const nice = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const short = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const clock = (t) => { const [h, m] = t.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
@@ -336,6 +340,7 @@ async function localRide(req, res, b) {
   };
   if (!row.name || !row.address || !row.delivery_date || !row.arr_time || !ci || !co || co <= ci || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)
     || (row.dest === 'other' && !row.dest_other) || (row.ret && !row.back_time)) return json(res, 400, { error: 'Missing details' });
+  if (tooSoon(row.delivery_date, row.arr_time)) return json(res, 400, { error: soonMsg() });
   row.dep_date = row.ret ? row.delivery_date : '';
   const nice = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const short = (x) => new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });

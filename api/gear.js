@@ -13,6 +13,9 @@ const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));
 const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 const WINDOWS = { morning: 'Morning, 9 to noon', afternoon: 'Afternoon, noon to 4', evening: 'Evening, 4 to 7' };
 const WINDOW_START = { morning: '09:00', afternoon: '12:00', evening: '16:00' };
+// Ski deliveries: Sam prefers mornings or late afternoons. 'afternoon' remains only for orders placed before Dec 2026.
+const SKI_WIN = { morning: 'Morning, 9 to noon', afternoon: 'Afternoon, noon to 4', evening: 'Late afternoon, 3 to 6' };
+const SKI_WIN_START = { morning: '09:00', afternoon: '12:00', evening: '15:00' };
 const usd = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const cm = (h) => { const s = String(h).toLowerCase(); let m = s.match(/(\d)\s*(?:ft|'|′|feet)\s*(\d{1,2})?/); if (m) return Math.round((+m[1] * 12 + (+m[2] || 0)) * 2.54);
   m = s.match(/(\d{3})\s*cm/); if (m) return +m[1]; m = s.match(/^(\d)\s*[.,]\s*(\d{1,2})$/); if (m) return Math.round((+m[1] * 12 + +m[2]) * 2.54); return null; };
@@ -96,7 +99,7 @@ export default async function handler(req, res) {
       name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 40),
       dates: clip(b.dates, 120), address: clip(b.address, 240),
       mode: b.mode === 'pickup' ? 'pickup' : 'delivery',
-      delivery_date: okDate(b.delivery_date) ? b.delivery_date : '', window: WINDOWS[b.window] ? b.window : 'afternoon',
+      delivery_date: okDate(b.delivery_date) ? b.delivery_date : '', window: SKI_WIN[b.window] ? b.window : 'morning',
       days: Math.max(1, Math.min(30, parseInt(b.days, 10) || 1)), return_window: b.return_window === 'evening' ? 'evening' : 'morning', notes: clip(b.notes, 2000), lesson_notes: clip(b.lesson_notes, 400),
       skiers: (Array.isArray(b.skiers) ? b.skiers : []).slice(0, 15).map((s) => ({
         name: clip(s.name, 80), age: clip(s.age, 10), pkg: SKI_SHOP.rates[s.pkg] ? s.pkg : 'basic', height: clip(s.height, 30), weight: clip(s.weight, 20),
@@ -112,7 +115,7 @@ export default async function handler(req, res) {
     const learners = row.skiers.filter((k) => k.lesson);
     const lessonTxt = learners.length ? `Lessons at Purgatory for ${learners.map((k) => `${k.name || 'skier'}${k.age ? ` (${k.age}, ${k.level || 'level?'})` : ''}`).join(', ')}${row.lesson_notes ? `. ${row.lesson_notes}` : ''}` : '';
     const dayTxt = new Date(row.delivery_date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-    const when = pickup ? `${dayTxt}, pickup at the shop` : `${dayTxt}, ${WINDOWS[row.window].toLowerCase()}`;
+    const when = pickup ? `${dayTxt}, pickup at the shop` : `${dayTxt}, ${SKI_WIN[row.window].toLowerCase()}`;
     const rush = daysUntil(row.delivery_date) < SKI_SHOP.noticeDays;
     let saved = true, trip = null;
     if (okToken(b.t)) {
@@ -136,7 +139,7 @@ export default async function handler(req, res) {
             { trip_id: trip.id, title: `${trip.guest_name} picks up ${n} rental${n === 1 ? '' : 's'} at ${SKI_SHOP.name} (code ${SKI_SHOP.code})`, assignee: 'Ski shop', due_at: mtISO(row.delivery_date, '09:00'), created_by: 'gear', approved: true },
             { trip_id: trip.id, title: `${trip.guest_name} returns rental gear to ${SKI_SHOP.name}`, assignee: 'Ski shop', due_at: mtISO(trip.check_out, '16:00'), created_by: 'gear', approved: true },
           ] : [
-            { trip_id: trip.id, title: `${SKI_SHOP.name} delivers and fits ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}`.slice(0, 240), assignee: 'Ski shop', due_at: mtISO(row.delivery_date, WINDOW_START[row.window]), created_by: 'gear', approved: true },
+            { trip_id: trip.id, title: `${SKI_SHOP.name} delivers and fits ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}`.slice(0, 240), assignee: 'Ski shop', due_at: mtISO(row.delivery_date, SKI_WIN_START[row.window]), created_by: 'gear', approved: true },
             { trip_id: trip.id, title: `${SKI_SHOP.name} picks up ${trip.guest_name}'s gear, ${row.return_txt} (guest hands it over)`, assignee: 'Ski shop', due_at: row.return_window === 'evening' ? mtISO(addDays(trip.check_out, -1), '16:00') : mtISO(trip.check_out, '08:00'), created_by: 'gear', approved: true },
           ]),
           ...(learners.length ? [{ trip_id: trip.id, title: `Book Purgatory ski school for ${trip.guest_name}: ${lessonTxt}`.slice(0, 240), assignee: 'Casey', due_at: mtISO(tomorrow, '09:00'), created_by: 'gear', approved: true }] : []),

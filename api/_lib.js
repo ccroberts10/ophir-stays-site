@@ -123,7 +123,7 @@ export const ROUTE_LIBRARY = [{"name": "Meadow Loop", "area": "Horse Gulch", "di
 export const HIGH_COUNTRY = [{"name": "Pass Creek to Coal Creek", "area": "Coal Bank Pass", "difficulty": "Advanced, high country", "miles": 7.8, "climb": 1714, "high": 11884, "route": "Loop: Pass Creek, Engineer Mountain Trail, Coal Creek, a short ride back up US 550", "shuttle": false, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/pass-creek-coal-creek.gpx"}, {"name": "Engineer Mountain Trail from Pass Creek", "area": "Coal Bank Pass", "difficulty": "Advanced, high country", "miles": 8.2, "climb": 1083, "high": 11731, "route": "Pass Creek up, Engineer Mountain Trail down to Cascade", "shuttle": true, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/pass-creek-engineer-cascade.gpx"}, {"name": "Little Molas to Engineer Mountain", "area": "Molas Pass", "difficulty": "Advanced, high country", "miles": 17.9, "climb": 2449, "high": 12190, "route": "Colorado Trail west from Little Molas, then the full Engineer Mountain Trail to Cascade", "shuttle": true, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/little-molas-engineer-cascade.gpx"}, {"name": "Colorado Trail: Little Molas to Hermosa", "area": "Molas Pass to Hermosa", "difficulty": "Advanced, high country", "miles": 52.7, "climb": 6675, "high": 12494, "route": "Colorado Trail over Rolling Mountain and Bolam Pass, down Corral Draw, out Hermosa Creek", "shuttle": true, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/little-molas-hermosa-corral-draw.gpx"}, {"name": "Engine Creek", "area": "Coal Bank Pass", "difficulty": "Advanced, high country", "miles": 13.2, "climb": 1649, "high": 11802, "route": "Pass Creek, Engineer Mountain Trail, Engine Creek, Cascade Creek to Cascade", "shuttle": true, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/engine-creek.gpx"}, {"name": "Deer Creek", "area": "Coal Bank Pass", "difficulty": "Advanced, high country", "miles": 8.6, "climb": 1558, "high": 11931, "route": "Pass Creek, Engineer Mountain Trail, Deer Creek down to US 550", "shuttle": true, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/deer-creek.gpx"}, {"name": "Blackhawk Pass Loop", "area": "Hermosa Park", "difficulty": "Advanced, high country", "miles": 25.7, "climb": 3901, "high": 11992, "route": "Hermosa Park Road up to Bolam Pass, Colorado Trail over Blackhawk Pass, Hotel Draw back down", "shuttle": false, "season": "mid-July to early October, snow-free only", "gpx": "https://ophirstays.com/assets/routes/blackhawk-loop.gpx"}];
 export const PACKAGES = {
   stay: 'The Stay (included with every booking): inspected home, hotel-grade linens, a welcome kit (local coffee, Ophir lip balm and sticker, local chocolate, and a Casey\'s Durango card with a 10% return-guest code for ophirstays.com), house guide in the app, weather-aware ideas, a local host by text from 7am to 10pm, urgent issues any hour.',
-  arranged: 'The Arranged Stay ($395 for up to 6 guests, $595 for 7 to 12): everything in The Stay, plus two Ophir tumblers to keep, a planning call, the ski concierge booked (Durango Ski & Patio techs deliver and fit gear at the house; their $170 trip fee, $10 per skier and the rentals are billed at the shop\'s price), bikes fitted and delivered, lift tickets/guides/rafting/fly fishing booked, dinner reservations held, with one drink per guest on Ophir at one dinner per stay at a partner restaurant, an itinerary that moves with the weather. The package fee covers planning and booking only: ski and bike rentals, lift tickets, guides, rafting and fly fishing are paid separately at partner rates.',
+  arranged: 'The Arranged Stay ($395 for up to 6 guests, $595 for 7 to 12): everything in The Stay, plus two Ophir tumblers to keep, a planning call, the ski concierge booked (Durango Ski & Patio techs deliver and fit gear at the house; their $150 trip charge and the rentals are billed at the shop\'s price), bikes fitted and delivered, lift tickets/guides/rafting/fly fishing booked, dinner reservations held, with one drink per guest on Ophir at one dinner per stay at a partner restaurant, an itinerary that moves with the weather. The package fee covers planning and booking only: ski and bike rentals, lift tickets, guides, rafting and fly fishing are paid separately at partner rates.',
   basecamp: 'Basecamp ($495 for up to 6 guests, $795 for 7 to 12), for guests who come to ride and ski: everything in The Arranged Stay, plus a ride or ski plan matched to each rider with GPX files, Tailwind and recovery basics stocked for every rider, shuttles booked with licensed shuttle companies, guides booked with permitted guide services, same-day mechanical help, a conditions text every morning, and if anyone gets hurt Ophir gets the bike or gear to the shop and rearranges the rest of the trip. Ophir never provides, arranges, advises on or drives anyone to medical care; in an emergency guests call 911.',
   private: 'The Private Stay ($1,950 up to 5 nights, $295 per extra night): everything in The Arranged Stay, plus groceries shopped and the fridge stocked, fire laid and wine chosen, one host assigned to the group for the whole stay, private chef/massage/sitter booked, airport transfer booked, mid-stay refresh. The package fee covers planning, booking and hosting only: groceries (at cost), the chef, therapist, sitter, driver and rentals are paid separately at their own rates.',
 };
@@ -143,7 +143,7 @@ export const OFFERS = {
   addon_midclean: { title: 'Mid-stay clean', price: '$195', cents: 19500, blurb: 'Fresh linens and towels, a full clean and a restock, halfway through.' },
   addon_early: { title: 'Early check-in', price: '$95', cents: 9500, blurb: 'In the door by noon, when the calendar allows.' },
   addon_late: { title: 'Late checkout', price: '$95', cents: 9500, blurb: 'Stay until 1pm, when the calendar allows.' },
-  addon_gear: { title: 'Ski concierge, fitted at the house', price: '$170 per delivery + $10 per skier, plus rental', cents: 17000, blurb: 'Ski techs bring your gear and fit everyone at the door, then collect it from you at the end of your stay.', grants: 'gear' },
+  addon_gear: { title: 'Ski concierge, fitted at the house', price: '$150 per delivery, plus rental', cents: 15000, blurb: 'Ski techs bring your gear and fit everyone at the door, then collect it from you at the end of your stay.', grants: 'gear' },
   addon_bikes: { title: 'Bikes, fitted and delivered', price: '$95 for up to 4 bikes, $20 each after, plus rental', cents: 9500, blurb: 'Fitted at our partner shop, delivered by us, picked up when you leave.', grants: 'gear' },
   massage: { title: 'In-home massage', price: 'Priced on request', blurb: 'A licensed therapist at the house, after a day outside.' },
   golf: { title: 'A round of golf', price: 'Priced on request', blurb: 'Tee time held, clubs and cart ready.' },
@@ -155,8 +155,16 @@ export const DURANGO_NOTES = 'Durango, Colorado. Purgatory Resort is about 30 mi
 // ---------- Ski concierge: Durango Ski & Patio rates (cents). Guest pays the shop's price through Ophir; Ophir pays the shop's invoice. ----------
 export const SKI_SHOP = {
   name: 'Durango Ski & Patio', address: '21516 Hwy 160, Durango', phone: '970-247-1461', email: (process.env.SHOP_EMAIL || 'sam@durangoskiandpatio.com').trim(),
-  trip: 17000, perFit: 1000, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR', taxRate: 0.094, // sales tax on the whole invoice
-  rates: { basic: { adult: 3800, kid: 2700, label: 'Basic ski package' }, performance: { adult: 4900, kid: 3500, label: 'Performance ski package' }, snowboard: { adult: 4900, kid: 3000, label: 'Snowboard package' } },
+  trip: 15000, perFit: 0, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR', taxRate: 0.094, // sales tax on the whole invoice
+  // Per day, [adult 13+, kid 12 and under]. del = Sam's on-site delivery prices (Dec 2026 booking form); store = in-store prices
+  // for shop pickups (10% off with OPHIR). Demo and performance snowboard store prices not confirmed: set to delivery price.
+  rates: {
+    basic: { label: 'Basic ski package', del: [4500, 2900], store: [3800, 2700] },
+    performance: { label: 'Performance ski package', del: [5500, 2900], store: [4900, 3500] },
+    demo: { label: 'Demo ski package', del: [6500, 2900], store: [6500, 2900] },
+    snowboard: { label: 'Basic snowboard package', del: [4900, 3300], store: [4900, 3000] },
+    snowboard_perf: { label: 'Performance snowboard package', del: [5500, 3300], store: [5500, 3000] },
+  },
   helmet: 800,
 };
 // Bikes: Ophir delivers bikes fitted at a partner shop. Rentals are billed at the shop's price, confirmed by Casey.
@@ -179,11 +187,11 @@ export const RIDE = { partner: 'RAD Transportation (not yet signed)', noticeDays
 export function skiEstimate(skiers, days, mode = 'delivery') {
   const d = Math.max(1, Math.min(30, parseInt(days, 10) || 1));
   const pickup = mode === 'pickup';
-  const lines = pickup ? [] : [{ label: 'Concierge delivery, fitting and pickup', cents: SKI_SHOP.trip }, { label: `Fitting, ${skiers.length} × $10`, cents: skiers.length * SKI_SHOP.perFit }];
+  const lines = pickup ? [] : [{ label: 'Delivery, fitting and pickup (trip charge)', cents: SKI_SHOP.trip }];
   let rentals = 0;
   for (const s of skiers) {
     const r = SKI_SHOP.rates[s.pkg] || SKI_SHOP.rates.basic; const kid = (parseInt(s.age, 10) || 99) <= 12;
-    const per = (kid ? r.kid : r.adult) + (s.helmet ? SKI_SHOP.helmet : 0);
+    const pr = pickup ? r.store : r.del; const per = pr[kid ? 1 : 0] + (s.helmet ? SKI_SHOP.helmet : 0);
     lines.push({ label: `${s.name || 'Skier'}: ${r.label.toLowerCase()}${s.helmet ? ', helmet' : ''}${kid ? ' (kid)' : ''}, ${d} day${d === 1 ? '' : 's'}`, cents: per * d });
     rentals += per * d;
   }
@@ -333,7 +341,7 @@ export function priceFor(key, trip) {
   if (!o || !o.cents) return null;
   if (key === 'arranged') return { cents: arrangedCents(trip), label: o.title };
   if (key === 'basecamp') return { cents: basecampCents(trip), label: o.title };
-  if (key === 'addon_gear') return { cents: SKI_SHOP.trip + partyOf(trip) * SKI_SHOP.perFit, label: o.title };
+  if (key === 'addon_gear') return { cents: SKI_SHOP.trip, label: o.title };
   if (key === 'addon_bikes') return { cents: o.cents + Math.max(0, partyOf(trip) - 4) * 2000, label: o.title };
   if (key === 'private') {
     const extra = Math.max(0, nightsOf(trip) - 5) * 29500;

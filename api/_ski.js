@@ -6,9 +6,21 @@ import { db, sendEmail, emailShell, esc, SKI_SHOP, skiEstimate } from './_lib.js
 // Paste Durango Ski & Patio's waiver text here when Sam sends it, and bump the version. Until text is set, the guest page
 // says the waiver is coming and nothing can be signed.
 export const SKI_WAIVER = {
-  version: '',
-  title: 'Durango Ski & Patio Rental Agreement and Release of Liability',
-  text: ``,
+  version: '2026-12',
+  title: 'Durango Ski and Patio Rental Waiver Form: Release of Liability and Assumption of Risk',
+  text: `I have received the equipment listed on this agreement and have been instructed on its use. I verify that the personal information (height, weight, age, skier classification) on this ticket is correct. I acknowledge that DURANGO SKI & PATIO has set the DIN settings according to manufacturer recommendations based on the personal information provided. If at any time I feel the equipment is not functioning properly, I will stop using it and return it for inspection, repair, or adjustments.
+
+I understand and agree that skiing, snowboarding, and other winter sports are HAZARDOUS activities, that INJURIES from various causes are an INHERENT RISK of participating in these activities, and that injuries to any or all parts of my body are a COMMON AND ORDINARY OCCURRENCE during these activities. I freely accept and ASSUME ALL RISKS OF INJURY OR DEATH that may occur while using this equipment.
+
+ALPINE SYSTEMS: I have confirmed that the visual release indicators on the alpine ski bindings are the same as those designated on this ticket. I understand that alpine ski/boot/binding systems CANNOT RELEASE OR RETAIN in all situations where release or retention may prevent injury and that they THEREFORE CANNOT GUARANTEE MY SAFETY.
+
+SNOWBOARDS: I understand that the binding systems on snowboards are NOT INTENDED TO RELEASE in a fall or upon impact.
+
+PROTECTION: I agree that I will wear a helmet at all times while using any and all winter equipment from DURANGO SKI AND PATIO and I understand that by failing to do so can increase the likelihood of serious injury or death, and that I relieve or absolve DURANGO SKI AND PATIO from any liability associated from not wearing a helmet.
+
+To the fullest extent allowed by law, I agree to RELEASE FROM LIABILITY and to INDEMNIFY AND HOLD HARMLESS Ultimate Mountain Living, LLC, DBA – Durango Ski & Patio, all other manufacturers and distributors of the equipment provided to me under this agreement, any involved winter sport area, shop or service technician, and their owners, agents, employer and employees for any injuries, damages or death related to the use of this equipment. I FUTHER AGREE NOT TO MAKE A CLAIM OR SUE FOR INJURIES OR DAMAGES RELATING TO THE USE OF THIS EQUIPMENT, whether such a claim is based on NEGLIGENCE, breach of warranty, product defect or any other theory. I accept this equipment AS IS with no warranties, express or implied, except the manufacturer's written limited warranty if any.
+
+BY SIGNING BELOW, I AFFIRM THAT I HAVE, (1)-FULLY READ THE WAIVER OF LIABILITY, AND (2)- FULLY UNDERSTAND ALL RIGHTS BEING GIVEN UP, AND (3) I AM SIGNING BY MY OWN FREE WILL AND CHOICE.`,
 };
 export const waiverReady = () => !!(SKI_WAIVER.version && SKI_WAIVER.text.trim());
 

@@ -70,10 +70,19 @@ export default async function handler(req, res) {
         const link = `${SITE}/gear?t=${trip.access_token}`;
         const first = name.split(/\s+/)[0];
         const btn = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto"><tr><td align="center" bgcolor="#B4572B" style="background:#B4572B"><a href="${link}" style="display:block;padding:15px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;text-decoration:none;text-align:center">Ski delivery</a></td></tr></table>`;
+        const X = {
+          airport: ['Airport ride', 'A local driver meets your flight in Durango, loads the skis, and stops for groceries on the way.', '/airport'],
+          local: ['Rides around the area', 'A driver to Purgatory for the day, Silverton, Ouray, or dinner in town.', '/airport'],
+          bikes: ['Bikes', 'Mountain, gravel and town bikes delivered and fitted where you stay.', '/bikes'],
+          fishing: ['Fly fishing', 'A local guide for a half or full day on the Animas or the San Juan.', '/fishing'],
+        };
+        const ex = (Array.isArray(b.extras) ? b.extras : []).filter((k) => X[k]);
+        const extrasHtml = ex.length ? `<p style="margin:0 0 8px"><strong>Anything else for the trip?</strong></p><ul style="margin:0 0 16px;padding-left:18px">${ex.map((k) => `<li style="margin:0 0 6px"><a href="${SITE}${X[k][2]}" style="color:#B4572B">${X[k][0]}</a>: ${X[k][1]}</li>`).join('')}</ul>` : '';
         const html = emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p>
 <p style="margin:0 0 16px">Thank you for reaching out to Ophir Stays. For ${esc(dates)}, ski techs from ${SKI_SHOP.name}, our rental partner, will bring your skis, boots and helmets to where you're staying and fit everyone on site, with boots a size up and down to try. They pick it all up after you leave.</p>
 <p style="margin:0 0 16px">Tap Ski delivery below to add each skier's height, weight, shoe size and ability, and pick a delivery time. It takes about three minutes, and you'll see your estimate as you go.</p>${btn}
 <p style="margin:0 0 16px">Once I have them, I'll confirm the price and your delivery time by email, and you pay once, through us. Nothing is charged until you say yes.</p>
+<p style="margin:0 0 16px"><strong>Lessons.</strong> On the same form, tick "Wants a lesson" for anyone who'd like one, and I'll book them with Purgatory's ski school and send you the times.</p>${extrasHtml}
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
         const subject = `Your ski gear for ${dates}`;
         await sendEmail({ to: email, subject, html, replyTo: process.env.OWNER_INBOX });

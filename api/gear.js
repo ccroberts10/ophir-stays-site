@@ -97,10 +97,10 @@ export default async function handler(req, res) {
       dates: clip(b.dates, 120), address: clip(b.address, 240),
       mode: b.mode === 'pickup' ? 'pickup' : 'delivery',
       delivery_date: okDate(b.delivery_date) ? b.delivery_date : '', window: WINDOWS[b.window] ? b.window : 'afternoon',
-      days: Math.max(1, Math.min(30, parseInt(b.days, 10) || 1)), return_window: b.return_window === 'evening' ? 'evening' : 'morning', notes: clip(b.notes, 2000),
+      days: Math.max(1, Math.min(30, parseInt(b.days, 10) || 1)), return_window: b.return_window === 'evening' ? 'evening' : 'morning', notes: clip(b.notes, 2000), lesson_notes: clip(b.lesson_notes, 400),
       skiers: (Array.isArray(b.skiers) ? b.skiers : []).slice(0, 15).map((s) => ({
         name: clip(s.name, 80), age: clip(s.age, 10), pkg: SKI_SHOP.rates[s.pkg] ? s.pkg : 'basic', height: clip(s.height, 30), weight: clip(s.weight, 20),
-        shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet,
+        shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet, lesson: !!s.lesson,
       })),
     };
     const pickup = row.mode === 'pickup';
@@ -109,6 +109,8 @@ export default async function handler(req, res) {
     row.return_txt = pickup ? '' : RET[row.return_window];
     if (!row.name || !row.address || !row.delivery_date || !row.skiers.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return json(res, 400, { error: 'Missing details' });
     row.estimate = skiEstimate(row.skiers, row.days, row.mode);
+    const learners = row.skiers.filter((k) => k.lesson);
+    const lessonTxt = learners.length ? `Lessons at Purgatory for ${learners.map((k) => `${k.name || 'skier'}${k.age ? ` (${k.age}, ${k.level || 'level?'})` : ''}`).join(', ')}${row.lesson_notes ? `. ${row.lesson_notes}` : ''}` : '';
     const dayTxt = new Date(row.delivery_date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
     const when = pickup ? `${dayTxt}, pickup at the shop` : `${dayTxt}, ${WINDOWS[row.window].toLowerCase()}`;
     const rush = daysUntil(row.delivery_date) < SKI_SHOP.noticeDays;
@@ -121,7 +123,7 @@ export default async function handler(req, res) {
         await db.remove('party_members', `trip_id=eq.${trip.id}`);
         await db.insert('party_members', row.skiers.map((k) => ({ trip_id: trip.id, name: k.name || 'Skier', age_group: ageGroup(k.age), height_cm: cm(k.height), weight_kg: kg(k.weight), boot_size: k.shoe || null, ski_level: k.level || null,
           notes: [SKI_SHOP.rates[k.pkg].label, k.age ? `age ${k.age}` : '', `height ${k.height}`, k.helmet ? 'helmet' : 'no helmet'].filter(Boolean).join(' · ') })));
-        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: when, notes: [pickup ? `In-store pickup at ${SKI_SHOP.name}, code ${SKI_SHOP.code}` : `Staying at: ${row.address}`, pickup ? `Pickup: ${when}` : `Delivery and fitting: ${when}`, `Rental days: ${row.days}`, row.return_txt ? `Gear pickup: ${row.return_txt}` : '', row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
+        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: when, notes: [pickup ? `In-store pickup at ${SKI_SHOP.name}, code ${SKI_SHOP.code}` : `Staying at: ${row.address}`, pickup ? `Pickup: ${when}` : `Delivery and fitting: ${when}`, `Rental days: ${row.days}`, row.return_txt ? `Gear pickup: ${row.return_txt}` : '', lessonTxt, row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
         await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, adults: row.skiers.length, status: 'planning' });
         for (const k of (await db.select('tasks', `trip_id=eq.${trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
         await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear`, { status: 'cancelled' }).catch(() => {}); // a resubmission replaces earlier gear tasks
@@ -137,6 +139,7 @@ export default async function handler(req, res) {
             { trip_id: trip.id, title: `${SKI_SHOP.name} delivers and fits ${n} skier${n === 1 ? '' : 's'} for ${trip.guest_name} at ${row.address}`.slice(0, 240), assignee: 'Ski shop', due_at: mtISO(row.delivery_date, WINDOW_START[row.window]), created_by: 'gear', approved: true },
             { trip_id: trip.id, title: `${SKI_SHOP.name} picks up ${trip.guest_name}'s gear, ${row.return_txt} (guest hands it over)`, assignee: 'Ski shop', due_at: row.return_window === 'evening' ? mtISO(addDays(trip.check_out, -1), '16:00') : mtISO(trip.check_out, '08:00'), created_by: 'gear', approved: true },
           ]),
+          ...(learners.length ? [{ trip_id: trip.id, title: `Book Purgatory ski school for ${trip.guest_name}: ${lessonTxt}`.slice(0, 240), assignee: 'Casey', due_at: mtISO(tomorrow, '09:00'), created_by: 'gear', approved: true }] : []),
           { trip_id: trip.id, title: `Pay ${SKI_SHOP.name}'s invoice for ${trip.guest_name}`, assignee: 'Casey', due_at: mtISO(addDays(trip.check_out, 10), '10:00'), created_by: 'gear', approved: true },
         ]);
       } catch (e) { saved = false; console.error('gear trip save', e.message); }
@@ -146,7 +149,7 @@ export default async function handler(req, res) {
 
     const th = (t) => `<th style="text-align:left;padding:6px 10px 6px 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F685F;border-bottom:1px solid #E7E1D6">${t}</th>`;
     const td = (t) => `<td style="padding:6px 10px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(t || '—')}</td>`;
-    const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, SKI_SHOP.rates[s.pkg].label, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>`;
+    const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet', 'Lesson'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, SKI_SHOP.rates[s.pkg].label, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', s.lesson ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>${lessonTxt ? `<p style="margin:14px 0 0;font-size:14px"><strong>Lessons:</strong> ${esc(lessonTxt)}. We'll book these with Purgatory's ski school and send the times.</p>` : ''}`;
     const kv = [['Dates', row.dates], ['How', pickup ? `In-store pickup, 10% off with code ${SKI_SHOP.code}` : 'Delivered and fitted at the house'], ['Staying at', row.address], [pickup ? 'Pickup' : 'Delivery and fitting', when], ['Rental days', String(row.days)], ['Gear pickup', row.return_txt], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
     const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
 

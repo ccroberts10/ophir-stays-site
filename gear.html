@@ -90,6 +90,7 @@
         <div class="field full" style="flex-direction:row;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="g-add">Add a skier</button></div>
 
         <div class="field full"><div class="g-est" id="g-est" aria-live="polite"></div></div>
+        <div class="field full" style="margin-top:12px"><label for="g-les">Lessons</label><input id="g-les" name="lesson_notes" placeholder="Which days, half or full day, first time on skis"><span class="hint">Tick "Wants a lesson" for each skier above. We book them with Purgatory's ski school and send you the details. You pay the ski school directly.</span></div>
         <div class="field full" style="margin-top:12px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo skis, boots only, a snowboarder who rides goofy, goggles or gloves to buy"></textarea></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field full"><button class="btn btn-rust" type="submit">Send our sizes</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the price by email, then you pay once, through Ophir, at the shop's own prices, with 9.4% sales tax. Your card is saved only for lost or damaged rental gear. Everyone renting (a parent, for kids) signs the shop's rental waiver online before they get their gear. Cancel or change up to 48 hours before at no charge; after that, the shop charges $100.</p><p class="form-status" role="status" aria-live="polite"></p></div>
@@ -266,7 +267,8 @@ b.disabled=false;});})();
     '<div class="field"><label for="s'+i+'w">Weight (lb)</label><input id="s'+i+'w" data-k="weight" inputmode="numeric" placeholder="165" required></div>'+
     '<div class="field"><label for="s'+i+'b">Shoe size (US)</label><input id="s'+i+'b" data-k="shoe" placeholder="Men\'s 10" required></div>'+
     '<div class="field"><label for="s'+i+'l">Ability</label><select id="s'+i+'l" data-k="level">'+opt(['Beginner','Intermediate','Advanced','Expert'])+'</select></div>'+
-    '<div class="field chk"><input type="checkbox" id="s'+i+'m" data-k="helmet" checked><label for="s'+i+'m">Helmet, $8 a day</label></div>';
+    '<div class="field chk"><input type="checkbox" id="s'+i+'m" data-k="helmet" checked><label for="s'+i+'m">Helmet, $8 a day</label></div>'+
+    '<div class="field chk"><input type="checkbox" id="s'+i+'x" data-k="lesson"><label for="s'+i+'x">Wants a lesson at Purgatory</label></div>';
     d.querySelector('h3 button').onclick=function(){if(party.children.length>1){d.remove();est()}};party.appendChild(d);if(typeof est==='function')est()}
   var c=Math.min(Math.max(parseInt(q.get('s'),10)||1,1),15);for(var k=0;k<c;k++)row();
   document.getElementById('g-add').onclick=function(){if(party.children.length<15)row()};est();

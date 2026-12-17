@@ -73,6 +73,13 @@
         <div class="field" style="min-width:90px"><label for="gi-s">Skiers</label><input id="gi-s" type="number" min="1" max="15" value="4"></div>
         <button class="btn btn-rust sm" id="gi-go">Send email</button>
       </div>
+      <p class="msg" style="margin:10px 0 6px">Also offer in the email (skis and lessons are always in it):</p>
+      <div class="tools" id="gi-x" style="gap:16px">
+        <label class="msg"><input type="checkbox" value="airport" checked> Airport ride</label>
+        <label class="msg"><input type="checkbox" value="local"> Rides around the area</label>
+        <label class="msg"><input type="checkbox" value="bikes"> Bikes</label>
+        <label class="msg"><input type="checkbox" value="fishing"> Fly fishing</label>
+      </div>
       <p class="msg" id="gi-m"></p>
     </div>
     <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div class="tools" style="margin-bottom:12px"><button class="btn sm" id="del-tests">Select test trips</button><button class="btn sm" id="del-go" disabled>Delete selected</button></div><p class="msg" id="del-m" style="margin-bottom:10px"></p><div id="trips"><p class="msg">Loading…</p></div></div>
@@ -150,7 +157,7 @@
       document.getElementById('detail').innerHTML='<p class="msg">Select a trip.</p>';await list();delSync();m.textContent='Deleted '+j.deleted+'.'}catch(err){m.textContent=err.message}};
   document.addEventListener('change',async function(e){var id=e.target.dataset&&e.target.dataset.task;if(!id)return;await api({action:'task',id:id,status:e.target.checked?'done':'open'});e.target.closest('.task').style.opacity=e.target.checked?.4:1});
   document.getElementById('cal-go').onclick=async function(){var m=document.getElementById('cal-m');try{var j=await api({action:'calendar_link'});m.innerHTML='<a class="btn sm" href="'+j.url+'">Add to Apple Calendar</a> <a class="btn sm" target="_blank" href="https://calendar.google.com/calendar/r?cid='+encodeURIComponent(j.url)+'">Add to Google Calendar</a><br><small style="word-break:break-all">'+esc(j.https)+'</small><br><small>Keep this link private. Anyone with it can see your guests and dates.</small>'}catch(err){m.textContent=err.message}};
-  document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,check_in:document.getElementById('gi-ci').value,check_out:document.getElementById('gi-co').value,skiers:document.getElementById('gi-s').value});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
+  document.getElementById('gi-go').onclick=async function(){var m=document.getElementById('gi-m');m.textContent='Sending…';try{var j=await api({action:'gear_invite',name:document.getElementById('gi-n').value,email:document.getElementById('gi-e').value,check_in:document.getElementById('gi-ci').value,check_out:document.getElementById('gi-co').value,skiers:document.getElementById('gi-s').value,extras:[].filter.call(document.querySelectorAll('#gi-x input'),function(x){return x.checked}).map(function(x){return x.value})});m.innerHTML='Sent. <a href="'+j.link+'" target="_blank">Open their form</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   document.getElementById('sim').onclick=async function(){var m=document.getElementById('sm');m.textContent='Creating booking and writing the welcome email…';try{var j=await api({action:'simulate',package:document.getElementById('pk').value,days_out:document.getElementById('dd').value});m.innerHTML='Done. Check your inbox, or <a href="'+j.link+'" target="_blank">open the guest page</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   async function detail(id){var el=document.getElementById('detail');el.innerHTML='<p class="msg">Loading…</p>';
     try{var j=await api({action:'detail',id:id}),t=j.trip,a=j.answers||{};var days={};j.itinerary.forEach(function(i){(days[i.day]=days[i.day]||[]).push(i)});

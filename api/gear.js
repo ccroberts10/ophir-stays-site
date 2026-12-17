@@ -8,7 +8,7 @@ import { SKI_WAIVER, waiverReady, loadSki, renters, allSigned, skiUpdate } from 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
 const daysUntil = (date) => Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${today()}T12:00:00Z`)) / 864e5);
 const addDays = (date, n) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-export const POLICY = 'Cancel or change up to 48 hours before delivery at no charge. After that, the shop charges a $100 fee.';
+export const POLICY = 'Cancel or change up to 48 hours before delivery at no charge. After that, the shop charges a $100 fee. Ophir Stays arranges your rental and collects payment on behalf of Durango Ski & Patio; your rental agreement and waiver are with the shop.';
 const okToken = (t) => /^[a-f0-9]{24,64}$/.test(String(t || ''));
 const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 const WINDOWS = { morning: 'Morning, 9 to noon', afternoon: 'Afternoon, noon to 4', evening: 'Evening, 4 to 7' };

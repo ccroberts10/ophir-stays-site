@@ -46,7 +46,7 @@ function waiverDoc(trip, gear, waivers) {
 <div style="white-space:pre-wrap;border:1px solid #ddd;padding:16px;font-size:14px">${esc(SKI_WAIVER.text)}</div><h2 style="font-size:18px;margin-top:28px">Signatures</h2>${sigs}</body></html>`;
 }
 
-// Email the shop. reason 'paid': payment verified, booking list. reason 'waivers': all waivers signed (attached).
+// Email the shop. reason 'request': guest just booked, payment pending, hold the gear. 'paid': payment verified. 'waivers': all waivers signed (attached).
 export async function notifyShop(trip, reason) {
   const { gear, when, waivers } = await loadSki(trip.id);
   if (!gear || !SKI_SHOP.email) return { skipped: true };
@@ -59,15 +59,17 @@ export async function notifyShop(trip, reason) {
   const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Package', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet', 'Waiver'].map(th).join('')}</tr>${gear.skiers.map((s, i) => `<tr>${[s.name, s.age, (SKI_SHOP.rates[s.pkg] || SKI_SHOP.rates.basic).label, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', waivers.some((w) => w.renter_index === i) ? 'Signed' : 'Not yet'].map(td).join('')}</tr>`).join('')}</table>`;
   const kv = [['Guest', trip.guest_name], ['Mobile', trip.guest_phone], [pickup ? 'Picks up at the shop' : 'Delivery and fitting', when], ...(pickup ? [] : [['Address', gear.address]]), ['Rental days', String(est.days)], ['Return', pickup ? `Guest returns gear to the shop by ${fmt(trip.check_out)}` : `Pick up from the guest ${gear.return_txt || 'on checkout morning, 8 to 10'} (${fmt(trip.check_out)})`], ['Notes', gear.notes]];
   const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
-  const head = reason === 'waivers'
+  const head = reason === 'request'
+    ? `<p><b>New booking, payment pending.</b> ${esc(trip.guest_name)} just booked ${gear.skiers.length} rental${gear.skiers.length === 1 ? '' : 's'} through Ophir Stays. Please hold this gear. You'll get a second email when they've paid${pickup ? `, and they'll use code ${SKI_SHOP.code} for 10% off rentals` : ''}.</p>`
+    : reason === 'waivers'
     ? `<p><b>All ${gear.skiers.length} rental waivers are signed</b> for ${esc(trip.guest_name)}'s booking. The signed waivers are attached for your records.</p>`
     : `<p><b>Payment verified.</b> ${esc(trip.guest_name)} has paid Ophir Stays in full for this booking${paid.length ? ` (${usd(paid.reduce((n, c) => n + c.amount_cents, 0))} including tax)` : ''}. Ophir will pay your invoice within 10 days of the end of the rental.${pickup ? ` This is an in-store pickup with code ${SKI_SHOP.code}, 10% off rentals.` : ''}</p>`;
   const html = emailShell(`<p>Hi Sam,</p>${head}${kvHtml}${table}
-<p style="margin:16px 0 0">Waivers: ${signed ? 'all signed' + (reason === 'waivers' ? ', attached.' : '. They follow in a separate email.') : `${waivers.length} of ${gear.skiers.length} signed so far. You'll get them as soon as everyone has signed. Please don't release gear to anyone without a signed waiver.`}</p>
+<p style="margin:16px 0 0">Waivers: ${reason === 'request' ? 'everyone signs online after they pay. You\'ll get the signed waivers by email before pickup.' : signed ? 'all signed' + (reason === 'waivers' ? ', attached.' : '. They follow in a separate email.') : `${waivers.length} of ${gear.skiers.length} signed so far. You'll get them as soon as everyone has signed. Please don't release gear to anyone without a signed waiver.`}</p>
 <p style="margin:16px 0 0">Questions? Reply here or call Casey at 970-779-8992.</p><p style="margin:16px 0 0">Casey Roberts<br>Ophir Stays</p>`);
   const attachments = reason === 'waivers' && signed
     ? [{ filename: `waivers-${String(trip.guest_name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${trip.check_in}.html`, content: Buffer.from(waiverDoc(trip, gear, waivers)).toString('base64') }] : undefined;
-  const subject = reason === 'waivers' ? `Waivers signed: ${trip.guest_name}, ${when}` : `Ophir booking, paid: ${trip.guest_name}, ${gear.skiers.length} renter${gear.skiers.length === 1 ? '' : 's'}, ${when}`;
+  const subject = reason === 'request' ? `New Ophir booking: ${trip.guest_name}, ${gear.skiers.length} renter${gear.skiers.length === 1 ? '' : 's'}, ${when}` : reason === 'waivers' ? `Waivers signed: ${trip.guest_name}, ${when}` : `Ophir booking, paid: ${trip.guest_name}, ${gear.skiers.length} renter${gear.skiers.length === 1 ? '' : 's'}, ${when}`;
   await sendEmail({ to: SKI_SHOP.email, subject, html, attachments, replyTo: process.env.OWNER_INBOX });
   await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject: `To ${SKI_SHOP.name}: ${subject}`, body: reason, status: 'sent', sent_at: new Date().toISOString() }]).catch(() => {});
   return { sent: true };

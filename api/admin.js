@@ -3,6 +3,7 @@
 import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken, SKI_SHOP, skiEstimate } from './_lib.js';
 import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
+import { notifyShop } from './_ski.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -124,6 +125,13 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
         if (t.trip.guest_email) await sendEmail({ to: t.trip.guest_email, subject: pickup ? 'Your ski rentals are set' : 'Your ski concierge is set', html, replyTo: process.env.OWNER_INBOX });
         await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: 'Your ski concierge is set', body: `Confirmed: ${when}. ${usd(total)} requested (${usd(est.subtotal)} + ${taxPct}% tax${Number.isFinite(override) && override > 0 ? ', total set by hand' : ''}).`, status: 'sent', sent_at: new Date().toISOString() }]);
         return json(res, 200, { ok: true, charge: c, total });
+      }
+      case 'shop_notify': {
+        const t = await loadTrip(`id=eq.${b.id}`);
+        if (!t || !String(t.trip.external_id || '').startsWith('GEAR-')) return json(res, 404, { error: 'Not a gear trip' });
+        const r = await notifyShop(t.trip, ['request', 'paid', 'waivers'].includes(b.reason) ? b.reason : 'request');
+        if (r.skipped) return json(res, 400, { error: 'No ski sizes on this trip yet.' });
+        return json(res, 200, { ok: true, to: SKI_SHOP.email });
       }
       case 'gear_estimate': {
         const t = await loadTrip(`id=eq.${b.id}`);

@@ -4,7 +4,7 @@
 // to "gear_requests" if it exists. Either way Casey gets the sizes and the estimate by email and the guest gets a copy.
 import { db, json, readBody, sendEmail, emailShell, esc, mtISO, SITE, SKI_SHOP, skiEstimate, BIKE, bikeDelivery, FISH, RIDE, rideQuote } from './_lib.js';
 import { sendRideSheet } from './_rides.js';
-import { SKI_WAIVER, waiverReady, loadSki, renters, allSigned, skiUpdate } from './_ski.js';
+import { SKI_WAIVER, waiverReady, loadSki, renters, allSigned, skiUpdate, notifyShop } from './_ski.js';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
 const daysUntil = (date) => Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${today()}T12:00:00Z`)) / 864e5);
@@ -149,6 +149,8 @@ export default async function handler(req, res) {
           { trip_id: trip.id, title: `Pay ${SKI_SHOP.name}'s invoice for ${trip.guest_name}`, assignee: 'Casey', due_at: mtISO(addDays(trip.check_out, 10), '10:00'), created_by: 'gear', approved: true },
         ]);
       } catch (e) { saved = false; console.error('gear trip save', e.message); }
+      // The shop hears about every booking the moment it comes in, so it can hold the gear.
+      if (saved) await notifyShop({ ...trip, guest_phone: row.phone || trip.guest_phone }, 'request').catch((e) => console.error('shop request', e.message));
     } else {
       try { await db.insert('gear_requests', [{ name: row.name, email: row.email, phone: row.phone, dates: row.dates, address: row.address, arrival: when, ski_days: String(row.days), notes: [row.return_txt ? `Gear pickup: ${row.return_txt}` : '', row.notes].filter(Boolean).join('\n'), skiers: row.skiers }]); } catch (e) { saved = false; console.error('gear save', e.message); }
     }

@@ -76,10 +76,10 @@
           <label class="g-opt"><input type="radio" name="mode" value="delivery" checked><span><b>Fitted at your door</b><small>Ski techs bring everything and fit each person at the house, with boots a size up and down to try, then collect it from you at the end of your stay. $150 per delivery, plus rentals.</small></span></label>
           <label class="g-opt"><input type="radio" name="mode" value="pickup"><span><b>Pick up at the shop, 10% off</b><small>Your gear is paid and waiting at Durango Ski &amp; Patio, 21516 Hwy 160, about 10 minutes west of downtown. 10% off rentals with code OPHIR. Return it to the shop when you're done.</small></span></label>
         </fieldset>
-        <div class="field full dv"><label for="g-addr">Where you're staying</label><input id="g-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
+        <div class="field full"><label for="g-addr">Where you're staying in Durango</label><input id="g-addr" name="address" placeholder="Rental address, hotel, or the area" required><span class="hint">Not your home address. For shop pickups it helps us plan rides and timing.</span></div>
         <div class="field"><label for="g-ddate" id="g-ddl">Delivery and fitting day</label><input id="g-ddate" name="delivery_date" type="date" required></div>
         <div class="field dv"><label for="g-win">Time</label><select id="g-win" name="window"><option value="morning" selected>Morning, 9 to noon</option><option value="evening">Late afternoon, 3 to 6</option></select></div>
-        <div class="field full pu" hidden><span class="hint" style="margin-top:-6px">Everyone renting should come to the shop so boots can be fitted. The shop needs 3 days' notice to have your gear ready.</span></div>
+        <div class="field full pu" hidden><span class="hint" style="margin-top:-6px">The shop is open 8 to 6 every day. Everyone renting should come so boots can be fitted, about 10 minutes a person. The shop needs 3 days' notice to have your gear ready.</span></div>
         <div class="field full dv"><span class="hint" style="margin-top:-6px">Someone 13 or older from your group needs to be there for the fitting. It takes about 10 minutes a person. The shop needs 3 days' notice.</span></div>
         <div class="field"><label for="g-days">Rental days</label><select id="g-days" name="days"></select></div>
         <div class="field dv"><label for="g-ret">Gear pickup</label><select id="g-ret" name="return_window"><option value="evening">Evening before checkout, 4 to 7</option><option value="morning" selected>Checkout morning, 8 to 10</option></select><span class="hint">Someone from your group hands the gear back to the techs. We never share door codes.</span></div>
@@ -90,6 +90,10 @@
         <div class="field full" style="flex-direction:row;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="g-add">Add a skier</button></div>
 
         <div class="field full"><div class="g-est" id="g-est" aria-live="polite"></div></div>
+        <div class="field full" style="margin-top:20px"><h2 class="display" style="font-size:28px;margin:0">The rest of your trip</h2><span class="hint">So we can fit your gear around everything else.</span></div>
+        <div class="field g-chk"><input type="checkbox" name="train" id="g-train"><label for="g-train">We're riding the Durango &amp; Silverton train</label></div>
+        <div class="field"><label for="g-trd">Train day</label><input id="g-trd" name="train_date" type="date"></div>
+        <div class="field full"><label for="g-plans">Other plans we should work around</label><input id="g-plans" name="plans" placeholder="Flights in and out, a day in Silverton, dinner reservations"></div>
         <div class="field full" style="margin-top:12px"><label for="g-les">Lessons</label><input id="g-les" name="lesson_notes" placeholder="Which days, half or full day, first time on skis"><span class="hint">Tick "Wants a lesson" for each skier above. We book them with Purgatory's ski school and send you the details. You pay the ski school directly.</span></div>
         <div class="field full" style="margin-top:12px"><label for="g-notes">Anything else</label><textarea id="g-notes" name="notes" placeholder="Demo skis, boots only, a snowboarder who rides goofy, goggles or gloves to buy"></textarea></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
@@ -149,6 +153,7 @@ st.textContent='Thank you. The next note arrives with the season.';f.email.value
 b.disabled=false;});})();
 </script>
 <style>
+.g-chk{flex-direction:row;align-items:center;gap:10px;align-self:end;min-height:48px}.g-chk input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;padding:0;border:0;accent-color:#B4572B;flex:none}.g-chk label{text-transform:none;letter-spacing:normal;font-size:15px;font-weight:400}
 .g-mode{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g-mode legend{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin-bottom:10px;padding:0;grid-column:1/-1}
 .field label.g-opt{text-transform:none;letter-spacing:normal;font-weight:400;font-size:16px;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:#fff;padding:16px;cursor:pointer}

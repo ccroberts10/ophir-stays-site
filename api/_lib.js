@@ -154,7 +154,7 @@ export const DURANGO_NOTES = 'Durango, Colorado. Purgatory Resort is about 30 mi
 
 // ---------- Ski concierge: Durango Ski & Patio rates (cents). Guest pays the shop's price through Ophir; Ophir pays the shop's invoice. ----------
 export const SKI_SHOP = {
-  name: 'Durango Ski & Patio', address: '21516 Hwy 160, Durango', phone: '970-247-1461', email: (process.env.SHOP_EMAIL || 'sam@durangoskiandpatio.com').trim(),
+  name: 'Durango Ski & Patio', address: '21516 Hwy 160, Durango', hours: '8 am to 6 pm every day', phone: '970-247-1461', email: (process.env.SHOP_EMAIL || 'sam@durangoskiandpatio.com').trim(),
   trip: 15000, perFit: 0, noticeDays: 3, cancelHours: 48, lateCancel: 10000, pickupDiscount: 0.10, code: 'OPHIR', taxRate: 0.094, // sales tax on the whole invoice
   // Per day, [adult 13+, kid 12 and under]. del = Sam's on-site delivery prices (Dec 2026 booking form); store = in-store prices
   // for shop pickups (10% off with OPHIR). Demo and performance snowboard store prices not confirmed: set to delivery price.

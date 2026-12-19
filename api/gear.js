@@ -104,13 +104,14 @@ export default async function handler(req, res) {
       mode: b.mode === 'pickup' ? 'pickup' : 'delivery',
       delivery_date: okDate(b.delivery_date) ? b.delivery_date : '', window: SKI_WIN[b.window] ? b.window : 'morning',
       days: Math.max(1, Math.min(30, parseInt(b.days, 10) || 1)), return_window: b.return_window === 'evening' ? 'evening' : 'morning', notes: clip(b.notes, 2000), lesson_notes: clip(b.lesson_notes, 400),
+      train: !!b.train || okDate(b.train_date), train_date: okDate(b.train_date) ? b.train_date : '', plans: clip(b.plans, 400),
       skiers: (Array.isArray(b.skiers) ? b.skiers : []).slice(0, 15).map((s) => ({
         name: clip(s.name, 80), age: clip(s.age, 10), pkg: SKI_SHOP.rates[s.pkg] ? s.pkg : 'basic', height: clip(s.height, 30), weight: clip(s.weight, 20),
         shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet, lesson: !!s.lesson,
       })),
     };
     const pickup = row.mode === 'pickup';
-    if (pickup) { row.address = row.address || 'Picking up at the shop'; }
+    if (pickup) { row.address = row.address || 'Not given'; }
     const RET = { evening: 'the evening before checkout, 4 to 7', morning: 'checkout morning, 8 to 10' };
     row.return_txt = pickup ? '' : RET[row.return_window];
     if (!row.name || !row.address || !row.delivery_date || !row.skiers.length || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return json(res, 400, { error: 'Missing details' });
@@ -120,6 +121,16 @@ export default async function handler(req, res) {
     const dayTxt = new Date(row.delivery_date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
     const when = pickup ? `${dayTxt}, pickup at the shop` : `${dayTxt}, ${SKI_WIN[row.window].toLowerCase()}`;
     const rush = daysUntil(row.delivery_date) < SKI_SHOP.noticeDays;
+    // The rest of the trip: fit gear around the train and other plans.
+    const fmtDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    const winterTrain = row.train_date && [11, 12, 1, 2, 3, 4].includes(+row.train_date.slice(5, 7));
+    const trainTxt = row.train ? `Durango & Silverton train${row.train_date ? ` on ${fmtDay(row.train_date)}${winterTrain ? ' (winter train, back at the depot about 2:30 pm)' : ''}` : ', day not given'}` : '';
+    let timing = '';
+    if (row.train_date && row.train_date === row.delivery_date) {
+      if (pickup) timing = winterTrain ? `The train is back at the depot about 2:30 and the shop is open until 6, so pick up on your way after the train.` : `The shop is open until 6, so pick up after the train.`;
+      else if (row.window === 'morning') timing = `Heads up: your delivery is the same morning as the train. We'll move the fitting to late afternoon unless you tell us otherwise.`;
+    }
+    row.plans_txt = [trainTxt, row.plans ? `Other plans: ${row.plans}` : '', timing ? `Timing: ${timing}` : ''].filter(Boolean).join('\n');
     let saved = true, trip = null;
     if (okToken(b.t)) {
       try { trip = await db.one('trips', `access_token=eq.${b.t}&external_id=like.GEAR-*`); } catch (e) { console.error('gear trip', e.message); }
@@ -129,7 +140,7 @@ export default async function handler(req, res) {
         await db.remove('party_members', `trip_id=eq.${trip.id}`);
         await db.insert('party_members', row.skiers.map((k) => ({ trip_id: trip.id, name: k.name || 'Skier', age_group: ageGroup(k.age), height_cm: cm(k.height), weight_kg: kg(k.weight), boot_size: k.shoe || null, ski_level: k.level || null,
           notes: [SKI_SHOP.rates[k.pkg].label, k.age ? `age ${k.age}` : '', `height ${k.height}`, k.helmet ? 'helmet' : 'no helmet'].filter(Boolean).join(' · ') })));
-        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: when, notes: [pickup ? `In-store pickup at ${SKI_SHOP.name}, code ${SKI_SHOP.code}` : `Staying at: ${row.address}`, pickup ? `Pickup: ${when}` : `Delivery and fitting: ${when}`, `Rental days: ${row.days}`, row.return_txt ? `Gear pickup: ${row.return_txt}` : '', lessonTxt, row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
+        await db.upsert('trip_answers', [{ trip_id: trip.id, arrival_time: when, notes: [pickup ? `In-store pickup at ${SKI_SHOP.name}, code ${SKI_SHOP.code}` : `Staying at: ${row.address}`, pickup ? `Pickup: ${when}` : `Delivery and fitting: ${when}`, `Rental days: ${row.days}`, row.return_txt ? `Gear pickup: ${row.return_txt}` : '', lessonTxt, row.plans_txt, row.notes].filter(Boolean).join('\n'), raw: { gear: row }, updated_at: new Date().toISOString() }], 'trip_id');
         await db.update('trips', `id=eq.${trip.id}`, { guest_phone: row.phone || trip.guest_phone, adults: row.skiers.length, status: 'planning' });
         for (const k of (await db.select('tasks', `trip_id=eq.${trip.id}&status=eq.open&select=id,title`)).filter((x) => x.title.startsWith('Waiting on gear sizes'))) await db.update('tasks', `id=eq.${k.id}`, { status: 'done' });
         await db.update('tasks', `trip_id=eq.${trip.id}&status=eq.open&created_by=eq.gear`, { status: 'cancelled' }).catch(() => {}); // a resubmission replaces earlier gear tasks
@@ -158,7 +169,7 @@ export default async function handler(req, res) {
     const th = (t) => `<th style="text-align:left;padding:6px 10px 6px 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F685F;border-bottom:1px solid #E7E1D6">${t}</th>`;
     const td = (t) => `<td style="padding:6px 10px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(t || '—')}</td>`;
     const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet', 'Lesson'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, SKI_SHOP.rates[s.pkg].label, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', s.lesson ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>${lessonTxt ? `<p style="margin:14px 0 0;font-size:14px"><strong>Lessons:</strong> ${esc(lessonTxt)}. We'll book these with Purgatory's ski school and send the times.</p>` : ''}`;
-    const kv = [['Dates', row.dates], ['How', pickup ? `In-store pickup, 10% off with code ${SKI_SHOP.code}` : 'Delivered and fitted at the house'], ['Staying at', row.address], [pickup ? 'Pickup' : 'Delivery and fitting', when], ['Rental days', String(row.days)], ['Gear pickup', row.return_txt], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
+    const kv = [['Dates', row.dates], ['How', pickup ? `In-store pickup, 10% off with code ${SKI_SHOP.code}` : 'Delivered and fitted at the house'], ['Staying at', row.address], [pickup ? 'Pickup' : 'Delivery and fitting', when], ['Rental days', String(row.days)], ['Gear pickup', row.return_txt], ['Rest of the trip', row.plans_txt], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
     const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
 
     await sendEmail({
@@ -170,7 +181,7 @@ export default async function handler(req, res) {
     await sendEmail({
       to: row.email, replyTo: process.env.OWNER_INBOX,
       subject: `We have your sizes for ${row.dates || when}`,
-      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for all ${row.skiers.length} of you, ${pickup ? `with pickup at ${SKI_SHOP.name}, ${SKI_SHOP.address}, on ${esc(dayTxt)}` : `with delivery and fitting ${esc(when)}`}. I'll confirm the price and send one link to pay within a day.</p>${table}<p style="margin:18px 0 6px;font-weight:bold">Your estimate</p>${estimateHtml(row.estimate)}<p style="margin:0 0 16px;font-size:14px;color:#6F685F">These are the shop's own prices, with no markup.</p><p style="margin:0 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">${POLICY}${trip ? ` <a href="${SITE}/gear?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your order</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
+      html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. We have sizes for ${row.skiers.length === 1 ? 'your skier' : `all ${row.skiers.length} of you`}, ${pickup ? `with pickup at ${SKI_SHOP.name}, ${SKI_SHOP.address}, on ${esc(dayTxt)}. The shop is open ${SKI_SHOP.hours}${timing && pickup ? `. ${esc(timing.replace(/\.$/, ''))}` : ''}` : `with delivery and fitting ${esc(when)}`}. I'll confirm the price and send one link to pay within a day.</p>${table}<p style="margin:18px 0 6px;font-weight:bold">Your estimate</p>${estimateHtml(row.estimate)}<p style="margin:0 0 16px;font-size:14px;color:#6F685F">These are the shop's own prices, with no markup.</p><p style="margin:0 0 16px">If anything here needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">${POLICY}${trip ? ` <a href="${SITE}/gear?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your order</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`),
     }).catch((e) => console.error('gear confirm', e.message));
     return json(res, 200, { ok: true });
   } catch (e) {

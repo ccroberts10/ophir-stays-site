@@ -37,9 +37,11 @@ export default async function handler(req, res) {
       const [c] = await db.update('charges', `id=eq.${cm[1]}`, { status: 'paid', paid_at: new Date().toISOString() });
       const title = c ? c.title : 'Custom item';
       if (/^Ski (concierge|rentals)/.test(title)) { try { await skiUpdate(trip, 'paid'); } catch (e) { console.error('notify shop', e.message); } } // payment verification to the shop
-      await db.insert('tasks', [{ trip_id: trip.id, title: `Paid, now confirm with the partner: ${title}`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true }]);
+      const tipC = parseInt(s.metadata?.tip_cents || '0', 10) || 0;
+      await db.insert('tasks', [{ trip_id: trip.id, title: `Paid, now confirm with the partner: ${title}`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true },
+        ...(tipC ? [{ trip_id: trip.id, title: `Add the $${(tipC / 100).toFixed(2)} driver gratuity to RAD's payment for ${trip.guest_name} (100% to the driver, no commission)`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true }] : [])]);
       if (inbox0) await sendEmail({ to: inbox0, subject: `Paid: ${trip.guest_name}, ${title} ($${(pay.amount_cents / 100).toFixed(2)})`,
-        html: emailShell(`<p><strong>${esc(trip.guest_name)}</strong> paid <strong>$${(pay.amount_cents / 100).toFixed(2)}</strong> for <strong>${esc(title)}</strong>.</p><p>Confirm the booking with the partner. A task is on your list.</p><p><a href="${SITE}/admin">Open admin</a></p>`) });
+        html: emailShell(`<p><strong>${esc(trip.guest_name)}</strong> paid <strong>$${(pay.amount_cents / 100).toFixed(2)}</strong> for <strong>${esc(title)}</strong>${tipC ? `, including a $${(tipC / 100).toFixed(2)} driver gratuity (pass it all to the driver)` : ''}.</p><p>Confirm the booking with the partner. A task is on your list.</p><p><a href="${SITE}/admin">Open admin</a></p>`) });
       return json(res, 200, { ok: true });
     }
     if (pay.item === 'arranged' || pay.item === 'basecamp' || pay.item === 'private') await db.update('trips', `id=eq.${trip.id}`, { package: pay.item });

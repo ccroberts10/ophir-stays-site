@@ -3,6 +3,7 @@
 // in admin. POST saves the sizes: with a token, onto that trip (party, answers, tasks for the calendar); without one,
 // to "gear_requests" if it exists. Either way Casey gets the sizes and the estimate by email and the guest gets a copy.
 import { db, json, readBody, sendEmail, emailShell, esc, mtISO, SITE, SKI_SHOP, skiEstimate, BIKE, bikeDelivery, FISH, RIDE } from './_lib.js';
+import { sendRideSheet } from './_rides.js';
 import { SKI_WAIVER, waiverReady, loadSki, renters, allSigned, skiUpdate } from './_ski.js';
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
@@ -83,6 +84,7 @@ export default async function handler(req, res) {
       await db.insert('tasks', [{ trip_id: trip.id, title: `Cancelled: tell ${ans?.raw?.gear?.kind === 'bike' ? 'the bike shop' : ans?.raw?.gear?.kind === 'fish' ? FISH.guide : ans?.raw?.gear?.kind === 'ride' ? RIDE.partner : SKI_SHOP.name} and refund anything ${trip.guest_name} paid`, assignee: 'Casey', due_at: new Date(Date.now() + 4 * 36e5).toISOString(), created_by: 'gear', approved: true }]);
       const first = String(trip.guest_name).split(/\s+/)[0];
       const kind = ans?.raw?.gear?.kind || 'ski';
+      if (kind === 'ride') { try { await sendRideSheet(trip, null, 0, 0, 'cancelled', ans?.raw?.gear); } catch (e) { console.error('ride cancel to partner', e.message); } }
       const what = kind === 'bike' ? 'bike delivery' : kind === 'fish' ? 'fishing trip' : kind === 'ride' ? 'airport ride' : 'ski concierge';
       const partner = kind === 'bike' ? 'the bike shop' : kind === 'fish' ? FISH.guide : kind === 'ride' ? RIDE.partner : SKI_SHOP.name;
       await sendEmail({ to: process.env.OWNER_INBOX, replyTo: trip.guest_email || undefined, subject: `${what[0].toUpperCase() + what.slice(1)} cancelled: ${trip.guest_name}, ${trip.check_in}`,
@@ -325,6 +327,7 @@ async function rideOrder(req, res, b) {
   const first = row.name.split(/\s+/)[0];
   await sendEmail({ to: row.email, replyTo: process.env.OWNER_INBOX, subject: `Your airport ride, ${short(row.delivery_date)}`,
     html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Thank you. A driver will meet your flight at ${esc(port)} on ${esc(arr)} and take you to ${esc(row.address)}${row.groceries ? ', with a stop for groceries on the way' : ''}.${row.ret ? ` We'll pick you up again for your flight on ${esc(dep)}.` : ''}</p>${kvHtml}<p style="margin:0 0 16px">I'll confirm the ride and the fare and send one link to pay within a day. Fares are our transport partner's own, with no markup. The day you fly in, I'll text you your driver's name.</p><p style="margin:0 0 16px">If anything needs fixing, just reply to this email.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel or change up to 48 hours before at no charge.${trip ? ` <a href="${SITE}/airport?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your ride</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) }).catch((e) => console.error('ride confirm', e.message));
+  if (trip) { try { await sendRideSheet(trip, null, 0, 0, 'request', row); } catch (e) { console.error('ride request to partner', e.message); } } // RAD holds the ride as soon as the guest books
   return json(res, 200, { ok: true, saved, t: trip?.access_token });
 }
 
@@ -373,5 +376,6 @@ async function localRide(req, res, b) {
     html: emailShell(`<p><strong>${esc(row.name)}</strong> sent a ride request.${daysUntil(row.delivery_date) < RIDE.noticeDays ? ' <strong>Short notice. Call today.</strong>' : ''}</p>${kvHtml}<p style="color:#6F685F;font-size:13px;margin-top:18px">Next: confirm with ${esc(RIDE.partner)}, then use Add charge on the trip in admin to send the fare and pay link.${saved ? ' Added to admin and your calendar.' : ' (Could not save the trip. Check the Vercel logs.)'}</p>`) });
   await sendEmail({ to: row.email, replyTo: process.env.OWNER_INBOX, subject: `Your ride to ${dest}, ${short(row.delivery_date)}`,
     html: emailShell(`<p style="margin:0 0 16px">Hi ${esc(row.name.split(/\s+/)[0])},</p><p style="margin:0 0 16px">Thank you. A driver will pick you up at ${esc(row.address)} on ${esc(when)} for ${esc(dest)}${row.ret ? `, and bring you back at ${esc(clock(row.back_time))}` : ''}.</p>${kvHtml}<p style="margin:0 0 16px">I'll confirm the ride and the fare and send one link to pay within a day. Fares are our transport partner's own, with no markup.</p><p style="margin:0 0 16px;font-size:14px;color:#6F685F">Cancel or change up to 48 hours before at no charge.${trip ? ` <a href="${SITE}/airport?t=${trip.access_token}#cancel" style="color:#B4572B">Manage your ride</a>.` : ''}</p><p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`) }).catch((e) => console.error('local ride confirm', e.message));
+  if (trip) { try { await sendRideSheet(trip, null, 0, 0, 'request', row); } catch (e) { console.error('ride request to partner', e.message); } } // RAD holds the ride as soon as the guest books
   return json(res, 200, { ok: true, saved, t: trip?.access_token });
 }

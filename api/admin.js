@@ -122,8 +122,8 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
 <p style="margin:0 0 16px">Before ${pickup ? 'pickup' : 'delivery'}, everyone renting (a parent, for kids under 18) signs the shop's rental waiver. It takes a minute each on your ski page: <a href="${SITE}/gear?t=${t.trip.access_token}#waiver" style="color:#B4572B">sign the waivers</a>.</p>
 <p style="margin:0 0 16px;font-size:14px;color:#6F685F">Your card is saved securely with Stripe and only used if rental gear is lost or damaged. ${GEAR_POLICY}</p>
 <p style="margin:0">Casey Roberts<br>Ophir Stays · 970-779-8992</p>`);
-        if (t.trip.guest_email) await sendEmail({ to: t.trip.guest_email, subject: pickup ? 'Your ski rentals are set' : 'Your ski concierge is set', html, replyTo: process.env.OWNER_INBOX });
-        await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: 'Your ski concierge is set', body: `Confirmed: ${when}. ${usd(total)} requested (${usd(est.subtotal)} + ${taxPct}% tax${Number.isFinite(override) && override > 0 ? ', total set by hand' : ''}).`, status: 'sent', sent_at: new Date().toISOString() }]);
+        const sid = t.trip.guest_email ? await sendEmail({ to: t.trip.guest_email, subject: pickup ? 'Your ski rentals are set' : 'Your ski concierge is set', html, replyTo: process.env.OWNER_INBOX }) : null;
+        await db.insert('messages', [{ trip_id: t.trip.id, channel: 'email', direction: 'outbound', subject: pickup ? 'Your ski rentals are set' : 'Your ski concierge is set', status: sid ? 'sent' : 'not sent (no guest email)', body: `To ${t.trip.guest_name} (${t.trip.guest_email || 'no email'}). Pay link for ${usd(total)}. Receipt ${sid || 'none'}. Confirmed: ${when}. ${usd(total)} requested (${usd(est.subtotal)} + ${taxPct}% tax${Number.isFinite(override) && override > 0 ? ', total set by hand' : ''}).`, sent_at: new Date().toISOString() }]);
         return json(res, 200, { ok: true, charge: c, total });
       }
       case 'shop_notify': {

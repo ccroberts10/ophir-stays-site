@@ -90,6 +90,7 @@ export async function sendEmail({ to, subject, html, replyTo, attachments }) {
   let r = await send(env('FROM_ADDRESS') || 'Ophir Stays <hello@ophirstays.com>');
   if (!r.ok) { console.error('Resend', r.status, await r.text()); r = await send('Ophir Stays <onboarding@resend.dev>'); }
   if (!r.ok) throw new Error(`Email ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return (await r.json().catch(() => ({}))).id || 'sent';
 }
 export function emailShell(bodyHtml) {
   return `<div style="background:#FAF8F4;padding:32px 16px;font-family:Georgia,serif;color:#2A2826">

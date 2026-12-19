@@ -70,7 +70,10 @@ export async function notifyShop(trip, reason) {
   const attachments = reason === 'waivers' && signed
     ? [{ filename: `waivers-${String(trip.guest_name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${trip.check_in}.html`, content: Buffer.from(waiverDoc(trip, gear, waivers)).toString('base64') }] : undefined;
   const subject = reason === 'request' ? `New Ophir booking: ${trip.guest_name}, ${gear.skiers.length} renter${gear.skiers.length === 1 ? '' : 's'}, ${when}` : reason === 'waivers' ? `Waivers signed: ${trip.guest_name}, ${when}` : `Ophir booking, paid: ${trip.guest_name}, ${gear.skiers.length} renter${gear.skiers.length === 1 ? '' : 's'}, ${when}`;
-  await sendEmail({ to: SKI_SHOP.email, subject, html, attachments, replyTo: process.env.OWNER_INBOX });
+  const sid = await sendEmail({ to: SKI_SHOP.email, subject, html, attachments, replyTo: process.env.OWNER_INBOX });
+  // Receipt on the trip, so the admin page shows exactly what went to the shop and when.
+  const what = reason === 'request' ? 'New booking, payment pending: hold the gear' : reason === 'waivers' ? 'Signed waivers attached' : 'Paid booking confirmed';
+  await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject, body: `To ${SKI_SHOP.name} (${SKI_SHOP.email}). ${what}. Receipt ${sid}.`, status: 'sent', sent_at: new Date().toISOString() }]).catch((e) => console.error('shop receipt', e.message));
   await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject: `To ${SKI_SHOP.name}: ${subject}`, body: reason, status: 'sent', sent_at: new Date().toISOString() }]).catch(() => {});
   return { sent: true };
 }

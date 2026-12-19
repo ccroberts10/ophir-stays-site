@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import { db, json, planTrip, sendEmail, emailShell, esc, OFFERS, SITE } from './_lib.js';
 import { skiUpdate } from './_ski.js';
+import { sendRideSheet } from './_rides.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
       const [c] = await db.update('charges', `id=eq.${cm[1]}`, { status: 'paid', paid_at: new Date().toISOString() });
       const title = c ? c.title : 'Custom item';
       if (/^Ski (concierge|rentals)/.test(title)) { try { await skiUpdate(trip, 'paid'); } catch (e) { console.error('notify shop', e.message); } } // payment verification to the shop
+      if (c && String(trip.external_id || '').startsWith('GEAR-R')) { try { await sendRideSheet(trip, c, c.amount_cents, parseInt(s.metadata?.tip_cents || '0', 10) || 0); } catch (e) { console.error('ride sheet', e.message); } } // ride sheet and cost breakdown to the transport partner
       const tipC = parseInt(s.metadata?.tip_cents || '0', 10) || 0;
       await db.insert('tasks', [{ trip_id: trip.id, title: `Paid, now confirm with the partner: ${title}`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true },
         ...(tipC ? [{ trip_id: trip.id, title: `Add the $${(tipC / 100).toFixed(2)} driver gratuity to RAD's payment for ${trip.guest_name} (100% to the driver, no commission)`, assignee: 'Casey', due_at: new Date(Date.now() + 864e5).toISOString(), created_by: 'system', approved: true }] : [])]);

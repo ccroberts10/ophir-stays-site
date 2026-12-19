@@ -75,6 +75,7 @@
         <div class="field"><label for="o-co">Leaving</label><input id="o-co" name="check_out" type="date" required></div>
 
         <div class="field full"><label for="o-addr">Where you're staying</label><input id="o-addr" name="address" placeholder="Street address, or the name of the home and area" required></div>
+        <div class="field full"><label for="o-zone">Area</label><select id="o-zone" name="zone"><option value="town">Downtown Durango</option><option value="north">North Durango and the Animas Valley</option><option value="hermosa">Hermosa</option><option value="purgatory">Purgatory and Durango Mountain</option><option value="vallecito">Vallecito Lake</option><option value="nighthorse">Lake Nighthorse and west of town</option><option value="other">Somewhere else</option></select><span class="hint">So we can show your fare.</span></div>
         <fieldset class="field full g-mode"><legend>The ride</legend>
           <label class="g-opt"><input type="radio" name="ride_type" value="airport" checked><span><b>Airport</b><small>Met at your flight and driven to the home, and back for your flight out.</small></span></label>
           <label class="g-opt"><input type="radio" name="ride_type" value="local"><span><b>Around the area</b><small>Purgatory for the day, Silverton, Ouray's hot springs, Telluride, Mesa Verde, or dinner in town.</small></span></label>
@@ -102,7 +103,9 @@
         <div class="field"><label for="o-cs">Child car seats</label><input id="o-cs" name="car_seats" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
         <div class="field full chk o-air"><input type="checkbox" id="o-gro" name="groceries"><label for="o-gro">Stop for groceries on the way in</label></div>
         <div class="field full" style="margin-top:12px"><label for="o-notes">Anything else</label><textarea id="o-notes" name="notes" placeholder="Kids' ages for the car seats, a dog, a bike box, an early flight out"></textarea></div>
-        <div class="field full"><button class="btn btn-rust" type="submit">Book our ride</button><p class="fine" style="margin-top:12px">Nothing is charged yet. Casey confirms the ride and the fare by email, then you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge. Need a ride in the next 12 hours? Call 970-779-8992.</p><p class="form-status" role="status" aria-live="polite"></p></div>
+        <div class="field full g-est" id="o-fare" hidden aria-live="polite"></div>
+        <div class="field o-tipf" hidden><label for="o-tip">Driver gratuity</label><select id="o-tip" name="tip_pct"><option value="18" selected>18%</option><option value="20">20%</option><option value="15">15%</option><option value="0">No tip now, I'll tip in person</option></select><span class="hint">Goes 100% to your driver.</span></div>
+        <div class="field full"><button class="btn btn-rust" type="submit" id="o-go">Book our ride</button><p class="fine" style="margin-top:12px" id="o-fine">When we can show your fare, you pay right away and your driver is booked. Otherwise Casey confirms the fare by email within a day and you pay once, through Ophir, at our transport partner's own rates. Rides are run by a licensed, insured local transport company. Cancel or change up to 48 hours before at no charge. Need a ride in the next 12 hours? Call 970-779-8992.</p><p class="form-status" role="status" aria-live="polite"></p></div>
         <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       </form>
       <div class="thanks" tabindex="-1"><svg aria-hidden="true"><use href="#summit"/></svg><h3>Thank you. We have it.</h3><p style="color:var(--muted);margin:12px 0 0">Casey will email you within a day with your total and one link to pay.</p></div>
@@ -202,7 +205,20 @@ b.disabled=false;});})();
       f.l_date.required=f.l_time.required=loc;f.l_back.required=loc&&lr;f.dest_other.required=loc&&dx}
     [f.ret,f.l_ret,f.dest].forEach(function(x){x.addEventListener('change',tg)});all('[name=ride_type]').forEach(function(x){x.addEventListener('change',tg)});tg();
     f.check_out.addEventListener('change',function(){if(!f.dep_date.value)f.dep_date.value=f.check_out.value});f.dep_date.min=today;f.l_date.min=today;
-    f.check_in.addEventListener('change',function(){if(!f.l_date.value)f.l_date.value=f.check_in.value})}
+    f.check_in.addEventListener('change',function(){if(!f.l_date.value)f.l_date.value=f.check_in.value});
+    var RF=null,fb=document.getElementById('o-fare'),go=document.getElementById('o-go'),tipf=f.querySelector('.o-tipf');
+    function quote(){if(!RF)return null;var loc=f.ride_type.value==='local',n=Math.max(1,parseInt(f.passengers.value,10)||1),veh=null,ret=loc?f.l_ret.checked:f.ret.checked,legs=ret?2:1,c=null,lb='';
+      Object.keys(RF.vehicles).some(function(k){var v=RF.vehicles[k];if(v.seats&&n<=v.seats){veh=k;return true}});if(!veh)return null;
+      if(!loc){if(f.airport.value!=='dro')return null;var z=RF.airportFare[f.zone.value];if(!z||!z[veh])return null;c=z[veh]*legs;lb='Airport ride, '+(ret?'round trip':'one way')}
+      else if(f.dest.value==='town'){if(!RF.townRide)return null;c=RF.townRide*legs;lb='Ride in town, '+(ret?'there and back':'one way')}
+      else{var h=RF.dayHours[f.dest.value];if(!h||!RF.hourly[veh])return null;c=Math.round(h*RF.hourly[veh]);lb='Day trip, '+h+' hours'}
+      return {c:c,lb:lb+' · '+RF.vehicles[veh].label}}
+    function showFare(){var qq=quote();fb.hidden=!qq;tipf.hidden=!qq;if(!qq){go.textContent='Book our ride';return}
+      var tp=parseInt(f.tip_pct.value,10)||0,tip=Math.round(qq.c*tp/100);
+      fb.innerHTML='<p class="eyebrow" style="margin:0 0 10px">Your fare</p><div><span>'+esc(qq.lb)+'</span><b>$'+(qq.c/100).toFixed(2)+'</b></div>'+(tip?'<div><span>Driver gratuity, '+tp+'%</span><b>$'+(tip/100).toFixed(2)+'</b></div>':'')+'<div class="tot"><span>Total</span><b>$'+((qq.c+tip)/100).toFixed(2)+'</b></div><p class="fine" style="margin:8px 0 0">Our transport partner\'s own rates, with no markup.</p>';
+      go.textContent='Book and pay $'+((qq.c+tip)/100).toFixed(2)}
+    fetch('/api/gear?ride_fares=1').then(function(r){return r.ok?r.json():null}).then(function(j){RF=j;showFare()}).catch(function(){});
+    f.addEventListener('input',showFare);f.addEventListener('change',showFare)}
   else{var two=f.querySelector('.o-two');f.querySelectorAll('[name=trip]').forEach(function(x){x.addEventListener('change',function(){two.hidden=f.trip.value!=='both'})})}
   f.check_in.addEventListener('change',function(){if(!f.delivery_date.value)f.delivery_date.value=f.check_in.value;f.check_out.min=f.check_in.value});
   var LV=[['Beginner','Beginner'],['Intermediate','Intermediate'],['Advanced','Advanced'],['Expert','Expert']];
@@ -260,10 +276,11 @@ b.disabled=false;});})();
     if(party){var list=[].map.call(party.children,function(d){var o={};d.querySelectorAll('[data-k]').forEach(function(x){o[x.dataset.k]=x.type==='checkbox'?x.checked:x.value});var ft=d.querySelector('[data-ft]');if(ft)o.height=ft.value+' ft '+d.querySelector('[data-in]').value+' in';return o});
     if(bike)body.riders=list;else body.anglers=list}
     var btn=f.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
-    try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var k=await r.json().catch(function(){return{}});if(!r.ok)throw 0;
+    try{var r=await fetch('/api/gear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error||'');
       if(k.t&&!tok)history.replaceState(null,'','?t='+k.t);
+      if(k.pay&&k.t){st.textContent='Opening secure checkout…';var r2=await fetch('/api/checkout?t='+encodeURIComponent(k.t),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k.pay.key,tip_pct:f.tip_pct?f.tip_pct.value:0})});var k2=await r2.json().catch(function(){return{}});if(r2.ok&&k2.url){location.href=k2.url;return}}
       var bx=document.getElementById('g-box');bx.classList.add('sent');bx.querySelector('.thanks').focus();window.scrollTo({top:0,behavior:'smooth'});
-    }catch(_){st.textContent='Something went wrong. Please email casey@ophirstays.com and we\'ll take care of it today.';st.classList.add('err');btn.disabled=false;btn.textContent=lbl}
+    }catch(err){st.textContent=(err&&err.message)||'Something went wrong. Please email casey@ophirstays.com and we\'ll take care of it today.';st.classList.add('err');btn.disabled=false;btn.textContent=lbl}
   });
 })();
 </script>

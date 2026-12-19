@@ -184,7 +184,35 @@ export const FISH = { guide: 'San Juan Angler', noticeDays: 5,
 export const RIDE = { partner: 'RAD Transportation', // agreement pending; ride sheets go to RAD only once RIDE_PARTNER_EMAIL is set
    noticeDays: 2, minHours: 12, phone: '970-779-8992', commission: 0.15,
   dests: { purgatory: 'Purgatory Resort', silverton: 'Silverton', ouray: 'Ouray and the hot springs', telluride: 'Telluride', mesaverde: 'Mesa Verde', town: 'Downtown Durango (dinner, the train)', other: 'Somewhere else' },
+  // ---- Fares (fill in from RAD's rate card; null = not set, and that booking falls back to Casey confirming the fare) ----
+  zones: { town: 'Downtown Durango', north: 'North Durango and the Animas Valley', hermosa: 'Hermosa', purgatory: 'Purgatory and Durango Mountain', vallecito: 'Vallecito Lake', nighthorse: 'Lake Nighthorse and west of town', other: 'Somewhere else' },
+  vehicles: { suv: { label: 'SUV', seats: 0 }, sprinter: { label: 'Sprinter van', seats: 0 } }, // seats 0 = not confirmed yet
+  hourly: { suv: 12500, sprinter: 22500 }, // cents per hour, from RAD (Dec 2026 call)
+  airportFare: { // cents, one way between DRO and the zone, per vehicle
+    town: { suv: null, sprinter: null }, north: { suv: null, sprinter: null }, hermosa: { suv: null, sprinter: null },
+    purgatory: { suv: null, sprinter: null }, vallecito: { suv: null, sprinter: null }, nighthorse: { suv: null, sprinter: null } },
+  dayHours: { purgatory: null, silverton: null, ouray: null, telluride: null, mesaverde: null }, // hours billed for a round-trip day out
+  townRide: null, // cents per one-way ride within town (RAD quoted $75; per ride or per hour to confirm)
   airports: { dro: 'Durango-La Plata County Airport (DRO)', mtj: 'Montrose Regional Airport (MTJ)', abq: 'Albuquerque Sunport (ABQ)', other: 'Another airport' } };
+// Live ride fare from RAD's rates. Returns { cents, vehicle, label } or null when a rate isn't set (Casey confirms by hand).
+export function rideQuote(g) {
+  const n = Math.max(1, parseInt(g.passengers, 10) || 1);
+  const veh = Object.entries(RIDE.vehicles).find(([, v]) => v.seats && n <= v.seats)?.[0];
+  if (!veh) return null;
+  const legs = g.ret ? 2 : 1;
+  let cents = null, label = '';
+  if (g.ride_type !== 'local') {
+    if (g.airport !== 'dro') return null;
+    const f = RIDE.airportFare[g.zone]?.[veh]; if (!f) return null;
+    cents = f * legs; label = `Airport ride, ${g.ret ? 'round trip' : 'one way'}`;
+  } else if (g.dest === 'town') {
+    if (!RIDE.townRide) return null; cents = RIDE.townRide * legs; label = `Ride in town, ${g.ret ? 'there and back' : 'one way'}`;
+  } else {
+    const h = RIDE.dayHours[g.dest]; if (!h || !RIDE.hourly[veh]) return null;
+    cents = Math.round(h * RIDE.hourly[veh]); label = `Day trip to ${RIDE.dests[g.dest]}, ${h} hours`;
+  }
+  return { cents, vehicle: veh, label: `${label} · ${RIDE.vehicles[veh].label}` };
+}
 // mode 'delivery' = shop techs deliver and fit at the house; 'pickup' = guest picks up at the shop, 10% off rentals (code OPHIR).
 export function skiEstimate(skiers, days, mode = 'delivery') {
   const d = Math.max(1, Math.min(30, parseInt(days, 10) || 1));

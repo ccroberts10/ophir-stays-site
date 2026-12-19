@@ -2940,7 +2940,7 @@ SEASON_FAQ = [
 ]
 MONTHS_FAQ = [
  ('Which months are slow in Durango?', 'Late April, May and November. The ski season is ending or not yet open, the high country is still muddy or snowy, and summer has not started. Every manager in town sees it. The difference is whether someone is working to fill those weeks.'),
- ('How does Ophir fill the slow months?', 'With reasons to come that most managers do not sell: guided fishing on Vallecito and the San Juan, desert mountain biking near town, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to past guests who booked with us directly.'),
+ ('How does Ophir fill the slow months?', 'With reasons to come that most managers do not sell: spring mountain bike trips on the in-town trails with routes planned for every day, fall-color trips in September and October, guided fishing on Vallecito and the San Juan, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to past guests who booked with us directly.'),
  ('Will my calendar really be fuller than with my current manager?', 'We will show you. Each month you get a short report comparing your nights booked and income with the same month last year, from your old statements. If we are not doing better, you will see it first, and you can leave with 30 days\' notice.'),
  ('Do you change prices by season?', 'Yes, every night. Prices follow demand, local events and what similar homes nearby charge, so peak weeks earn more and slow weeks still book.'),
 ]
@@ -2949,13 +2949,13 @@ MONTH_ROWS = [
  ('January', 'Powder days, quieter slopes, lower lift lines', 'Ski concierge with gear fitted at the house, and midweek stays for families and remote workers.'),
  ('February', 'Snowdown, Presidents\' Day weekend, peak ski season', 'Event weekends priced to demand, and groups booked for Snowdown.'),
  ('March', 'Spring break, the deepest snowpack of the year', 'One of the strongest months. Week-long family stays, ski concierge, airport rides.'),
- ('April', 'Spring skiing ends, desert biking starts', 'A shoulder month. Desert mountain biking near town, bikes delivered, and longer-stay rates.'),
- ('May', 'Rivers rise, Memorial Day weekend and the Iron Horse Bicycle Classic', 'Iron Horse weekend books early. The rest of the month: fishing as the lakes open, biking, groups midweek.'),
+ ('April', 'Spring skiing ends, the in-town trails dry out', 'Mountain bike trips. Durango\'s in-town trails are rideable while the high country is still snowed in. We plan the routes day by day and deliver the bikes.'),
+ ('May', 'Iron Horse Bicycle Classic, the best riding of spring', 'Iron Horse weekend books early. The rest of the month: mountain bike trips on the in-town trails with routes planned for every day, and fishing as the lakes open.'),
  ('June', 'Summer starts: rafting, the narrow-gauge train, high trails open', 'Strong demand. Rafting, the train and guided fishing booked for every guest who wants them.'),
  ('July', 'Peak summer, Fourth of July, Music in the Mountains', 'The busiest month. Prices follow demand, and minimum stays protect the best weeks.'),
  ('August', 'Late summer, the high country at its best', 'Still strong. Families before school starts, and hikers and riders for the high trails.'),
- ('September', 'Fall color begins, quieter trails, warm days', 'An underrated month. Biking, fly fishing and fall-color drives sold to couples and groups.'),
- ('October', 'Peak aspen color, hunting season, the Cowboy Poetry Gathering', 'Hunters and leaf-peepers. Whole-house stays for hunting groups, and fall fishing trips.'),
+ ('September', 'Fall colors start up high, quiet trails, warm days', 'An underrated month. Fall-color rides and drives, fly fishing, and couples and groups after the summer crowds.'),
+ ('October', 'Peak fall colors, hunting season, the Cowboy Poetry Gathering', 'Fall colors are the draw. We plan aspen drives and rides around the week\'s best color, book whole houses for hunting groups, and set up fall fishing trips.'),
  ('November', 'Mud season, then Thanksgiving and the ski season opening', 'The hardest month. Thanksgiving week, early skiing, and direct-booking offers to past guests.'),
 ]
 _mr = ''.join(f'<tr><th scope="row">{m}</th><td>{w}</td><td>{h}</td></tr>' for m, w, h in MONTH_ROWS)
@@ -2965,7 +2965,7 @@ months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Co
   f"""<p class="lead">There is a reason to come to Durango almost every month of the year. Most managers sell the ski weeks and the summer, and let the rest sit empty. Here is when guests come, and what we do to fill each month.</p>
 <div style="overflow-x:auto"><table class="mtable"><thead><tr><th scope="col">Month</th><th scope="col">Why guests come</th><th scope="col">How we fill it</th></tr></thead><tbody>{_mr}</tbody></table></div>
 <h2>The slow months, honestly</h2>
-<p>Late April, May and November are slow for everyone in Durango. The lifts are closed or not yet open, and the high country is still snowed in. We do not pretend otherwise. We fill those weeks with what is good in town right then: guided fishing on Vallecito and the San Juan, desert mountain biking, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to guests who have stayed with us before.</p>
+<p>Late April, May and November are slow for everyone in Durango. The lifts are closed or not yet open, and the high country is still snowed in. We do not pretend otherwise. We fill those weeks with what is good in town right then. In April and May that is mountain biking: Durango's in-town trails dry out weeks before the high country, and we plan every guest's routes day by day and deliver the bikes. Add guided fishing as the lakes open, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to guests who have stayed with us before.</p>
 <h2>How you will know it is working</h2>
 <p>Every month you get a short report: nights booked, average nightly rate and income, next to the same month last year from your old manager's statements. If we are not beating it, you will see that first.</p>""",
   faq=MONTHS_FAQ, cta=('/owners#estimate', 'Get a free earnings estimate'), crumb=('For Owners', '/owners'), nav='owners', faq_title='Questions owners ask', more=False,

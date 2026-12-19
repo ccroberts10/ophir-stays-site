@@ -36,8 +36,8 @@
   "hash": "136f2dcc5d5e5e08"
  },
  "/book-direct": {
-  "date": "2026-12-12",
-  "hash": "99da8a8bc3bbdee0"
+  "date": "2026-12-18",
+  "hash": "cfbf577feade4dae"
  },
  "/buying": {
   "date": "2026-11-21",
@@ -45,11 +45,15 @@
  },
  "/durango-by-month": {
   "date": "2026-12-18",
-  "hash": "4bbf2f27538e2cf5"
+  "hash": "384ffbff1601394b"
  },
  "/durango-fall-and-spring": {
-  "date": "2026-12-12",
-  "hash": "3183a15a142c1824"
+  "date": "2026-12-18",
+  "hash": "231a82fbbeac494c"
+ },
+ "/durango-spring-mountain-biking": {
+  "date": "2026-12-18",
+  "hash": "ce5a96b101272ad7"
  },
  "/estimate": {
   "date": "2026-11-21",
@@ -60,8 +64,8 @@
   "hash": "8121c86e4111f63f"
  },
  "/groups": {
-  "date": "2026-12-12",
-  "hash": "ed81ea689c91a249"
+  "date": "2026-12-18",
+  "hash": "0b0ffc65bbb87e65"
  },
  "/guest-app": {
   "date": "2026-11-21",
@@ -120,8 +124,8 @@
   "hash": "dde2f0b0882b8ea9"
  },
  "/trails": {
-  "date": "2026-12-02",
-  "hash": "22d52ea4844f9be1"
+  "date": "2026-12-18",
+  "hash": "0f7ed0a80a1d438e"
  },
  "/trails/animas-mountain-loop": {
   "date": "2026-12-02",
@@ -192,7 +196,7 @@
   "hash": "124795af4f5d1404"
  },
  "/vallecito-lake-cabin-rentals": {
-  "date": "2026-12-12",
-  "hash": "8220da003c5284d7"
+  "date": "2026-12-18",
+  "hash": "f8d7c78016037c7d"
  }
 }

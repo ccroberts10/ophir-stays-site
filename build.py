@@ -206,7 +206,7 @@ b.disabled=false;});})();
 
 # Email list band added to content pages, so every page that draws search traffic can collect an email.
 OWNER_SU_PATHS = ('/journal/switch-rental-managers-durango', '/journal/durango-short-term-rental-rules', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-home-earnings', '/areas/')
-GUEST_SU_PATHS = ('/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
+GUEST_SU_PATHS = ('/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-spring-mountain-biking', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
 def su_band(path):
     if 'class="su' in path: return ''
     owner = path.startswith(OWNER_SU_PATHS)
@@ -1856,7 +1856,7 @@ trails_index_body = f"""
       <p class="eyebrow">Ride</p>
       <h1 class="display">Durango mountain bike routes</h1>
       <p class="lead">Ten rides from town, easy to advanced, each with a map, elevation profile and free GPX download. Every one starts within ten minutes of Main Avenue. Plus <a href="#high-country">seven high-country rides</a> up north.</p>
-      <p style="margin-top:20px"><a class="btn" href="/trail-map">See the full trail map</a></p>
+      <p style="margin-top:20px"><a class="btn" href="/trail-map">See the full trail map</a> &nbsp; <a class="link" href="/durango-spring-mountain-biking">Riding in April and May</a></p>
     </div>
   </section>
   <section style="padding-top:0">
@@ -2845,7 +2845,7 @@ def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay',
 {body}
       {(f'<h2>{faq_title}</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
       {f'<p style="margin-top:36px"><a class="btn btn-rust" href="{cta[0]}">{cta[1]}</a></p>' if cta else ''}
-      {'''<p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a> · <a href="/airport">airport rides</a></p>''' if more else '<p class="fine" style="margin-top:14px">Related: <a href="/owners">how Ophir manages homes</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/journal/durango-home-earnings">what Durango homes earn</a></p>'}
+      {'''<p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/durango-spring-mountain-biking">spring riding</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a> · <a href="/airport">airport rides</a></p>''' if more else '<p class="fine" style="margin-top:14px">Related: <a href="/owners">how Ophir manages homes</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/journal/durango-home-earnings">what Durango homes earn</a></p>'}
     </div>
   </section>
 """
@@ -2938,6 +2938,31 @@ SEASON_FAQ = [
  ('Is spring a good time to visit Durango?', 'Late April through early June is the best-kept secret. The low trails dry out first for riding, the Animas runs big for rafting in late May and June, and the town is quiet before summer.'),
  ('Are vacation rentals cheaper in fall and spring?', 'Usually, yes. Nightly rates and minimum stays drop outside ski season and July, and the best homes are easier to get.'),
 ]
+SPRING_FAQ = [
+ ('Can you mountain bike in Durango in April?', 'Yes. The in-town trails in Horse Gulch, along Raider Ridge and in Overend Mountain Park dry out while the high country is still under snow. After a storm they can be muddy for a day or two, so check the Durango Trails conditions report before you ride.'),
+ ('Which Durango trails are closed in spring?', 'From December 1, some areas close to protect wintering deer and elk: the upper loops of Animas City Mountain, the upper Twin Buttes trails, the Grandview trails reached from Sale Barn and Three Springs, and the Durango Mesa Park downhill trails. They reopen by May 1, and some years April 15. The closures are marked with signs and gates.'),
+ ('When do the high-country trails open?', 'Usually not until July. The rides above 10,000 feet off Coal Bank and Molas passes hold snow well into early summer.'),
+ ('Do you plan the rides for us?', 'Yes. Tell us your group\'s riding level and we plan a ride for each day around that morning\'s trail conditions, and deliver fitted bikes to the house.'),
+]
+_sp = lambda *slugs: f'<div class="pgrid {"pgrid-1" if len(slugs) == 1 else "pgrid-2"}" style="margin:8px 0 28px">' + ''.join(ptile(RBY[x]) for x in slugs) + '</div>'
+spring_page = guest_guide('/durango-spring-mountain-biking', 'Mountain Biking in Durango in Spring: April and May Trails · Ophir Stays',
+  'Where to mountain bike in Durango in April and May: the in-town trails that dry out first, the wildlife closures and when they lift, mud etiquette, and rides planned for every day of your trip.',
+  'Spring riding', 'Mountain biking in Durango in April and May.', photo('basecamp-town', 'Riding singletrack above town in Durango'),
+  f"""<p class="lead">While the San Juans are still under snow, Durango's in-town trails are dry, warm and quiet. Spring is one of the best times to ride here, and one of the easiest times to find a house.</p>
+<h2>April: ride in town</h2>
+<p>Horse Gulch, Raider Ridge and Overend Mountain Park sit low and catch the sun, so they dry out first. All of them start within ten minutes of Main Avenue.</p>
+{_sp('meadow-loop', 'telegraph-sidewinder', 'raider-ridge', 'star-wars-8-bells', 'star-wars-spirit')}
+<h2>May: the wildlife closures lift</h2>
+<p>Every winter, Animas City Mountain, the upper Twin Buttes trails, the Grandview trails and the Durango Mesa Park downhill trails close to protect wintering deer and elk. They reopen by May 1, and some years on April 15. Once they do, these rides open up.</p>
+{_sp('animas-mountain-loop', 'twin-buttes-loop', 'sale-barn-skull-rock', 'carbon-junction-skull-rock')}
+<h2>Late May: the first ride up high</h2>
+<p>Log Chutes, up Junction Creek Road, sits around 7,500 to 8,000 feet and holds snow longer. It is usually riding well by late May.</p>
+{_sp('log-chutes')}
+<h2>Mud: ride dry trails</h2>
+<p>A spring storm can make the in-town trails sticky for a day or two. Riding them wet ruts the tread and widens the trail. Check the Durango Trails conditions report before you go. If you hit a short muddy stretch, ride straight through it rather than around it.</p>
+<h2>How we plan your spring trip</h2>
+<p>Tell us who is riding and how hard they like it. We plan a ride for each day around that morning's trail conditions, deliver fitted bikes to the house, and move the plan if a storm comes through.</p>""",
+  faq=SPRING_FAQ, cta=('/bikes', 'Send your riders\' sizes'))
 MONTHS_FAQ = [
  ('Which months are slow in Durango?', 'Late April, May and November. The ski season is ending or not yet open, the high country is still muddy or snowy, and summer has not started. Every manager in town sees it. The difference is whether someone is working to fill those weeks.'),
  ('How does Ophir fill the slow months?', 'With reasons to come that most managers do not sell: spring mountain bike trips on the in-town trails with routes planned for every day, fall-color trips in September and October, guided fishing on Vallecito and the San Juan, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to past guests who booked with us directly.'),
@@ -2965,7 +2990,7 @@ months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Co
   f"""<p class="lead">There is a reason to come to Durango almost every month of the year. Most managers sell the ski weeks and the summer, and let the rest sit empty. Here is when guests come, and what we do to fill each month.</p>
 <div style="overflow-x:auto"><table class="mtable"><thead><tr><th scope="col">Month</th><th scope="col">Why guests come</th><th scope="col">How we fill it</th></tr></thead><tbody>{_mr}</tbody></table></div>
 <h2>The slow months, honestly</h2>
-<p>Late April, May and November are slow for everyone in Durango. The lifts are closed or not yet open, and the high country is still snowed in. We do not pretend otherwise. We fill those weeks with what is good in town right then. In April and May that is mountain biking: Durango's in-town trails dry out weeks before the high country, and we plan every guest's routes day by day and deliver the bikes. Add guided fishing as the lakes open, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to guests who have stayed with us before.</p>
+<p>Late April, May and November are slow for everyone in Durango. The lifts are closed or not yet open, and the high country is still snowed in. We do not pretend otherwise. We fill those weeks with what is good in town right then. In April and May that is mountain biking: Durango's <a href="/durango-spring-mountain-biking">in-town trails</a> dry out weeks before the high country, and we plan every guest's routes day by day and deliver the bikes. Add guided fishing as the lakes open, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to guests who have stayed with us before.</p>
 <h2>How you will know it is working</h2>
 <p>Every month you get a short report: nights booked, average nightly rate and income, next to the same month last year from your old manager's statements. If we are not beating it, you will see that first.</p>""",
   faq=MONTHS_FAQ, cta=('/owners#estimate', 'Get a free earnings estimate'), crumb=('For Owners', '/owners'), nav='owners', faq_title='Questions owners ask', more=False,
@@ -2993,7 +3018,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -3008,7 +3033,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

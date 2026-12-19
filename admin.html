@@ -161,12 +161,12 @@
   document.getElementById('sim').onclick=async function(){var m=document.getElementById('sm');m.textContent='Creating booking and writing the welcome email…';try{var j=await api({action:'simulate',package:document.getElementById('pk').value,days_out:document.getElementById('dd').value});m.innerHTML='Done. Check your inbox, or <a href="'+j.link+'" target="_blank">open the guest page</a>.';await list();detail(j.id)}catch(err){m.textContent=err.message}};
   function skiStatus(j){var out=(j.messages||[]).filter(function(m){return m.direction==='outbound'});var ch=(j.charges||[]).filter(function(c){return /^Ski (concierge|rentals)/.test(c.title)&&c.status!=='void'})[0];
     var tm=function(x){return x?new Date(x).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
-    var shop=out.filter(function(m){return /Durango Ski/.test(m.body||'')})[0],pay=out.filter(function(m){return /^Your ski (rentals|concierge) is set/.test(m.subject||'')})[0];
+    var shop=out.filter(function(m){return /Durango Ski/.test((m.subject||'')+' '+(m.body||''))})[0],pay=out.filter(function(m){return /^Your ski (rentals|concierge) is set/.test(m.subject||'')})[0];
     var row=function(ok,txt){return '<div class="it" style="display:flex;gap:10px;align-items:baseline"><b style="color:'+(ok?'#3F6B4E':'#B4572B')+'">'+(ok?'✓':'○')+'</b><span>'+txt+'</span></div>'};
     return '<p class="eyebrow" style="margin-top:4px">Status</p>'+
       row(!!pay,pay?'Pay link sent to guest · '+tm(pay.sent_at||pay.created_at):'Pay link not sent yet')+
       row(ch&&ch.status==='paid',ch?(ch.status==='paid'?'Paid $'+(ch.amount_cents/100).toFixed(2):'Waiting on guest to pay $'+(ch.amount_cents/100).toFixed(2)):'No charge yet')+
-      row(!!shop,shop?'Sent to Durango Ski &amp; Patio · '+tm(shop.sent_at||shop.created_at):'Not sent to Durango Ski &amp; Patio yet')+
+      row(!!shop,shop?'Booking sent to Durango Ski &amp; Patio · '+tm(shop.sent_at||shop.created_at):'Not sent to Durango Ski &amp; Patio yet')+
       (out.length?'<p class="eyebrow" style="margin-top:18px">Emails sent</p>'+out.map(function(m){return '<div class="it"><b>'+esc(m.subject||'')+'</b> · '+tm(m.sent_at||m.created_at)+' · <span class="pill '+(m.status==='sent'?'approved':'')+'">'+esc(m.status||'')+'</span><br><small style="color:var(--muted)">'+esc((m.body||'').slice(0,220))+'</small></div>'}).join(''):'')+'<div style="height:18px"></div>'}
   async function detail(id){var el=document.getElementById('detail');el.innerHTML='<p class="msg">Loading…</p>';
     try{var j=await api({action:'detail',id:id}),t=j.trip,a=j.answers||{};var days={};j.itinerary.forEach(function(i){(days[i.day]=days[i.day]||[]).push(i)});

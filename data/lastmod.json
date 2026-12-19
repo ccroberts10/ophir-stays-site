@@ -12,16 +12,16 @@
   "hash": "62a0fa395ff26bfa"
  },
  "/areas/animas-valley": {
-  "date": "2026-12-02",
-  "hash": "8c42c277ce70854d"
+  "date": "2026-12-18",
+  "hash": "6c0c558a3e2c3d17"
  },
  "/areas/cascade": {
-  "date": "2026-12-02",
-  "hash": "d21ae75d2cfbf96d"
+  "date": "2026-12-18",
+  "hash": "092aefa5a9d2cd29"
  },
  "/areas/hermosa": {
-  "date": "2026-12-02",
-  "hash": "499d3d113eba8153"
+  "date": "2026-12-18",
+  "hash": "260ec01f57b01cf4"
  },
  "/areas/purgatory": {
   "date": "2026-12-02",
@@ -42,6 +42,10 @@
  "/buying": {
   "date": "2026-11-21",
   "hash": "1713610e4979475d"
+ },
+ "/durango-by-month": {
+  "date": "2026-12-18",
+  "hash": "fa4d7913a652f01c"
  },
  "/durango-fall-and-spring": {
   "date": "2026-12-12",
@@ -84,12 +88,12 @@
   "hash": "c3372e1913446d5a"
  },
  "/journal/la-plata-county-short-term-rental-permit": {
-  "date": "2026-12-02",
-  "hash": "e4d97ecef412b3b4"
+  "date": "2026-12-18",
+  "hash": "f94c74b0e346e649"
  },
  "/journal/switch-rental-managers-durango": {
-  "date": "2026-12-02",
-  "hash": "65bbc68ded9118a5"
+  "date": "2026-12-18",
+  "hash": "57ef7fe6b7f05021"
  },
  "/journal/where-to-eat-durango": {
   "date": "2026-12-02",
@@ -100,8 +104,8 @@
   "hash": "d6c4e9afd2cc4d13"
  },
  "/owners": {
-  "date": "2026-12-10",
-  "hash": "0b021cef8f251463"
+  "date": "2026-12-18",
+  "hash": "623c54533e6b018a"
  },
  "/purgatory-vacation-rentals": {
   "date": "2026-12-02",

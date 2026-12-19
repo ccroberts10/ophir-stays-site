@@ -813,7 +813,7 @@ owners_body = f'''
           <li>A garage or locked bike storage</li><li>A hose or wash station</li><li>A mudroom or gear room</li><li>A spot in Durango, the Animas Valley, Hermosa or up toward Purgatory</li>
         </ul>
         <p class="fine" style="margin-top:14px">Missing a bike rack or a wash station? We source them at cost, usually $300 to $600.</p>
-        <p style="margin-top:18px"><a class="link" href="/basecamp">See Basecamp as guests see it</a></p>
+        <p style="margin-top:18px"><a class="link" href="/basecamp">See Basecamp as guests see it</a> · <a class="link" href="/durango-by-month">Durango, month by month</a></p>
       </div>
       <div class="reveal" id="bco-box">
         <h3 style="margin-bottom:18px">Think your home qualifies? Send us a message.</h3>
@@ -2194,7 +2194,7 @@ def guide_page(path, title, desc, eyebrow, h1, pic, body, faq=(), crumb='For own
 {body}
       {('<h2>Questions owners ask</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
       <p style="margin-top:36px"><a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a></p>
-      <p class="fine" style="margin-top:14px">Related: <a href="/journal/durango-short-term-rental-rules">city and county rental rules</a> · <a href="/journal/la-plata-county-short-term-rental-permit">La Plata County rentals, step by step</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a></p>
+      <p class="fine" style="margin-top:14px">Related: <a href="/journal/durango-short-term-rental-rules">city and county rental rules</a> · <a href="/journal/la-plata-county-short-term-rental-permit">La Plata County rentals, step by step</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/durango-by-month">Durango by month</a></p>
     </div>
   </section>
 '''
@@ -2387,7 +2387,7 @@ letter_body = f'''
     <div class="wrap">
       <div class="offer-grid">
         <div class="ocard"><p class="eyebrow">Keep more</p><h3 class="display">22%, locked for life.</h3><p>Our founding rate for the first ten homes. If you take home less in your first year than the year before, we refund the difference, up to our full fee.</p><a class="link" href="/owners#guarantee">How the guarantee works</a></div>
-        <div class="ocard"><p class="eyebrow">Switch easily</p><h3 class="display">Every booked stay honored.</h3><p>Thirty days' notice to leave, no fee, no long contract. Here's <a href="/journal/switch-rental-managers-durango">how a switch works</a>, step by step.</p><a class="link" href="/owner-checklist">Check your current statement</a></div>
+        <div class="ocard"><p class="eyebrow">Switch easily</p><h3 class="display">Every booked stay honored.</h3><p>Thirty days' notice to leave, no fee, no long contract. Here's <a href="/journal/switch-rental-managers-durango">how a switch works</a>, step by step, and <a href="/durango-by-month">how we fill every month</a>.</p><a class="link" href="/owner-checklist">Check your current statement</a></div>
       </div>
     </div>
   </section>
@@ -2824,7 +2824,7 @@ fishing_page = page('Vallecito Lake Fishing Trips · Ophir Stays', 'Guided fishi
                     '/fishing', 'stay', fishing_body, OUT_JS)
 
 # ---------------- DIRECT BOOKING, GROUPS AND SEASONAL GUIDES ----------------
-def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay', 'Plan your stay'), image='/assets/og.jpg', date='December 2026', extra_js='', crumb=('Your Stay', '/stay')):
+def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay', 'Plan your stay'), image='/assets/og.jpg', date='December 2026', extra_js='', crumb=('Your Stay', '/stay'), nav='stay', faq_title='Questions guests ask', more=True):
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)
     graph = [{"@type": "Article", "headline": h1, "datePublished": "2026-12-10", "author": {"@type": "Person", "name": "Casey Roberts", "url": "https://ophirstays.com/about"}, "publisher": {"@type": "Organization", "name": "Ophir Stays"}, "mainEntityOfPage": "https://ophirstays.com" + path},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ophir Stays", "item": "https://ophirstays.com/"}, {"@type": "ListItem", "position": 2, "name": crumb[0], "item": "https://ophirstays.com" + crumb[1]}, {"@type": "ListItem", "position": 3, "name": h1, "item": "https://ophirstays.com" + path}]}]
@@ -2843,13 +2843,13 @@ def guest_guide(path, title, desc, eyebrow, h1, pic, body, faq=(), cta=('/stay',
   <section style="padding-top:56px">
     <div class="wrap narrow article">
 {body}
-      {('<h2>Questions guests ask</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
+      {(f'<h2>{faq_title}</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
       {f'<p style="margin-top:36px"><a class="btn btn-rust" href="{cta[0]}">{cta[1]}</a></p>' if cta else ''}
-      <p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a> · <a href="/airport">airport rides</a></p>
+      {'''<p class="fine" style="margin-top:14px">More: <a href="/book-direct">book direct</a> · <a href="/groups">groups</a> · <a href="/vallecito-lake-cabin-rentals">Vallecito Lake</a> · <a href="/durango-fall-and-spring">fall and spring in Durango</a> · <a href="/purgatory-vacation-rentals">Purgatory</a> · <a href="/fishing">fishing trips</a> · <a href="/bikes">bikes delivered</a> · <a href="/airport">airport rides</a></p>''' if more else '<p class="fine" style="margin-top:14px">Related: <a href="/owners">how Ophir manages homes</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/journal/durango-home-earnings">what Durango homes earn</a></p>'}
     </div>
   </section>
 """
-    return page(title, desc, path, 'stay', body_html, extra_js, image=image)
+    return page(title, desc, path, nav, body_html, extra_js, image=image)
 
 BOOK_DIRECT_FAQ = [
  ('Is it really cheaper to book direct?', 'Yes. Airbnb and Vrbo charge service fees that end up in what you pay, either added at checkout or built into the nightly price. When you book with us, there is no platform in the middle, so our direct price for the same home and dates is always lower.'),
@@ -2938,6 +2938,38 @@ SEASON_FAQ = [
  ('Is spring a good time to visit Durango?', 'Late April through early June is the best-kept secret. The low trails dry out first for riding, the Animas runs big for rafting in late May and June, and the town is quiet before summer.'),
  ('Are vacation rentals cheaper in fall and spring?', 'Usually, yes. Nightly rates and minimum stays drop outside ski season and July, and the best homes are easier to get.'),
 ]
+MONTHS_FAQ = [
+ ('Which months are slow in Durango?', 'Late April, May and November. The ski season is ending or not yet open, the high country is still muddy or snowy, and summer has not started. Every manager in town sees it. The difference is whether someone is working to fill those weeks.'),
+ ('How does Ophir fill the slow months?', 'With reasons to come that most managers do not sell: guided fishing on Vallecito and the San Juan, desert mountain biking near town, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to past guests who booked with us directly.'),
+ ('Will my calendar really be fuller than with my current manager?', 'We will show you. Each month you get a short report comparing your nights booked and income with the same month last year, from your old statements. If we are not doing better, you will see it first, and you can leave with 30 days\' notice.'),
+ ('Do you change prices by season?', 'Yes, every night. Prices follow demand, local events and what similar homes nearby charge, so peak weeks earn more and slow weeks still book.'),
+]
+MONTH_ROWS = [
+ ('December', 'Ski season opens, holiday weeks, the Polar Express train', 'Holiday weeks book first. We price them high, set minimum stays, and fill the quiet nights before Christmas with ski packages.'),
+ ('January', 'Powder days, quieter slopes, lower lift lines', 'Ski concierge with gear fitted at the house, and midweek stays for families and remote workers.'),
+ ('February', 'Snowdown, Presidents\' Day weekend, peak ski season', 'Event weekends priced to demand, and groups booked for Snowdown.'),
+ ('March', 'Spring break, the deepest snowpack of the year', 'One of the strongest months. Week-long family stays, ski concierge, airport rides.'),
+ ('April', 'Spring skiing ends, desert biking starts', 'A shoulder month. Desert mountain biking near town, bikes delivered, and longer-stay rates.'),
+ ('May', 'Rivers rise, Memorial Day weekend and the Iron Horse Bicycle Classic', 'Iron Horse weekend books early. The rest of the month: fishing as the lakes open, biking, groups midweek.'),
+ ('June', 'Summer starts: rafting, the narrow-gauge train, high trails open', 'Strong demand. Rafting, the train and guided fishing booked for every guest who wants them.'),
+ ('July', 'Peak summer, Fourth of July, Music in the Mountains', 'The busiest month. Prices follow demand, and minimum stays protect the best weeks.'),
+ ('August', 'Late summer, the high country at its best', 'Still strong. Families before school starts, and hikers and riders for the high trails.'),
+ ('September', 'Fall color begins, quieter trails, warm days', 'An underrated month. Biking, fly fishing and fall-color drives sold to couples and groups.'),
+ ('October', 'Peak aspen color, hunting season, the Cowboy Poetry Gathering', 'Hunters and leaf-peepers. Whole-house stays for hunting groups, and fall fishing trips.'),
+ ('November', 'Mud season, then Thanksgiving and the ski season opening', 'The hardest month. Thanksgiving week, early skiing, and direct-booking offers to past guests.'),
+]
+_mr = ''.join(f'<tr><th scope="row">{m}</th><td>{w}</td><td>{h}</td></tr>' for m, w, h in MONTH_ROWS)
+months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Come and How Ophir Fills Every Season',
+  'A month-by-month look at Durango vacation rental demand, from ski season to fall color, and how Ophir Stays fills the slow weeks with fishing, biking, groups and direct bookings.',
+  'For owners', 'Durango, month by month.', photo('basecamp-ski', 'Skiing through the aspens at Purgatory above Durango'),
+  f"""<p class="lead">There is a reason to come to Durango almost every month of the year. Most managers sell the ski weeks and the summer, and let the rest sit empty. Here is when guests come, and what we do to fill each month.</p>
+<div style="overflow-x:auto"><table class="mtable"><thead><tr><th scope="col">Month</th><th scope="col">Why guests come</th><th scope="col">How we fill it</th></tr></thead><tbody>{_mr}</tbody></table></div>
+<h2>The slow months, honestly</h2>
+<p>Late April, May and November are slow for everyone in Durango. The lifts are closed or not yet open, and the high country is still snowed in. We do not pretend otherwise. We fill those weeks with what is good in town right then: guided fishing on Vallecito and the San Juan, desert mountain biking, groups and retreats that want a whole house midweek, longer stays at a lower nightly rate, and offers to guests who have stayed with us before.</p>
+<h2>How you will know it is working</h2>
+<p>Every month you get a short report: nights booked, average nightly rate and income, next to the same month last year from your old manager's statements. If we are not beating it, you will see that first.</p>""",
+  faq=MONTHS_FAQ, cta=('/owners#estimate', 'Get a free earnings estimate'), crumb=('For Owners', '/owners'), nav='owners', faq_title='Questions owners ask', more=False,
+  extra_js='<style>.mtable{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0 8px}.mtable th,.mtable td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}.mtable thead th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}.mtable tbody th{font-weight:500;white-space:nowrap}@media(max-width:640px){.mtable thead{display:none}.mtable tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.mtable th,.mtable td{display:block;border:0;padding:3px 0}.mtable tbody th{font-size:17px}.mtable td:last-child{color:var(--muted)}}</style>')
 season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Spring: The Best Time to Visit · Ophir Stays',
   'Why fall and spring are the best seasons in Durango, Colorado: gold aspens, empty trails, the kokanee run, spring riding and big-water rafting, at lower rates.',
   'Fall and spring', 'Durango in fall and spring: the best time to come', photo('journal-3', 'Gold aspens below Mount Sneffels'),
@@ -2961,7 +2993,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -2976,7 +3008,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

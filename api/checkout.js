@@ -1,5 +1,5 @@
 // POST /api/checkout?t=<token> { key } -> Stripe Checkout URL for a fixed-price offer on this trip.
-import { db, json, readBody, OFFERS, priceFor, stripe, SITE, menuFor, paidAddons } from './_lib.js';
+import { db, json, readBody, OFFERS, priceFor, stripe, SITE, menuFor, paidAddons, DISCLOSURE } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
@@ -47,7 +47,8 @@ export default async function handler(req, res) {
       ...(tip ? { 'line_items[1][quantity]': 1, 'line_items[1][price_data][currency]': 'usd', 'line_items[1][price_data][unit_amount]': tip, 'line_items[1][price_data][product_data][name]': 'Driver gratuity', 'line_items[1][price_data][product_data][description]': 'Goes 100% to your driver.' } : {}),
       metadata: { trip_id: trip.id, item: key, tip_cents: String(tip) },
       payment_intent_data: { metadata: { trip_id: trip.id, item: key }, statement_descriptor_suffix: 'OPHIR STAYS', ...(saveCard ? { setup_future_usage: 'off_session' } : {}) },
-      ...(saveCard ? { customer_creation: 'always', custom_text: { submit: { message: 'Your card is saved with Stripe and only charged if rental gear is lost or damaged, as described in your confirmation email.' } } } : {}),
+      custom_text: { submit: { message: (saveCard ? 'Your card is saved with Stripe and only charged if rental gear is lost or damaged, as described in your confirmation email. ' : '') + DISCLOSURE } },
+      ...(saveCard ? { customer_creation: 'always' } : {}),
     });
     await db.insert('payments', [{ trip_id: trip.id, item: key, amount_cents: price.cents + tip, stripe_session_id: session.id, status: 'pending' }]);
     return json(res, 200, { url: session.url });

@@ -181,7 +181,7 @@
       return '<div class="offer">'+(o.reason?'<span class="why">'+esc(o.reason)+'</span>':'')+'<h4>'+esc(o.title)+'</h4><p>'+esc(o.blurb)+'</p><span class="pr">'+esc(money&&o.key==='private'&&o.pay_cents!==195000?money+' to upgrade':o.price)+'</span>'+
         (o.pay_cents?'<button class="btn btn-rust" data-pay="'+esc(o.key)+'">Add · '+money+'</button>':'<button class="btn" data-offer="'+esc(o.key)+'" '+(done?'disabled':'')+'>'+(done?'Requested':'Request')+'</button>')+'</div>'}).join('')+'</div><p class="fine">Secure payment by Stripe. Items priced on request are confirmed by Casey before anything is charged.</p></section>':'';
     app.innerHTML=hero('Your Durango trip',data.stay?'Welcome home. Text us anything, any time.':'Every day, planned around the forecast. We’ll move things if the weather does.')+stay+ready+acts+dayHtml+guide+chargesHtml()+offers+giveHtml()+
-      askHtml()+'<p class="center fine" style="padding:32px 0 64px">Questions or changes? Reply to our email and Casey will take care of it.</p>';
+      askHtml()+'<p class="center fine" style="padding:32px 0 64px">Questions or changes? Reply to our email and Casey will take care of it.'+((data.offers||[]).length?'<br><br>Ophir Stays is paid for its planning, and earns a referral fee from partners you book through us. Partner prices are never higher than booking with them directly.':'')+'</p>';
     app.querySelector('#cal').onclick=ics;
     bindPay();bindAsk();bindGive();
     app.querySelectorAll('[data-offer]').forEach(function(b){b.onclick=async function(){b.disabled=true;b.textContent='Sending…';

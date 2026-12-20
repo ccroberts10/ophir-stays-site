@@ -98,6 +98,7 @@
         <div class="field"><label>Door code</label><input name="door_code" autocomplete="off"></div>
         <div class="field"><label>Wi-Fi name</label><input name="wifi_name" autocomplete="off"></div>
         <div class="field"><label>Wi-Fi password</label><input name="wifi_password" autocomplete="off"></div>
+        <div class="field" style="grid-column:1/-1;border:1px solid var(--line);padding:14px;background:#fff"><label for="hw-text">Fill from walkthrough</label><textarea id="hw-text" rows="5" placeholder="Walk the house with your phone's voice recorder and say where everything is, room by room. Paste the transcript here."></textarea><div class="tools" style="margin-top:8px"><button type="button" class="btn sm" id="hw-go">Sort into the house guide</button></div><p class="msg" id="hw-m">Fills the sections below. Nothing is saved until you press Save home.</p></div>
         <div id="msecs" style="grid-column:1/-1;display:grid;gap:10px"></div>
         <div class="field" style="grid-column:1/-1"><label>Private notes for Ask Ophir (not shown as a section)</label><textarea name="house_notes" rows="3" placeholder="Anything else the guide should know about this house"></textarea></div>
         <div style="grid-column:1/-1;display:flex;gap:10px"><button class="btn btn-rust sm">Save home</button><button class="btn sm" type="reset">New home</button></div>
@@ -213,6 +214,14 @@
   document.getElementById('homes').onclick=function(e){var row=e.target.closest('[data-h]');if(!row)return;var h=homes[+row.dataset.h],f=document.getElementById('hf');
     ['id','name','area','address','beds','baths','sleeps','door_code','wifi_name','wifi_password','hostaway_listing_id','house_notes'].forEach(function(k){f[k].value=h[k]==null?'':h[k]});
     SECS.forEach(function(x){f['m_'+x.key].value=(h.manual||{})[x.key]||''});f.scrollIntoView({behavior:'smooth'})};
+  document.getElementById('hw-go').onclick=async function(){var f=document.getElementById('hf'),m=document.getElementById('hw-m'),t=document.getElementById('hw-text').value.trim();if(t.length<40){m.textContent='Paste the walkthrough transcript first.';return}
+    var cur={};SECS.forEach(function(x){cur[x.key]=f['m_'+x.key].value});var b=this;b.disabled=true;m.textContent='Sorting… about 20 seconds.';
+    try{var r=await api({action:'home_walkthrough',text:t,current:cur,notes:f.house_notes.value});var n=0;
+      SECS.forEach(function(x){var v=(r.manual||{})[x.key];if(v&&v!==cur[x.key]){f['m_'+x.key].value=v;f['m_'+x.key].style.background='#FFF7E8';n++}});
+      if(r.private_notes&&r.private_notes!==f.house_notes.value){f.house_notes.value=r.private_notes;f.house_notes.style.background='#FFF7E8'}
+      ['wifi_name','wifi_password','door_code'].forEach(function(k){if(r[k]&&!f[k].value){f[k].value=r[k];f[k].style.background='#FFF7E8'}});
+      m.innerHTML='Filled '+n+' section'+(n===1?'':'s')+' (highlighted). Read them over, then press Save home.'+((r.missing||[]).length?'<br><b>Still missing:</b> '+r.missing.map(esc).join(', '):'');
+    }catch(err){m.textContent=err.message}b.disabled=false};
   document.getElementById('hf').onsubmit=async function(e){e.preventDefault();var f=e.target,m=document.getElementById('hm'),manual={};
     SECS.forEach(function(x){manual[x.key]=f['m_'+x.key].value});
     var home={id:f.id.value||undefined,manual:manual};['name','area','address','beds','baths','sleeps','door_code','wifi_name','wifi_password','hostaway_listing_id','house_notes'].forEach(function(k){home[k]=f[k].value});

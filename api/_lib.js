@@ -270,10 +270,10 @@ export async function sendWelcome(trip, home) {
   const w = await aiJSON(
     `You are the concierge voice of Ophir Stays, a small, locally owned collection of vacation homes in Durango, Colorado. Voice: short, warm, certain. No exclamation marks. Never use the word "luxury". Sign as "Casey, Ophir Stays".`,
     `Write the welcome email for a new booking. Guest first name: ${firstName(trip.guest_name)}. Home: ${home?.name || 'your home'} (${home?.area || 'Durango'}). Dates: ${fmt(trip.check_in)} to ${fmt(trip.check_out)}. Party: ${trip.adults} adults, ${trip.children} children. Package: ${PACKAGES[trip.package]}
-The email must invite them to tell us about their trip at a private link (a button is added for you; do not include the URL). Explain in one sentence what we'll do with it (sizes for gear, groceries, the itinerary). 90 to 140 words.
+${OTA(trip) ? `They booked on ${trip.source === 'vrbo' ? 'Vrbo' : 'Airbnb'}. Mention, once and lightly, that we have an optional house guide and concierge app for the stay (a button is added for you; do not include the URL): the house guide, local picks, and help arranging extras if they want any. Make clear it's optional and that everything they need for the stay also comes through their ${trip.source === 'vrbo' ? 'Vrbo' : 'Airbnb'} messages. Do NOT mention prices, packages, booking, discounts, or ask for any contact information. 70 to 120 words.` : `The email must invite them to tell us about their trip at a private link (a button is added for you; do not include the URL). Explain in one sentence what we'll do with it (sizes for gear, groceries, the itinerary). 90 to 140 words.`}
 JSON: {"subject": "...", "body": "plain text, paragraphs separated by blank lines"}`, 800);
   w.body = String(w.body || '').replace(/!+/g, '.'); w.subject = String(w.subject || 'Your Durango trip').replace(/!+/g, '');
-  const html = emailShell(paras(w.body) + button(link, 'Plan your trip'));
+  const html = emailShell(paras(w.body) + button(link, OTA(trip) ? 'Open your house guide' : 'Plan your trip'));
   if (trip.guest_email) await sendEmail({ to: trip.guest_email, subject: w.subject, html, replyTo: env('OWNER_INBOX') });
   await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject: w.subject, body: w.body, status: trip.guest_email ? 'sent' : 'draft', sent_at: trip.guest_email ? new Date().toISOString() : null }]);
 }
@@ -393,6 +393,11 @@ export async function stripe(path, params) {
   return data;
 }
 
+// Airbnb requires hosts to disclose any financial benefit from businesses they recommend. Shown on every add-on surface.
+export const DISCLOSURE = 'Ophir Stays is paid for its planning, and earns a referral fee from partners you book through us. Partner prices are never higher than booking with them directly.';
+const OTA = (trip) => ['airbnb', 'vrbo'].includes(String(trip.source || '').toLowerCase());
+export { OTA as isOTA };
+
 // ---------- House manual (one per home; edited in admin, shown on the guest trip page, used by Ask Ophir) ----------
 export const MANUAL_SECTIONS = [
   { key: 'arrival', label: 'Arrival and parking', hint: 'Directions from Hwy 550 or 160, driveway, where to park, winter road notes, how the lock works' },
@@ -504,7 +509,7 @@ export function upgradeEmailHtml(trip, home, menu) {
     <td valign="top" style="padding:28px 28px 28px 18px"><div style="${serif};font-size:16px;line-height:25px;color:#ECE4D3">I have lived in Durango for twenty-three years. Tell me what you love and I will build the days around it, the way I would for my own family.</div>
     <div style="${sans};font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#C99A7A;margin-top:14px">Casey Roberts &middot; Founder</div></td></tr></table></td></tr>
   <tr><td align="center" style="padding:26px 24px 0">${btn(link(''), 'See everything for my stay', true)}</td></tr>
-  <tr><td align="center" style="padding:24px 30px 0;${sans};font-size:12px;line-height:19px;color:#7A7268">Each package is one fee per booking, for your whole group. The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup. Cancel a package up to 14 days before arrival for a full refund. Early check-in and late checkout are confirmed within a day, or refunded in full.<br><br>Ophir Stays &middot; Durango, Colorado &middot; <a href="${SITE}" style="color:#7A7268">ophirstays.com</a></td></tr>
+  <tr><td align="center" style="padding:24px 30px 0;${sans};font-size:12px;line-height:19px;color:#7A7268">Each package is one fee per booking, for your whole group. The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup. Cancel a package up to 14 days before arrival for a full refund. Early check-in and late checkout are confirmed within a day, or refunded in full.<br><br>Ophir Stays &middot; Durango, Colorado &middot; <a href="${SITE}" style="color:#7A7268">ophirstays.com</a> ${DISCLOSURE}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -525,6 +530,7 @@ export async function runUpgradeOffers() {
   let sent = 0;
   for (const trip of trips) {
     if (isGearTrip(trip)) continue; // gear-only guests aren't staying in an Ophir home
+    if (OTA(trip)) continue; // Airbnb/Vrbo guests see offers inside the optional app, not in a sales message
     const done = await db.select('messages', `trip_id=eq.${trip.id}&subject=eq.Upgrade%20offer&select=id&limit=1`);
     if (done.length) continue;
     try { const home = trip.home_id ? await db.one('homes', `id=eq.${trip.home_id}`) : null; const r = await sendUpgradeOffer(trip, home); if (r.sent) sent++; }
@@ -655,4 +661,31 @@ ${pickup ? `<p style="margin:10px 0 0;font-size:14px">Count every piece against 
     + `<p style="margin:18px 0 0;font-size:14px">Anything off, call or text Casey at 970-779-8992.</p>`);
   await sendEmail({ to, subject: `Ophir gear runs: ${todays.length} today${next.length ? `, ${next.length} tomorrow` : ''}`, html });
   return { sent: todays.length + next.length };
+}
+
+// ---------- Arrival details: door code, Wi-Fi and arrival notes the day before check-in ----------
+// Sent to the guest's email on file. For Airbnb and Vrbo that is the platform's relay address, so it arrives in their
+// platform messages and the app stays optional (Airbnb: nothing needed to get in may depend on a separate app).
+export async function runArrivalDetails() {
+  const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  const trips = await db.select('trips', `status=neq.cancelled&check_in=eq.${tomorrow}&guest_email=not.is.null&home_id=not.is.null&limit=40`);
+  let sent = 0;
+  for (const trip of trips) {
+    if (isGearTrip(trip)) continue;
+    const done = await db.select('messages', `trip_id=eq.${trip.id}&subject=eq.Arrival%20details&select=id&limit=1`);
+    if (done.length) continue;
+    const home = await db.one('homes', `id=eq.${trip.home_id}`).catch(() => null);
+    if (!home || !home.door_code) { console.error('arrival details: no door code', trip.id); continue; }
+    const m = home.manual || {};
+    const rows = [['Address', home.address], ['Door code', home.door_code], ['Wi-Fi', home.wifi_name ? `${home.wifi_name}${home.wifi_password ? ` · password ${home.wifi_password}` : ''}` : ''], ['Getting there', m.arrival], ['Checkout', m.checkout]].filter(([, v]) => v);
+    const body = `<p style="margin:0 0 16px">Hi ${esc(firstName(trip.guest_name))},</p><p style="margin:0 0 16px">Everything you need to get into ${esc(home.name || 'the house')} tomorrow.</p>`
+      + `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${rows.map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#6F685F;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:6px 0">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`
+      + `<p style="margin:0 0 16px">If anything isn't right when you get there, reply here and I'll take care of it.</p><p style="margin:0">Casey<br>Ophir Stays</p>`;
+    try {
+      await sendEmail({ to: trip.guest_email, subject: `Arriving tomorrow: ${home.name || 'your stay'}`, html: emailShell(body), replyTo: env('OWNER_INBOX') });
+      await db.insert('messages', [{ trip_id: trip.id, channel: 'email', direction: 'outbound', subject: 'Arrival details', body: `Door code, Wi-Fi and arrival notes sent to ${trip.guest_email}.`, status: 'sent', sent_at: new Date().toISOString() }]);
+      sent++;
+    } catch (e) { console.error('arrival details', trip.id, e.message); }
+  }
+  return sent;
 }

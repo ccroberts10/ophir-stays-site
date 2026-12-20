@@ -1,6 +1,6 @@
 // Admin API for Casey. Every call needs header x-admin-key = ADMIN_PASSWORD.
 // POST { action: 'list' | 'detail' | 'approve' | 'replan' | 'simulate' | 'task' | 'resend_welcome' | 'send_upgrade' | 'preview_upgrade', ... }
-import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken, SKI_SHOP, skiEstimate } from './_lib.js';
+import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTrip, sendWelcome, sendUpgradeOffer, upgradeEmailHtml, menuFor, paidAddons, sendEmail, emailShell, esc, SITE, MANUAL_SECTIONS, cleanManual, mtISO, calendarToken, SKI_SHOP, skiEstimate, aiJSON } from './_lib.js';
 import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 import { notifyShop } from './_ski.js';
@@ -176,6 +176,15 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
       }
       case 'charge_void': await db.update('charges', `id=eq.${b.charge_id}&status=eq.open`, { status: 'void' }); return json(res, 200, { ok: true });
       case 'homes': return json(res, 200, { homes: await db.select('homes', 'order=name'), sections: MANUAL_SECTIONS });
+      case 'home_walkthrough': {
+        const text = String(b.text || '').slice(0, 30000);
+        if (text.trim().length < 40) return json(res, 400, { error: 'Paste the walkthrough transcript first.' });
+        const secs = MANUAL_SECTIONS.map((x) => `- ${x.key}: ${x.label} (${x.hint})`).join('\n');
+        const r = await aiJSON(
+          'You turn a vacation-rental owner or manager\'s spoken walkthrough of a house into a clear house guide for guests. Plain, warm, specific. Keep every concrete detail (locations, codes, steps, times). Never invent anything not in the walkthrough or the current guide. No exclamation marks.',
+          `Guide sections:\n${secs}\n\nCurrent guide (keep what's there, merge new details in, fix contradictions in favor of the walkthrough):\n${JSON.stringify(b.current || {})}\n\nCurrent private notes:\n${String(b.notes || '').slice(0, 3000)}\n\nWalkthrough transcript:\n${text}\n\nReturn JSON: {"manual": {section_key: "guest-facing text, short sentences or short lines, where things are and how to use them"}, "private_notes": "anything useful for answering guest questions that shouldn't be its own section (owner closets, where extra supplies are, quirks), merged with the current private notes", "wifi_name": "", "wifi_password": "", "door_code": "", "missing": ["sections or safety items the walkthrough didn't cover, e.g. main water shutoff, breaker panel"]}. Use only the section keys listed. Leave a field empty if not mentioned.`, 5000);
+        return json(res, 200, { manual: cleanManual(r.manual), private_notes: String(r.private_notes || '').slice(0, 4000), wifi_name: String(r.wifi_name || '').slice(0, 60), wifi_password: String(r.wifi_password || '').slice(0, 60), door_code: String(r.door_code || '').slice(0, 40), missing: (Array.isArray(r.missing) ? r.missing : []).slice(0, 12).map(String) });
+      }
       case 'home_save': {
         const h = b.home || {};
         const name = String(h.name || '').trim().slice(0, 80);

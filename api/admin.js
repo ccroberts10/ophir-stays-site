@@ -137,7 +137,19 @@ ${est.lines.map((l) => `<div style="display:flex;justify-content:space-between;f
         const t = await loadTrip(`id=eq.${b.id}`);
         const g = t?.answers?.raw?.gear;
         if (!g || !Array.isArray(g.skiers) || !g.skiers.length) return json(res, 200, { estimate: null });
-        return json(res, 200, { estimate: skiEstimate(g.skiers, g.days, g.mode), mode: g.mode || 'delivery', when: t.answers.arrival_time, address: g.address, return_txt: g.return_txt || '' });
+        return json(res, 200, { estimate: skiEstimate(g.skiers, g.days, g.mode), mode: g.mode || 'delivery', when: t.answers.arrival_time, address: g.address, return_txt: g.return_txt || '', days: g.days, skiers: g.skiers.map((k) => ({ name: k.name, days: k.days || null })) });
+      }
+      case 'gear_days': {
+        // Fix rental days per skier without the guest re-entering everyone's sizes.
+        const t = await loadTrip(`id=eq.${b.id}`);
+        const raw = t?.answers?.raw || {}; const g = raw.gear;
+        if (!g || !Array.isArray(g.skiers)) return json(res, 404, { error: 'No sizes on this trip.' });
+        const per = (Array.isArray(b.days) ? b.days : []).map((v) => Math.max(1, Math.min(30, parseInt(v, 10) || 1)));
+        if (per.length !== g.skiers.length) return json(res, 400, { error: 'One value per skier, please.' });
+        const group = Math.max(...per);
+        g.skiers = g.skiers.map((k, i) => ({ ...k, days: per[i] === group ? null : per[i] })); g.days = group;
+        await db.update('trip_answers', `trip_id=eq.${t.trip.id}`, { raw: { ...raw, gear: g } });
+        return json(res, 200, { ok: true, estimate: skiEstimate(g.skiers, g.days, g.mode) });
       }
       case 'subscribers': {
         const rows = await db.select('subscribers', 'select=email,list,source,unsubscribed,created_at&order=created_at.desc&limit=2000').catch(() => []);

@@ -107,7 +107,7 @@ export default async function handler(req, res) {
       train: !!b.train || okDate(b.train_date), train_date: okDate(b.train_date) ? b.train_date : '', plans: clip(b.plans, 400),
       skiers: (Array.isArray(b.skiers) ? b.skiers : []).slice(0, 15).map((s) => ({
         name: clip(s.name, 80), age: clip(s.age, 10), pkg: SKI_SHOP.rates[s.pkg] ? s.pkg : 'basic', height: clip(s.height, 30), weight: clip(s.weight, 20),
-        shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet, lesson: !!s.lesson,
+        shoe: clip(s.shoe, 30), level: clip(s.level, 20), helmet: !!s.helmet, lesson: !!s.lesson, days: parseInt(s.days, 10) > 0 ? Math.min(30, parseInt(s.days, 10)) : null,
       })),
     };
     const pickup = row.mode === 'pickup';
@@ -168,7 +168,7 @@ export default async function handler(req, res) {
 
     const th = (t) => `<th style="text-align:left;padding:6px 10px 6px 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F685F;border-bottom:1px solid #E7E1D6">${t}</th>`;
     const td = (t) => `<td style="padding:6px 10px 6px 0;font-size:14px;border-bottom:1px solid #F0EBE3">${esc(t || '—')}</td>`;
-    const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet', 'Lesson'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, SKI_SHOP.rates[s.pkg].label, s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', s.lesson ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>${lessonTxt ? `<p style="margin:14px 0 0;font-size:14px"><strong>Lessons:</strong> ${esc(lessonTxt)}. We'll book these with Purgatory's ski school and send the times.</p>` : ''}`;
+    const table = `<table style="border-collapse:collapse;width:100%"><tr>${['Name', 'Age', 'Rents', 'Days', 'Height', 'Lb', 'Shoe', 'Ability', 'Helmet', 'Lesson'].map(th).join('')}</tr>${row.skiers.map((s) => `<tr>${[s.name, s.age, SKI_SHOP.rates[s.pkg].label, String(Math.min(row.days, s.days || row.days)), s.height, s.weight, s.shoe, s.level, s.helmet ? 'Yes' : 'No', s.lesson ? 'Yes' : 'No'].map(td).join('')}</tr>`).join('')}</table>${lessonTxt ? `<p style="margin:14px 0 0;font-size:14px"><strong>Lessons:</strong> ${esc(lessonTxt)}. We'll book these with Purgatory's ski school and send the times.</p>` : ''}`;
     const kv = [['Dates', row.dates], ['How', pickup ? `In-store pickup, 10% off with code ${SKI_SHOP.code}` : 'Delivered and fitted at the house'], ['Staying at', row.address], [pickup ? 'Pickup' : 'Delivery and fitting', when], ['Rental days', String(row.days)], ['Gear pickup', row.return_txt], ['Rest of the trip', row.plans_txt], ['Email', row.email], ['Mobile', row.phone], ['Notes', row.notes]];
     const kvHtml = `<table style="font-size:15px;border-collapse:collapse;margin:0 0 18px">${kv.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v || '—')}</td></tr>`).join('')}</table>`;
 

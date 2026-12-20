@@ -223,8 +223,9 @@ export function skiEstimate(skiers, days, mode = 'delivery') {
   for (const s of skiers) {
     const r = SKI_SHOP.rates[s.pkg] || SKI_SHOP.rates.basic; const kid = (parseInt(s.age, 10) || 99) <= 12;
     const pr = pickup ? r.store : r.del; const per = pr[kid ? 1 : 0] + (s.helmet ? SKI_SHOP.helmet : 0);
-    lines.push({ label: `${s.name || 'Skier'}: ${r.label.toLowerCase()}${s.helmet ? ', helmet' : ''}${kid ? ' (kid)' : ''}, ${d} day${d === 1 ? '' : 's'}`, cents: per * d });
-    rentals += per * d;
+    const sd = Math.max(1, Math.min(d, parseInt(s.days, 10) || d)); // a skier can rent fewer days than the group
+    lines.push({ label: `${s.name || 'Skier'}: ${r.label.toLowerCase()}${s.helmet ? ', helmet' : ''}${kid ? ' (kid)' : ''}, ${sd} day${sd === 1 ? '' : 's'}`, cents: per * sd });
+    rentals += per * sd;
   }
   if (pickup) lines.push({ label: `Ophir discount, 10% off rentals (code ${SKI_SHOP.code})`, cents: -Math.round(rentals * SKI_SHOP.pickupDiscount) });
   const subtotal = lines.reduce((n, l) => n + l.cents, 0), tax = Math.round(subtotal * SKI_SHOP.taxRate);

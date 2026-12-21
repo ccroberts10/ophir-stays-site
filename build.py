@@ -667,8 +667,8 @@ owners_body = f'''
       <p class="eyebrow">For homeowners</p>
       <h1 class="display">Your home, cared for like ours.</h1>
       <hr class="rule">
-      <p class="lead">A small local manager, capped at twenty-five homes, with your first year's take-home guaranteed in writing.</p>
-      <p style="margin-top:32px"><a class="btn btn-rust" href="#estimate">Get your free estimate</a></p>
+      <p class="lead">Our fee, our guarantee and our contract are all on this page. 22% for life for our founding homes, your first year's take-home guaranteed in writing, and thirty days' notice to leave, either way.</p>
+      <p style="margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#estimate">Get your free estimate</a><a class="btn" href="#guarantee">See the terms</a></p>
     </div>
   </section>
   <div class="wrap">{photo('hero-fireplace', 'A great room with the fire lit and the chairs ready, in a mountain home cared for by Ophir')}</div>
@@ -703,7 +703,7 @@ owners_body = f'''
           <tr><th scope="row">How it pays</th><td>We compare at month twelve and pay within thirty days.</td></tr>
           <tr><th scope="row">Leaving</th><td>Thirty days' notice, either way, no penalty.</td></tr>
         </table>
-        <p class="fine">Summary only. Full terms are in the owner agreement.</p>
+        <p class="fine">Summary only. Ask and we'll send you the full owner agreement to read before you decide, no call needed.</p>
       </div>
     </div>
   </section>

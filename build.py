@@ -527,9 +527,10 @@ home_body = f'''
           <h3>Ophir is a good fit if</h3>
           <ul>
             <li>You want one person to call, and you want that person to live in Durango.</li>
-            <li>Your home is in town, the Animas Valley, Hermosa or near Purgatory, and nightly rentals are allowed there.</li>
+            <li>Your home is in town, the Animas Valley, Hermosa, near Purgatory, at Vallecito or by Lake Nighthorse, and nightly rentals are allowed there.</li>
             <li>You care how guests are treated as much as what they pay.</li>
             <li>You want the quiet weeks on your calendar working harder.</li>
+            <li>You use the home yourself and want blocking your own dates to stay easy.</li>
           </ul>
         </div>
         <div>
@@ -537,7 +538,7 @@ home_body = f'''
           <ul>
             <li>You are looking for the lowest fee in town and nothing else.</li>
             <li>You want to approve every booking yourself.</li>
-            <li>You would rather not put anything back into the home: photos, linens, repairs.</li>
+            <li>You would rather not put anything back into the home: linens, repairs, a smart lock.</li>
             <li>You need a manager with hundreds of homes and a call center. We will never be that.</li>
           </ul>
         </div>

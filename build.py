@@ -489,34 +489,21 @@ home_body = f'''
     <div class="wrap">
       <div class="center reveal" style="margin-bottom:44px">
         <p class="eyebrow">For homeowners</p>
-        <h2 class="display">Ten founding homes. A guarantee in writing.</h2>
+        <h2 class="display">Two ways we look after Durango homes.</h2>
       </div>
       <div class="offer-grid reveal">
         <div class="ocard">
-          <p class="eyebrow">The guarantee</p>
-          <h3 class="display">You keep more than last year, or we refund the difference.</h3>
-          <p>If you take home less in your first twelve months with Ophir than in the twelve before, we refund the difference, up to our full fee.</p>
-          <a class="link" href="/owners#guarantee">How the guarantee works</a>
+          <p class="eyebrow">Ophir Stays · Rent it with us</p>
+          <h3 class="display">22% for our founding homes, and a guarantee in writing.</h3>
+          <p>Pricing, guests, cleaning and a local host for every stay. If you take home less in your first twelve months than in the twelve before, we refund the difference, up to our full fee. Thirty days' notice to leave.</p>
+          <p style="margin-top:18px"><a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a></p><p style="margin-top:12px"><a class="link" href="/owners#guarantee">How the guarantee works</a></p>
         </div>
         <div class="ocard">
-          <p class="eyebrow">Founding homes</p>
-          <h3 class="display">22%, locked for as long as you stay.</h3>
-          <p>The first ten homes keep our founding rate for life. We are growing slowly and on purpose. Thirty days' notice to leave.</p>
-          <a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a>
+          <p class="eyebrow">Ophir Residence · Keep it for yourself</p>
+          <h3 class="display">Looked after while you're away, ready when you land.</h3>
+          <p>A local in your home every week, with photos the same day. Snow, hot tub and repairs handled. When you're coming, the heat is on, the fridge is stocked and your skis, driver and dinners are booked. From $395 a month.</p>
+          <p style="margin-top:18px"><a class="btn btn-rust" href="/residence">See Residence</a></p><p style="margin-top:12px"><a class="link" href="/durango-home-watch">What a weekly visit covers</a></p>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tint">
-    <div class="wrap split reveal" style="align-items:center">
-      <div>
-        <p class="eyebrow">Not renting your home?</p>
-        <h2 class="display">Ophir Residence looks after it while you're away.</h2>
-      </div>
-      <div>
-        <p class="lead">A local in your home every week, with a photo report after every visit. Plowing, hot tub and repairs handled. The house warm, stocked and ready when you land, and a full clean after you leave. For second homes in the Glacier Club, Edgemont, Sky Ridge, Dalton Ranch and anywhere else nightly rentals aren't the plan.</p>
-        <p style="margin-top:20px"><a class="btn btn-rust" href="/residence">See Residence</a> &nbsp; <span class="fine">From $395 a month</span></p>
       </div>
     </div>
   </section>

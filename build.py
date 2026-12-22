@@ -2934,7 +2934,7 @@ MY_HOME_JS = r"""
   }
   async function load(){
     if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
-      apply({home:{name:'The Lakeside House',owners:'Ashley and Dan'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','dinner']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride']},status:'new'}]});return}
+      apply({home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
     if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}

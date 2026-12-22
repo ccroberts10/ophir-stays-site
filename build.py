@@ -1991,11 +1991,11 @@ buying_page = page('Buying a Vacation Rental in Durango? Free Earnings Estimate 
 RES_TIERS = [
   dict(key='watch', n='1', name='Watch', price='$395', unit='a month',
        line='Someone local in your home every week, and a report after every visit.',
-       items=['A documented check every week, inside and out, with photos', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, cleaning, repairs'],
+       items=['A documented check every week, inside and out, with photos', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, repairs', 'A full professional clean after any stay, on request'],
        who='Owners who want to know the home is fine, every week.'),
   dict(key='residence', n='2', name='Residence', price='$895', unit='a month', feature=True,
        line='Everything in Watch, and the home ready every time you land.',
-       items=['Arrival prep, six visits a year: heat up, driveway plowed, hot tub hot, groceries in, beds made', 'Departure close-up: laundry, trash, fridge cleared, the home set for the season', 'A host on text for your whole stay: tables, tee times, rides, gear, a chef', 'A seasonal maintenance calendar, kept and carried out for you'],
+       items=['Arrival prep, six visits a year: heat up, driveway plowed, hot tub hot, groceries in, beds made', 'A full professional clean by Peaks &amp; Polish after every stay, with the laundry done, the fridge cleared and the home set for the season', 'A host on text for your whole stay: tables, tee times, rides, gear, a chef', 'A seasonal maintenance calendar, kept and carried out for you'],
        who='Owners who want to walk in and start their trip.'),
 ]
 def res_tier(t):
@@ -2006,6 +2006,7 @@ RES_FAQ = [
  ('Do I have to rent my home?', 'No. Residence is for homes that are not rented, by choice or because the neighborhood does not allow it. No guests, no listings, no strangers in the house.'),
  ('What does a weekly check cover?', 'Heat and thermostat, water and signs of leaks, doors, windows and locks, appliances, the hot tub, the roof line and driveway from the ground, deliveries and mail, and anything that looks different from last week. You get a short report with photos the same day.'),
  ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
+ ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their invoice plus the 15% coordination fee.'),
  ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),
  ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee.'),
  ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
@@ -2094,7 +2095,7 @@ residence_body = f"""
       <ol class="steps steps3">
         <li><h3>We walk the home with you</h3><p>In person or on video. We learn the systems, the shutoffs, the quirks and who you already trust to work on it.</p></li>
         <li><h3>We check it every week</h3><p>A short report with photos after each visit. If something needs doing, you get the fix and the cost before we start.</p></li>
-        <li><h3>You tell us when you're coming</h3><p>Send the dates and a grocery list. Walk in to a warm house, then text your host for anything else.</p></li>
+        <li><h3>You tell us when you're coming</h3><p>Send the dates and a grocery list. Walk in to a warm house, then text your host for anything else. When you leave, just lock the door. A full professional clean follows every stay.</p></li>
       </ol>
     </div>
   </section>

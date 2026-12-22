@@ -5,7 +5,7 @@
 // POST { action: 'cancel', t, id }: member cancels a stay; Casey gets an email.
 import { db, json, readBody, esc, sendEmail, emailShell, SITE } from './_lib.js';
 
-// What owners can ask for. Keys are stored; labels go in emails. Prices: house work at invoice + 15%,
+// What owners can ask for. Keys are stored; labels go in emails. Prices: house work at invoice + 10%,
 // trip add-ons at the partner's price with no markup.
 export const RES_REQUESTS = [
   ['ready', 'Home warmed up and ready', 'house'],

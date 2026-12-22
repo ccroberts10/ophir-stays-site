@@ -1991,13 +1991,13 @@ buying_page = page('Buying a Vacation Rental in Durango? Free Earnings Estimate 
 # ---------------- OPHIR RESIDENCE (private home care for homes that aren't rented) ----------------
 # Two memberships. Prices live here and in api/residence.js (labels only). No rentals involved.
 RES_TIERS = [
-  dict(key='watch', n='1', name='Watch', price='$395', unit='a month',
-       line='Someone local in your home every week, and a report after every visit.',
+  dict(key='watch', n='1', name='Watch', price='$395', unit='a month, founding price',
+       line='Someone local in your home every single week, with photos after every visit.',
        items=['A documented check every week, inside and out, with dated photos of the thermostat and water, the record many insurers look for', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, repairs', 'A full professional clean after any stay, on request'],
        who='Owners who want to know the home is fine, every week.'),
-  dict(key='residence', n='2', name='Residence', price='$895', unit='a month', feature=True,
+  dict(key='residence', n='2', name='Residence', price='$895', unit='a month, founding price', feature=True,
        line='Everything in Watch, and the home ready every time you land.',
-       items=['Arrival prep, six visits a year: heat up, driveway plowed, hot tub hot, groceries in, beds made', 'A full professional clean by Peaks &amp; Polish after every stay, with the laundry done, the fridge cleared and the home set for the season', 'A host on text for your whole stay: tables, tee times, rides, gear, a chef', 'A seasonal maintenance calendar, kept and carried out for you'],
+       items=['Arrival prep for every stay: heat up, driveway plowed, hot tub hot, groceries in, beds made', 'Home closure when you leave: thermostat back down, water and hot tub set for an empty house, gas appliances off, trash out, locked up', 'A full professional clean by Peaks &amp; Polish after every stay, with the laundry done, the fridge cleared and the home set for the season', 'A host on text for your whole stay, with no hourly concierge fees: tables, tee times, rides, gear, a chef', 'A seasonal maintenance calendar, kept and carried out for you'],
        who='Owners who want to walk in and start their trip.'),
 ]
 def res_tier(t):
@@ -2010,7 +2010,7 @@ RES_FAQ = [
  ('Does this help with my insurance?', 'It can. Most homeowners policies only cover frozen pipes if heat was kept on in the home or the water was shut off and drained, and many limit coverage once a home sits empty for 30 to 60 days. Every weekly report records the thermostat reading and the water check with dated photos, so you have a written record that the home was looked after. Coverage terms vary by insurer, so ask yours what it counts and whether it lowers your premium. Some insurers also discount for automatic water shutoff valves, which we can have installed.'),
  ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
  ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their invoice plus the 15% coordination fee.'),
- ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Trip add-ons are different: ski and bike rentals, rides, guides and a private chef are booked at the partner\'s own price with no markup, and some come with a discount for members. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),
+ ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 10% coordination fee, with the invoice attached. Trip add-ons are different: ski and bike rentals, rides, guides and a private chef are booked at the partner\'s own price with no markup, and some come with a discount for members. Residence covers arrival prep for every stay, and there are no hourly concierge fees and no holiday surcharges. Nothing is ordered above a limit you set without your OK.'),
  ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee.'),
  ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
  ('Can you look after a home in the Glacier Club, Edgemont, Sky Ridge or Dalton Ranch?', 'Yes. Those neighborhoods do not allow nightly rentals, and Residence has nothing to do with renting. It is care for the home and for you when you are here.'),
@@ -2022,7 +2022,7 @@ POST_LD['/residence'] = '<script type="application/ld+json">' + _json.dumps({"@c
    "description": "Private home care for Durango second homes that are not rented: a documented weekly check, one local contact for every vendor, and the home ready each time the owner arrives.",
    "areaServed": ["Durango, CO", "Animas Valley, CO", "Hermosa, CO", "Purgatory, CO", "La Plata County, CO"],
    "offers": [{"@type": "Offer", "name": "Watch", "price": "395", "priceCurrency": "USD", "description": "Weekly documented home check, storm checks, key holder and vendor coordination. Per month."},
-              {"@type": "Offer", "name": "Residence", "price": "895", "priceCurrency": "USD", "description": "Everything in Watch plus arrival prep and departure close-up for six visits a year, and a host during every stay. Per month."}]},
+              {"@type": "Offer", "name": "Residence", "price": "895", "priceCurrency": "USD", "description": "Everything in Watch plus arrival prep and home closure for every stay, and a host during every stay. Per month. Founding price for the first ten homes."}]},
   {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in RES_FAQ]}]}) + '</script>'
 RES_FORM = """<form class="form" id="res-form" novalidate>
           <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
@@ -2087,7 +2087,7 @@ residence_body = f"""
       <p class="eyebrow center">Two ways to do it</p>
       <h2 class="display center">Pick the one that fits how you use the home.</h2>
       <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
-      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding homes: the first ten keep these prices for as long as they stay. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the invoice plus 15%, with the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
+      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the invoice plus 10%, with the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
     </div>
   </section>
 
@@ -2834,7 +2834,7 @@ my_home_body = f"""
         <h3 class="mh-sub">For your trip</h3>
         <div class="mh-opts">{my_req(MY_REQ_TRIP)}</div>
         <div class="field" style="margin-top:18px"><label for="mh-n">Anything else</label><textarea id="mh-n" name="notes" rows="3" placeholder="Birthday dinner on Saturday, dog is coming, leave the porch light on"></textarea></div>
-        <p class="fine">House work is billed at the vendor's invoice plus 15%, with the invoice attached; arrival prep is included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
+        <p class="fine">House work is billed at the vendor's invoice plus 10%, with the invoice attached; arrival prep and home closure are included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
         <button class="btn btn-rust" type="submit">Send to Casey</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
@@ -3277,7 +3277,7 @@ VALLECITO_FAQ = [
  ('Can you set up a fishing trip?', 'Yes. We book a guide for the lake or a creek, reserve a boat at the marina, buy your Colorado fishing licenses ahead of time and leave rods on the porch. <a href="/fishing">Plan a fishing trip</a>.'),
 ]
 HW_FAQ = [
- ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep six times a year, a clean after every stay and a local host while you are here. Vendor work is billed at the invoice plus 15%.'),
+ ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep and home closure for every stay, a clean after every stay and a local host while you are here. Those are founding prices for the first ten homes; after that Watch is $495 and Residence $995. Vendor work is billed at the invoice plus 10%, with no holiday surcharges.'),
  ('How often should a vacant mountain home be checked?', 'Weekly is the common standard, with extra visits after big storms and hard freezes. Some insurance policies name a frequency for vacant homes, so it is worth asking your insurer what yours requires.'),
  ('Do you serve the Glacier Club, Edgemont, Sky Ridge and Dalton Ranch?', 'Yes, and every other neighborhood within about 45 minutes of Durango or Purgatory, including Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Vallecito Lake.'),
  ('Is home watch the same as rental management?', 'No. Nothing is listed or rented. It is care for a home you keep for yourself, and help with your stays when you come.'),
@@ -3293,7 +3293,7 @@ home_watch_page = guest_guide('/durango-home-watch', 'Durango Home Watch for Sec
 <h2>And when you\'re here</h2>
 <p>Members have a private page for their home. Add your dates and anything you\'d like, and it\'s done before you land: a driver at the Durango airport, the fridge stocked, skis fitted at the house, a private chef for a night in. After you leave, the home gets a full professional clean.</p>
 <h2>Two memberships</h2>
-<p><b>Watch, $395 a month:</b> the weekly visit, same-day photo report, storm checks, a local key holder, and vendors handled. <b>Residence, $895 a month:</b> everything in Watch, plus six arrivals a year with the home ready, a clean after every stay, and a local to text for your whole visit. The first ten homes keep their price for as long as they stay. <a href="/residence">See Ophir Residence</a>.</p>
+<p><b>Watch, $395 a month:</b> the weekly visit, same-day photo report, storm checks, a local key holder, and vendors handled. <b>Residence, $895 a month:</b> everything in Watch, plus the home ready for every arrival and closed up after you leave, a clean after every stay, and a local to text for your whole visit. Those are founding prices: the first ten homes keep them for as long as they stay. No holiday surcharges, no hourly concierge fees. <a href="/residence">See Ophir Residence</a>.</p>
 <h2>Where we work</h2>
 <p>The Glacier Club, Edgemont, Sky Ridge, Dalton Ranch, Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Purgatory, Vallecito Lake, and anywhere within about 45 minutes of Durango.</p>""",
   faq=HW_FAQ, cta=('/residence#ask', 'Ask about Residence'), crumb=('Residence', '/residence'), nav='residence', faq_title='Questions owners ask', more=False)

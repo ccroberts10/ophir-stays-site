@@ -69,6 +69,8 @@
         <div class="mh-cal" id="mh-cal" aria-label="Calendar"></div>
         <h2 class="display mh-h">Your stays</h2>
         <div id="mh-stays"><p class="msg">Loading…</p></div>
+        <h2 class="display mh-h">Weekly reports</h2>
+        <div id="mh-reports"><p class="msg">Your weekly visit reports will appear here.</p></div>
       </div>
       <form id="mh-form" class="mh-form" novalidate>
         <h2 class="display mh-h" style="margin-top:0">Add a stay</h2>
@@ -216,7 +218,8 @@ b.disabled=false;});})();
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
-  function apply(j){stays=j.stays||[];who=j.contact||{};document.getElementById('mh-name').textContent=j.home.name;
+  function apply(j){stays=j.stays||[];who=j.contact||{};
+    var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}
   f.addEventListener('submit',async function(e){

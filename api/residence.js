@@ -4,6 +4,7 @@
 // POST { action: 'stay', t, ... }: member adds a stay; Casey and the owner get an email.
 // POST { action: 'cancel', t, id }: member cancels a stay; Casey gets an email.
 import { db, json, readBody, esc, sendEmail, emailShell, SITE } from './_lib.js';
+import { CHECK_INSIDE, CHECK_OUTSIDE, PHOTO_SLOTS, REQUIRED_PHOTOS, putPhoto, signPhotos, problems, verdict, sendReport } from './_visits.js';
 
 // What owners can ask for. Keys are stored; labels go in emails. Prices: house work at invoice + 10%,
 // trip add-ons at the partner's price with no markup.
@@ -40,12 +41,93 @@ async function homeFor(t) {
   return db.one('res_homes', `token=eq.${t}&active=eq.true`).catch(() => null);
 }
 
+// ---------- Weekly visits (checker page /check?k=TOKEN, owner report /visit?t=HOME&v=VISIT) ----------
+async function checkerFor(k) {
+  if (!/^[a-f0-9]{20,64}$/.test(String(k || ''))) return null;
+  return db.one('res_checkers', `token=eq.${k}&active=eq.true`).catch(() => null);
+}
+const geo = (g) => (g && isFinite(g.lat) && isFinite(g.lng) ? { lat: +(+g.lat).toFixed(5), lng: +(+g.lng).toFixed(5), acc: Math.round(+g.acc || 0) } : null);
+const clean = (o, keys, n) => Object.fromEntries(keys.filter((k) => o && o[k] != null && String(o[k]).trim() !== '').map((k) => [k, clip(o[k], n)]));
+
+async function checkerHome(req, res) {
+  const c = await checkerFor(req.query.k);
+  if (!c) return json(res, 404, { error: 'This checker link is not active. Text Casey.' });
+  const [homes, open] = await Promise.all([db.select('res_homes', 'active=eq.true&order=name.asc'), db.select('res_visits', `checker_id=eq.${c.id}&status=eq.open&order=started_at.desc&limit=5`)]);
+  const last = await db.select('res_visits', `status=neq.open&order=started_at.desc&limit=300&select=home_id,started_at`);
+  const lastBy = {}; for (const v of last) if (!lastBy[v.home_id]) lastBy[v.home_id] = v.started_at;
+  return json(res, 200, { checker: { name: c.name },
+    homes: homes.map((h) => ({ id: h.id, name: h.name, address: h.address, access_notes: h.access_notes || '', notes: h.notes || '', last: lastBy[h.id] || null })),
+    open: open.map((v) => ({ id: v.id, home_id: v.home_id, started_at: v.started_at, photos: v.photos, readings: v.readings, items: v.items, notes: v.notes, asks: v.asks })),
+    inside: CHECK_INSIDE, outside: CHECK_OUTSIDE, slots: PHOTO_SLOTS, required: REQUIRED_PHOTOS });
+}
+
+async function checkAction(b, res) {
+  const c = await checkerFor(b.k);
+  if (!c) return json(res, 404, { error: 'This checker link is not active. Text Casey.' });
+  if (b.action === 'check_start') {
+    const home = await db.one('res_homes', `id=eq.${String(b.home_id || '').replace(/[^0-9a-f-]/g, '')}&active=eq.true`).catch(() => null);
+    if (!home) return json(res, 404, { error: 'Home not found' });
+    const [v] = await db.insert('res_visits', [{ home_id: home.id, checker_id: c.id, start_geo: geo(b.geo) }]);
+    return json(res, 200, { id: v.id, started_at: v.started_at });
+  }
+  const v = await db.one('res_visits', `id=eq.${String(b.visit_id || '').replace(/[^0-9a-f-]/g, '')}&checker_id=eq.${c.id}`).catch(() => null);
+  if (!v) return json(res, 404, { error: 'Visit not found' });
+  if (v.status !== 'open') return json(res, 400, { error: 'This visit is already finished.' });
+  if (b.action === 'check_photo') {
+    const slot = PHOTO_SLOTS.some(([k]) => k === b.slot) ? b.slot : 'extra';
+    const path = `${v.home_id}/${v.id}/${slot}-${Date.now()}.jpg`;
+    await putPhoto(path, b.data);
+    const photos = [...(v.photos || []).filter((p) => slot === 'extra' || p.slot !== slot), { slot, path, label: clip(b.label, 80) || null, at: new Date().toISOString() }];
+    await db.update('res_visits', `id=eq.${v.id}`, { photos });
+    return json(res, 200, { ok: true, slot, count: photos.length });
+  }
+  if (b.action === 'check_save' || b.action === 'check_finish') {
+    const keys = [...CHECK_INSIDE, ...CHECK_OUTSIDE].map(([k]) => k);
+    const items = {}; for (const k of keys) { const x = b.items?.[k]; if (x && ['ok', 'problem', 'na'].includes(x.s)) items[k] = { s: x.s, note: clip(x.note, 400) }; }
+    const asks = (Array.isArray(b.asks) ? b.asks : []).filter((a) => a && String(a.text || '').trim()).slice(0, 8).map((a) => ({ text: clip(a.text, 300), cost: clip(String(a.cost || '').replace(/[^0-9.,]/g, ''), 12) }));
+    const patch = { readings: clean(b.readings, ['inside', 'setpoint', 'outside', 'hottub', 'snow'], 12), items, notes: clip(b.notes, 3000), asks };
+    if (b.action === 'check_save') { await db.update('res_visits', `id=eq.${v.id}`, patch); return json(res, 200, { ok: true }); }
+    const have = new Set((v.photos || []).map((p) => p.slot));
+    const missingPhotos = REQUIRED_PHOTOS.filter((k) => !have.has(k));
+    const unchecked = keys.filter((k) => !items[k]);
+    if (missingPhotos.length || unchecked.length) return json(res, 400, { error: `Still needed: ${[...missingPhotos.map((k) => PHOTO_SLOTS.find(([s]) => s === k)[1] + ' photo'), ...(unchecked.length ? [`${unchecked.length} checklist item${unchecked.length > 1 ? 's' : ''}`] : [])].join(', ')}.` });
+    const done = { ...v, ...patch, finished_at: new Date().toISOString(), end_geo: geo(b.geo), status: 'review' };
+    await db.update('res_visits', `id=eq.${v.id}`, { ...patch, finished_at: done.finished_at, end_geo: done.end_geo, status: 'review' });
+    const home = await db.one('res_homes', `id=eq.${v.home_id}`);
+    const [head] = verdict(done);
+    let sent = false;
+    if (home.auto_send && head === 'All well.' && !(done.asks || []).length) { try { await sendReport(done); sent = true; } catch (err) { console.error('auto report', err.message); } }
+    try {
+      const mins = Math.round((new Date(done.finished_at) - new Date(v.started_at)) / 60000);
+      const probs = problems(done).map((p) => `<li>${esc(p.label)}: ${esc(p.note)}</li>`).join('');
+      await sendEmail({ to: env('OWNER_INBOX'), subject: `${sent ? 'Sent' : 'Review'}: ${home.name} visit, ${head.replace('.', '')}`,
+        html: emailShell(`<p><b>${esc(home.name)}</b> · ${esc(c.name)} · ${mins} minutes</p><p>${esc(head)} ${probs ? `</p><ul>${probs}</ul><p>` : ''}${(done.asks || []).length ? `${done.asks.length} item(s) need the owner's OK.` : ''}</p><p>${sent ? 'The report went to the owners automatically.' : 'Review it and send it from admin.'}</p><p><a href="${SITE}/admin">Open admin</a> · <a href="${SITE}/visit?t=${home.token}&v=${v.id}">See the report</a></p>`) });
+    } catch (err) { console.error('visit notify', err.message); }
+    return json(res, 200, { ok: true, sent });
+  }
+  return json(res, 400, { error: 'Unknown action' });
+}
+
+async function visitReport(req, res) {
+  const home = await homeFor(req.query.t);
+  const vid = String(req.query.v || '').replace(/[^0-9a-f-]/g, '');
+  if (!home || !vid) return json(res, 404, { error: 'Report not found' });
+  const v = await db.one('res_visits', `id=eq.${vid}&home_id=eq.${home.id}&status=neq.open`).catch(() => null);
+  if (!v) return json(res, 404, { error: 'Report not found' });
+  const checker = v.checker_id ? await db.one('res_checkers', `id=eq.${v.checker_id}`).catch(() => null) : null;
+  const urls = await signPhotos((v.photos || []).map((p) => p.path), 60 * 60 * 6);
+  return json(res, 200, { home: { name: home.name, address: home.address }, checker: checker?.name || null,
+    visit: { started_at: v.started_at, finished_at: v.finished_at, readings: v.readings, items: v.items, notes: v.notes, asks: v.asks, verdict: verdict(v), photos: (v.photos || []).map((p) => ({ slot: p.slot, label: p.label, at: p.at, url: urls[p.path] || null })) },
+    inside: CHECK_INSIDE, outside: CHECK_OUTSIDE, slots: PHOTO_SLOTS });
+}
+
 async function calendar(req, res) {
   const home = await homeFor(req.query?.t);
   if (!home) return json(res, 404, { error: 'This link is not active. Text Casey at 970-779-8992.' });
   const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
   const stays = await db.select('res_stays', `home_id=eq.${home.id}&status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=60`);
-  return json(res, 200, { home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
+  const reports = await db.select('res_visits', `home_id=eq.${home.id}&status=eq.sent&order=started_at.desc&limit=12&select=id,started_at,items,asks`).catch(() => []);
+  return json(res, 200, { reports: reports.map((v) => ({ id: v.id, at: v.started_at, verdict: verdict(v)[0] })), home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
 }
 
 async function addStay(b, res) {
@@ -90,10 +172,13 @@ const env = (k) => (process.env[k] || '').trim();
 const PLANS = { watch: 'Watch ($395 a month)', residence: 'Residence ($895 a month)' };
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') { try { return await calendar(req, res); } catch (err) { console.error('res cal', err.message); return json(res, 500, { error: 'Could not load your calendar' }); } }
+  if (req.method === 'GET') { try { if (req.query?.k) return await checkerHome(req, res); if (req.query?.v) return await visitReport(req, res); return await calendar(req, res); } catch (err) { console.error('res cal', err.message); return json(res, 500, { error: 'Could not load your calendar' }); } }
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   let b;
   try { b = readBody(req); } catch (_) { return json(res, 400, { error: 'Invalid request' }); }
+  if (String(b.action || '').startsWith('check_')) {
+    try { return await checkAction(b, res); } catch (err) { console.error('res', b.action, err.message); return json(res, 500, { error: err.message.startsWith('Photo') ? err.message : 'Something went wrong. Try again, or text Casey.' }); }
+  }
   if (b.action === 'stay' || b.action === 'cancel') {
     try { return await (b.action === 'stay' ? addStay(b, res) : cancelStay(b, res)); } catch (err) { console.error('res', b.action, err.message); return json(res, 500, { error: 'Something went wrong. Text Casey at 970-779-8992.' }); }
   }

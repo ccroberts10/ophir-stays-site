@@ -2817,6 +2817,8 @@ my_home_body = f"""
         <div class="mh-cal" id="mh-cal" aria-label="Calendar"></div>
         <h2 class="display mh-h">Your stays</h2>
         <div id="mh-stays"><p class="msg">Loading…</p></div>
+        <h2 class="display mh-h">Weekly reports</h2>
+        <div id="mh-reports"><p class="msg">Your weekly visit reports will appear here.</p></div>
       </div>
       <form id="mh-form" class="mh-form" novalidate>
         <h2 class="display mh-h" style="margin-top:0">Add a stay</h2>
@@ -2933,7 +2935,8 @@ MY_HOME_JS = r"""
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
-  function apply(j){stays=j.stays||[];who=j.contact||{};document.getElementById('mh-name').textContent=j.home.name;
+  function apply(j){stays=j.stays||[];who=j.contact||{};
+    var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}
   f.addEventListener('submit',async function(e){
@@ -2954,6 +2957,132 @@ MY_HOME_JS = r"""
 })();
 </script>"""
 my_home_page = page('Your home · Ophir Residence', 'Your private Ophir Residence calendar.', '/my-home', 'residence', my_home_body, MY_HOME_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
+
+# ---------------- OPHIR RESIDENCE: checker page (/check?k=TOKEN) and visit report (/visit?t=HOME&v=VISIT) ----------------
+CHECK_CSS = """<style>
+header,.site-header,footer,.site-footer,.nl{display:none!important}body{background:#F6F3EE}
+.ck{max-width:560px;margin:0 auto;padding:18px 16px 120px;font-size:16px}
+.ck h1{font-family:var(--serif);font-weight:500;font-size:28px;margin:6px 0 2px}.ck .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.ck .eb{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);font-weight:500;margin:0}
+.hm{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);padding:14px 16px;margin:0 0 10px;font:inherit;cursor:pointer}
+.hm b{display:block;font-weight:500;font-size:17px}.hm small{color:var(--muted);font-size:13px}
+.sec{background:#fff;border:1px solid var(--line);padding:14px 16px;margin:0 0 12px}
+.sec h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin:0 0 10px;color:var(--rust)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEE8DF}.row:first-of-type{border-top:0}
+.row span{flex:1;font-size:15px;line-height:1.3}
+.tri{display:flex;gap:4px}.tri button{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;padding:8px 10px;min-width:44px;cursor:pointer}
+.tri button.on[data-s=ok]{background:#4F6B4A;color:#fff;border-color:#4F6B4A}.tri button.on[data-s=problem]{background:#A8532A;color:#fff;border-color:#A8532A}.tri button.on[data-s=na]{background:#8A8278;color:#fff;border-color:#8A8278}
+.pn{width:100%;margin:6px 0 2px;border:1px solid #E9D3C4;padding:8px 10px;font:inherit;font-size:15px}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rd label{font-size:12px;color:var(--muted);display:block}.rd input{width:100%;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}.slot{position:relative;border:1px dashed #C9C2B8;background:#FBF8F3;height:118px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);overflow:hidden;cursor:pointer}
+.slot.done{border:1px solid #4F6B4A}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slot em{position:absolute;left:0;right:0;bottom:0;background:rgba(42,40,38,.75);color:#fff;font-style:normal;font-size:12px;padding:4px}
+.slot.req:not(.done):after{content:'Required';position:absolute;top:6px;right:6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust)}
+.slot input{display:none}
+.slot:not(.done) em{position:static;background:none;color:var(--charcoal);font-size:14px}.slot:not(.done) em:after{content:'Tap to take photo';display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.ck textarea{width:100%;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px}
+.ask{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-bottom:8px}.ask input{border:1px solid var(--line);padding:10px;font:inherit;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
+.bar .btn{flex:1;max-width:520px}.st{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}.st.err{color:#A8532A}
+.notes{font-size:14px;background:#FBF3EE;border:1px solid #E9D3C4;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+</style>"""
+check_body = """<div class="ck" id="ck"><p class="st">Loading…</p></div>"""
+CHECK_JS = CHECK_CSS + r"""<script>
+(function(){
+var q=new URLSearchParams(location.search),K=q.get('k')||'',root=document.getElementById('ck'),D=null,V=null,home=null,saveT=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function post(b){b.k=K;return fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})}
+function where(){return new Promise(function(ok){if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(){ok(null)},{enableHighAccuracy:true,timeout:8000})})}
+function ago(iso){if(!iso)return 'No visits yet';var d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'Visited today':d===1?'Visited yesterday':'Last visit '+d+' days ago'}
+async function load(){
+  if(!K){root.innerHTML='<p class="st err">This page needs your checker link.</p>';return}
+  try{var r=await fetch('/api/residence?k='+encodeURIComponent(K));D=await r.json();if(!r.ok)throw new Error(D.error)}catch(e){root.innerHTML='<p class="st err">'+esc(e.message)+'</p>';return}
+  list();
+}
+function list(){
+  V=null;home=null;
+  var open=D.open||[];
+  root.innerHTML='<p class="eb">Ophir Residence</p><h1>Hi '+esc((D.checker.name||'').split(' ')[0])+'</h1><p class="sub">Pick the home you\u2019re at to start the visit.</p>'+
+   (open.length?'<p class="eb" style="margin:6px 0 8px">Unfinished</p>'+open.map(function(v){var h=D.homes.find(function(x){return x.id===v.home_id})||{};return '<button class="hm" data-resume="'+v.id+'"><b>'+esc(h.name||'Home')+'</b><small>Started '+new Date(v.started_at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+' \u00b7 tap to finish</small></button>'}).join('')+'<p class="eb" style="margin:16px 0 8px">All homes</p>':'')+
+   D.homes.map(function(h){return '<button class="hm" data-home="'+h.id+'"><b>'+esc(h.name)+'</b><small>'+esc(h.address||'')+' \u00b7 '+esc(ago(h.last))+'</small></button>'}).join('');
+  root.querySelectorAll('[data-home]').forEach(function(b){b.onclick=async function(){b.disabled=true;b.querySelector('small').textContent='Starting\u2026';try{var g=await where();var j=await post({action:'check_start',home_id:b.dataset.home,geo:g});V={id:j.id,started_at:j.started_at,items:{},readings:{},photos:[],asks:[],notes:''};home=D.homes.find(function(x){return x.id===b.dataset.home});visit()}catch(e){b.querySelector('small').textContent=e.message;b.disabled=false}}});
+  root.querySelectorAll('[data-resume]').forEach(function(b){b.onclick=function(){var v=open.find(function(x){return x.id===b.dataset.resume});V={id:v.id,started_at:v.started_at,items:v.items||{},readings:v.readings||{},photos:v.photos||[],asks:v.asks||[],notes:v.notes||''};home=D.homes.find(function(x){return x.id===v.home_id});visit()}});
+}
+function rows(list){return list.map(function(it){var k=it[0],x=V.items[k]||{};return '<div class="row" data-k="'+k+'"><span>'+esc(it[1])+'</span><div class="tri">'+['ok','problem','na'].map(function(s){return '<button type="button" data-s="'+s+'" class="'+(x.s===s?'on':'')+'">'+(s==='ok'?'\u2713':s==='problem'?'!':'n/a')+'</button>'}).join('')+'</div></div>'+(x.s==='problem'?'<input class="pn" data-note="'+k+'" placeholder="What did you find? What do you suggest?" value="'+esc(x.note||'')+'">':'')}).join('')}
+function visit(){
+  var have={};(V.photos||[]).forEach(function(p){have[p.slot]=true});
+  var r=V.readings||{};
+  root.innerHTML='<p class="eb">Weekly visit</p><h1>'+esc(home.name)+'</h1><p class="sub">'+esc(home.address||'')+' \u00b7 started '+new Date(V.started_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</p>'+
+   ((home.access_notes||home.notes)?'<div class="notes">'+esc(home.access_notes||home.notes)+'</div>':'')+
+   '<div class="sec"><h2>Photos</h2><div class="ph">'+D.slots.map(function(sl){var p=(V.photos||[]).filter(function(x){return x.slot===sl[0]})[0];return '<label class="slot'+(D.required.indexOf(sl[0])>=0?' req':'')+(p?' done':'')+'" data-slot="'+sl[0]+'">'+(p&&p._thumb?'<img src="'+p._thumb+'">':'')+'<em>'+esc(sl[1])+(p?' \u2713':'')+'</em><input type="file" accept="image/*" capture="environment"></label>'}).join('')+
+     '<label class="slot" data-slot="extra"><em>Add another photo'+((V.photos||[]).filter(function(x){return x.slot==='extra'}).length?' ('+(V.photos||[]).filter(function(x){return x.slot==='extra'}).length+')':'')+'</em><input type="file" accept="image/*" capture="environment"></label></div><p class="st" id="pst"></p></div>'+
+   '<div class="sec"><h2>Readings</h2><div class="rd"><div><label>Inside \u00b0F</label><input inputmode="decimal" data-r="inside" value="'+esc(r.inside||'')+'"></div><div><label>Thermostat set to \u00b0F</label><input inputmode="decimal" data-r="setpoint" value="'+esc(r.setpoint||'')+'"></div><div><label>Outside \u00b0F</label><input inputmode="decimal" data-r="outside" value="'+esc(r.outside||'')+'"></div><div><label>Hot tub \u00b0F</label><input inputmode="decimal" data-r="hottub" value="'+esc(r.hottub||'')+'"></div><div><label>New snow, inches</label><input inputmode="decimal" data-r="snow" value="'+esc(r.snow||'')+'"></div></div></div>'+
+   '<div class="sec"><h2>Inside</h2>'+rows(D.inside)+'</div><div class="sec"><h2>Outside</h2>'+rows(D.outside)+'</div>'+
+   '<div class="sec"><h2>Needs the owner\u2019s OK</h2><div id="asks">'+(V.asks.length?V.asks:[{text:'',cost:''}]).map(function(a){return '<div class="ask"><input data-at placeholder="e.g. Furnace filter due" value="'+esc(a.text||'')+'"><input data-ac inputmode="decimal" placeholder="$" value="'+esc(a.cost||'')+'"></div>'}).join('')+'</div><button type="button" class="link" id="addask" style="background:none;border:0;padding:0;font:inherit;font-size:14px">+ Add another</button></div>'+
+   '<div class="sec"><h2>Notes for the owner</h2><textarea id="vn" rows="4" placeholder="What you saw, what you did, anything to watch next time">'+esc(V.notes||'')+'</textarea></div>'+
+   '<p class="st" id="fst"></p><div class="bar"><button class="btn" type="button" id="back" style="flex:0 0 auto;background:#fff;color:var(--charcoal);border:1px solid var(--line)">Homes</button><button class="btn btn-rust" type="button" id="fin">Finish and send</button></div>';
+  root.querySelectorAll('.row').forEach(function(rw){rw.querySelectorAll('.tri button').forEach(function(b){b.onclick=function(){var k=rw.dataset.k;V.items[k]={s:b.dataset.s,note:(V.items[k]||{}).note||''};save();visit();if(b.dataset.s==='problem'){var n=root.querySelector('[data-note="'+k+'"]');if(n)n.focus()}}})});
+  root.querySelectorAll('[data-note]').forEach(function(n){n.oninput=function(){V.items[n.dataset.note].note=n.value;save()}});
+  root.querySelectorAll('[data-r]').forEach(function(n){n.oninput=function(){V.readings[n.dataset.r]=n.value;save()}});
+  root.querySelector('#vn').oninput=function(e){V.notes=e.target.value;save()};
+  function readAsks(){V.asks=[].map.call(root.querySelectorAll('.ask'),function(a){return {text:a.querySelector('[data-at]').value,cost:a.querySelector('[data-ac]').value}}).filter(function(a){return a.text.trim()})}
+  root.querySelectorAll('.ask input').forEach(function(n){n.oninput=function(){readAsks();save()}});
+  root.querySelector('#addask').onclick=function(){readAsks();V.asks.push({text:'',cost:''});visit()};
+  root.querySelectorAll('.slot input').forEach(function(inp){inp.onchange=function(){var f=inp.files[0];if(f)upload(inp.parentNode.dataset.slot,f)}});
+  root.querySelector('#back').onclick=function(){flush().then(load)};
+  root.querySelector('#fin').onclick=finish;
+}
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,1500)}
+function flush(){clearTimeout(saveT);return post({action:'check_save',visit_id:V.id,items:V.items,readings:V.readings,notes:V.notes,asks:V.asks}).catch(function(){})}
+function shrink(file){return new Promise(function(ok,no){var img=new Image();img.onload=function(){var m=1600,w=img.width,h=img.height,s=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78));URL.revokeObjectURL(img.src)};img.onerror=function(){no(new Error('Could not read that photo'))};img.src=URL.createObjectURL(file)})}
+async function upload(slot,file){
+  var st=root.querySelector('#pst');st.className='st';st.textContent='Uploading photo\u2026';
+  try{var data=await shrink(file);var t=document.createElement('canvas');var j;
+    for(var i=0;i<3;i++){try{j=await post({action:'check_photo',visit_id:V.id,slot:slot,data:data});break}catch(e){if(i===2)throw e;await new Promise(function(r){setTimeout(r,1500)})}}
+    if(slot!=='extra')V.photos=(V.photos||[]).filter(function(p){return p.slot!==slot});
+    V.photos.push({slot:slot,_thumb:data});st.textContent='Photo saved.';visit();
+  }catch(e){st.className='st err';st.textContent=e.message+' Tap the photo to try again.'}
+}
+async function finish(){
+  var b=root.querySelector('#fin'),st=root.querySelector('#fst');b.disabled=true;b.textContent='Sending\u2026';st.className='st';st.textContent='';
+  try{var g=await where();var j=await post({action:'check_finish',visit_id:V.id,items:V.items,readings:V.readings,notes:V.notes,asks:V.asks,geo:g});
+    root.innerHTML='<p class="eb">Done</p><h1>'+esc(home.name)+'</h1><p class="sub">'+(j.sent?'The report went to the owners.':'Casey has the report and will send it to the owners.')+' Thank you.</p><button class="btn btn-rust" id="next" style="width:100%">Next home</button>';
+    document.getElementById('next').onclick=load;
+  }catch(e){st.className='st err';st.textContent=e.message;b.disabled=false;b.textContent='Finish and send'}
+}
+load();
+})();
+</script>"""
+check_page = page('Weekly visit · Ophir Residence', 'Ophir Residence checker page.', '/check', 'residence', check_body, CHECK_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
+
+VISIT_JS = r"""<style>
+.vr{max-width:880px;margin:0 auto;padding:110px 24px 80px}.vr h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:6px 0 4px}.vr .sub{color:var(--muted);margin:0 0 18px}
+.vk{display:flex;gap:14px;align-items:center;padding:14px 18px;margin:0 0 16px;border:1px solid}.vk b{font-size:20px;font-weight:500}
+.vk.ok{background:#EEF3EC;border-color:#CFDCCB}.vk.ok b{color:#3F5E3A}.vk.no{background:#FBF3EE;border-color:#E9D3C4}.vk.no b{color:#A8532A}
+.vkv{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.vkv div{border:1px solid var(--line);background:#FBF8F3;padding:8px 12px;min-width:110px}.vkv small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.vkv b{font-weight:500;font-size:17px}
+.vph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}.vph a{display:block}.vph img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);display:block}.vph p{margin:4px 0 0;font-size:13px}.vph p span{color:var(--muted)}
+.vcols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.vr h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--rust);margin:18px 0 8px}
+.vl{list-style:none;margin:0;padding:0;font-size:15px}.vl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0}.vl .ok{color:#4F6B4A}.vl .pr{color:#A8532A}.vl li>span:last-child{white-space:nowrap}
+.vask{border:1px solid #E9D3C4;background:#FBF3EE;padding:12px 16px}
+@media(max-width:700px){.vph{grid-template-columns:1fr 1fr}.vcols{grid-template-columns:1fr}.vr h1{font-size:30px}}
+</style><script>
+(function(){
+var q=new URLSearchParams(location.search),el=document.getElementById('vr');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+fetch('/api/residence?t='+encodeURIComponent(q.get('t')||'')+'&v='+encodeURIComponent(q.get('v')||'')).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(j){
+  var v=j.visit,r=v.readings||{},t=function(x){return new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+  var L={};j.slots.forEach(function(s){L[s[0]]=s[1]});
+  var kv=[['Inside',r.inside&&r.inside+'\u00b0F'],['Set to',r.setpoint&&r.setpoint+'\u00b0F'],['Outside',r.outside&&r.outside+'\u00b0F'],['Hot tub',r.hottub&&r.hottub+'\u00b0F'],['New snow',r.snow&&r.snow+' in']].filter(function(x){return x[1]});
+  function list(items){return '<ul class="vl">'+items.map(function(it){var x=(v.items||{})[it[0]]||{};return '<li><span>'+esc(it[1])+(x.s==='problem'&&x.note?'<br><small class="pr">'+esc(x.note)+'</small>':'')+'</span><span class="'+(x.s==='problem'?'pr':'ok')+'">'+(x.s==='problem'?'Needs attention':x.s==='na'?'n/a':'\u2713')+'</span></li>'}).join('')+'</ul>'}
+  document.title=j.home.name+' \u00b7 Weekly visit';
+  el.innerHTML='<p class="eyebrow">Ophir Residence \u00b7 Weekly visit</p><h1>'+esc(j.home.name)+'</h1><p class="sub">'+new Date(v.started_at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' \u00b7 '+t(v.started_at)+' to '+t(v.finished_at)+(j.checker?' \u00b7 '+esc(j.checker):'')+'</p>'+
+   '<div class="vk '+(v.verdict[0]==='All well.'?'ok':'no')+'"><b>'+esc(v.verdict[0])+'</b><span>'+esc(v.verdict[1])+'</span></div>'+
+   (kv.length?'<div class="vkv">'+kv.map(function(x){return '<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>':'')+
+   '<div class="vph">'+v.photos.filter(function(p){return p.url}).map(function(p){return '<a href="'+p.url+'" target="_blank" rel="noopener"><img src="'+p.url+'" alt="'+esc(L[p.slot]||'Photo')+'"></a><p>'+esc(L[p.slot]||p.label||'Photo')+' <span>'+(p.at?t(p.at):'')+'</span></p>'}).map(function(h){return '<div>'+h+'</div>'}).join('')+'</div>'+
+   '<div class="vcols"><div><h3>Inside</h3>'+list(j.inside)+'<h3>Outside</h3>'+list(j.outside)+'</div><div>'+(v.notes?'<h3>Notes</h3><p>'+esc(v.notes).replace(/\n/g,'<br>')+'</p>':'')+((v.asks||[]).length?'<h3>Needs your OK</h3><div class="vask"><ul style="margin:0;padding-left:18px">'+v.asks.map(function(a){return '<li>'+esc(a.text)+(a.cost?', about $'+esc(a.cost):'')+'</li>'}).join('')+'</ul><p style="margin:8px 0 0">Text or email Casey YES and it\u2019s done.</p></div>':'')+'<h3>Questions</h3><p>Casey Roberts \u00b7 970-779-8992 \u00b7 casey@ophirstays.com</p></div></div>';
+}).catch(function(e){el.innerHTML='<p class="msg">'+esc(e.message||'Report not found')+'</p>'});
+})();
+</script>"""
+visit_page = page('Weekly visit · Ophir Residence', 'Your Ophir Residence weekly visit report.', '/visit', 'residence', '<div class="vr" id="vr"><p class="msg">Loading your report…</p></div>', VISIT_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
 
 gear_page = page('Ski Concierge · Ophir Stays', 'Send your group\'s sizes. Ski techs bring your rental gear to where you are staying in Durango and fit everyone on site.',
                  '/gear', 'stay', gear_body, GEAR_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
@@ -3403,7 +3532,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('my-home.html', my_home_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------

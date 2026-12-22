@@ -5,6 +5,7 @@ import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 import { notifyShop } from './_ski.js';
 import { stayRows } from './residence.js';
+import { sendReport, verdict } from './_visits.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -19,15 +20,31 @@ export default async function handler(req, res) {
     switch (b.action) {
       case 'res_list': {
         const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-        const [homes, stays] = await Promise.all([db.select('res_homes', 'order=created_at.asc'), db.select('res_stays', `status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=200`)]);
-        return json(res, 200, { homes: homes.map((h) => ({ ...h, link: `${SITE}/my-home?t=${h.token}` })), stays: stays.map((st) => ({ ...st, rows: stayRows(st) })) });
+        const [homes, stays, checkers, visits] = await Promise.all([db.select('res_homes', 'order=created_at.asc'), db.select('res_stays', `status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=200`),
+          db.select('res_checkers', 'order=created_at.asc').catch(() => []), db.select('res_visits', 'order=started_at.desc&limit=40').catch(() => [])]);
+        const H = Object.fromEntries(homes.map((h) => [h.id, h]));
+        return json(res, 200, { homes: homes.map((h) => ({ ...h, link: `${SITE}/my-home?t=${h.token}` })), stays: stays.map((st) => ({ ...st, rows: stayRows(st) })),
+          checkers: checkers.map((c) => ({ id: c.id, name: c.name, phone: c.phone, active: c.active, link: `${SITE}/check?k=${c.token}` })),
+          visits: visits.map((v) => ({ id: v.id, home: H[v.home_id]?.name || '', status: v.status, started_at: v.started_at, finished_at: v.finished_at, verdict: verdict(v)[0], asks: (v.asks || []).length, photos: (v.photos || []).length, checker: (checkers.find((c) => c.id === v.checker_id) || {}).name || '', link: H[v.home_id] ? `${SITE}/visit?t=${H[v.home_id].token}&v=${v.id}` : '' })) });
       }
       case 'res_home_save': {
         const c = (x, n) => String(x ?? '').trim().slice(0, n);
-        const row = { name: c(b.name, 120), address: c(b.address, 200), owners: c(b.owners, 120), email: c(b.email, 300), phone: c(b.phone, 40), plan: b.plan === 'watch' ? 'watch' : 'residence', notes: c(b.notes, 2000) };
+        const row = { name: c(b.name, 120), address: c(b.address, 200), owners: c(b.owners, 120), email: c(b.email, 300), phone: c(b.phone, 40), plan: b.plan === 'watch' ? 'watch' : 'residence', notes: c(b.notes, 2000), access_notes: c(b.access_notes, 1000), auto_send: b.auto_send === true || b.auto_send === 'on' };
         if (!row.name) return json(res, 400, { error: 'Give the home a name' });
         const [h] = b.id ? await db.update('res_homes', `id=eq.${b.id}`, row) : await db.insert('res_homes', [row]);
         return json(res, 200, { home: h, link: `${SITE}/my-home?t=${h.token}` });
+      }
+      case 'res_checker_save': {
+        const name = String(b.name || '').trim().slice(0, 80);
+        if (!name) return json(res, 400, { error: 'Give the checker a name' });
+        const [c] = await db.insert('res_checkers', [{ name, phone: String(b.phone || '').trim().slice(0, 30) }]);
+        return json(res, 200, { link: `${SITE}/check?k=${c.token}` });
+      }
+      case 'res_visit_send': {
+        const v = await db.one('res_visits', `id=eq.${b.id}`);
+        if (v.status === 'open') return json(res, 400, { error: 'This visit is not finished yet' });
+        const to = await sendReport(v);
+        return json(res, 200, { to });
       }
       case 'res_stay_status': {
         const st = await db.one('res_stays', `id=eq.${b.id}`);

@@ -1991,7 +1991,7 @@ buying_page = page('Buying a Vacation Rental in Durango? Free Earnings Estimate 
 RES_TIERS = [
   dict(key='watch', n='1', name='Watch', price='$395', unit='a month',
        line='Someone local in your home every week, and a report after every visit.',
-       items=['A documented check every week, inside and out, with photos', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, repairs', 'A full professional clean after any stay, on request'],
+       items=['A documented check every week, inside and out, with dated photos of the thermostat and water, the record many insurers look for', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, repairs', 'A full professional clean after any stay, on request'],
        who='Owners who want to know the home is fine, every week.'),
   dict(key='residence', n='2', name='Residence', price='$895', unit='a month', feature=True,
        line='Everything in Watch, and the home ready every time you land.',
@@ -2005,6 +2005,7 @@ def res_tier(t):
 RES_FAQ = [
  ('Do I have to rent my home?', 'No. Residence is for homes that are not rented, by choice or because the neighborhood does not allow it. No guests, no listings, no strangers in the house.'),
  ('What does a weekly check cover?', 'Heat and thermostat, water and signs of leaks, doors, windows and locks, appliances, the hot tub, the roof line and driveway from the ground, deliveries and mail, and anything that looks different from last week. You get a short report with photos the same day.'),
+ ('Does this help with my insurance?', 'It can. Most homeowners policies only cover frozen pipes if heat was kept on in the home or the water was shut off and drained, and many limit coverage once a home sits empty for 30 to 60 days. Every weekly report records the thermostat reading and the water check with dated photos, so you have a written record that the home was looked after. Coverage terms vary by insurer, so ask yours what it counts and whether it lowers your premium. Some insurers also discount for automatic water shutoff valves, which we can have installed.'),
  ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
  ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their invoice plus the 15% coordination fee.'),
  ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),

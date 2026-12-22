@@ -187,7 +187,7 @@ FOOT = '''<footer class="site-foot">
       <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       <p class="nl-status" role="status" aria-live="polite"></p>
     </form>
-    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
+    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
     <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>Guest booking opens 2027</span></div>
   </div>
 </footer>
@@ -1986,6 +1986,167 @@ buying_page = page('Buying a Vacation Rental in Durango? Free Earnings Estimate 
                    'Buying a short-term rental in Durango? Free earnings report in 24 hours from a local manager: monthly rent, what you keep, and whether it can rent nightly.',
                    '/buying', 'owners', buying_body, FORM_JS, image='/assets/photos/hero-fireplace.jpg')
 
+# ---------------- OPHIR RESIDENCE (private home care for homes that aren't rented) ----------------
+# Two memberships. Prices live here and in api/residence.js (labels only). No rentals involved.
+RES_TIERS = [
+  dict(key='watch', n='1', name='Watch', price='$395', unit='a month',
+       line='Someone local in your home every week, and a report after every visit.',
+       items=['A documented check every week, inside and out, with photos', 'Extra checks after big storms and hard freezes', 'A local key holder and emergency contact', 'Vendors scheduled, let in and checked: plow, hot tub, cleaning, repairs'],
+       who='Owners who want to know the home is fine, every week.'),
+  dict(key='residence', n='2', name='Residence', price='$895', unit='a month', feature=True,
+       line='Everything in Watch, and the home ready every time you land.',
+       items=['Arrival prep, six visits a year: heat up, driveway plowed, hot tub hot, groceries in, beds made', 'Departure close-up: laundry, trash, fridge cleared, the home set for the season', 'A host on text for your whole stay: tables, tee times, rides, gear, a chef', 'A seasonal maintenance calendar, kept and carried out for you'],
+       who='Owners who want to walk in and start their trip.'),
+]
+def res_tier(t):
+    li = ''.join(f'<li>{x}</li>' for x in t['items'])
+    return f'''<div class="rung reveal{' rung-feature' if t.get('feature') else ''}"><p class="rung-n">{t['n']}</p><h3>{t['name']}</h3><div class="rung-price"><b>{t['price']}</b><span>{t['unit']}</span></div>
+        <p class="rung-line">{t['line']}</p><ul class="res-list">{li}</ul><p class="rung-for"><span>For</span> {t['who']}</p><a class="btn btn-rust rung-cta" href="#ask" data-plan="{t['key']}">Ask about {t['name']}</a></div>'''
+RES_FAQ = [
+ ('Do I have to rent my home?', 'No. Residence is for homes that are not rented, by choice or because the neighborhood does not allow it. No guests, no listings, no strangers in the house.'),
+ ('What does a weekly check cover?', 'Heat and thermostat, water and signs of leaks, doors, windows and locks, appliances, the hot tub, the roof line and driveway from the ground, deliveries and mail, and anything that looks different from last week. You get a short report with photos the same day.'),
+ ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
+ ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),
+ ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee.'),
+ ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
+ ('Can you look after a home in the Glacier Club, Edgemont, Sky Ridge or Dalton Ranch?', 'Yes. Those neighborhoods do not allow nightly rentals, and Residence has nothing to do with renting. It is care for the home and for you when you are here.'),
+ ('What if I decide to rent the home later?', 'If your neighborhood allows it, Ophir Stays manages a small collection of rental homes with the same team. You can move across at any time.'),
+]
+res_faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in RES_FAQ)
+POST_LD['/residence'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
+  {"@type": "Service", "@id": SITE + "/residence#service", "name": "Ophir Residence", "serviceType": "Private home management and home watch", "url": SITE + "/residence", "provider": {"@id": ORG_ID},
+   "description": "Private home care for Durango second homes that are not rented: a documented weekly check, one local contact for every vendor, and the home ready each time the owner arrives.",
+   "areaServed": ["Durango, CO", "Animas Valley, CO", "Hermosa, CO", "Purgatory, CO", "La Plata County, CO"],
+   "offers": [{"@type": "Offer", "name": "Watch", "price": "395", "priceCurrency": "USD", "description": "Weekly documented home check, storm checks, key holder and vendor coordination. Per month."},
+              {"@type": "Offer", "name": "Residence", "price": "895", "priceCurrency": "USD", "description": "Everything in Watch plus arrival prep and departure close-up for six visits a year, and a host during every stay. Per month."}]},
+  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in RES_FAQ]}]}) + '</script>'
+RES_FORM = """<form class="form" id="res-form" novalidate>
+          <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="r-plan">I'm interested in</label><select id="r-plan" name="plan"><option value="">Not sure yet</option><option value="watch">Watch, $395 a month</option><option value="residence">Residence, $895 a month</option></select></div>
+          <div class="field full"><label for="r-addr">Home address or neighborhood</label><input id="r-addr" name="address" autocomplete="street-address" required></div>
+          <div class="field"><label for="r-use">How often are you here?</label><select id="r-use" name="visits"><option value="">Select</option><option>A few weeks a year</option><option>One season a year</option><option>Most months</option><option>I live here and travel often</option></select></div>
+          <div class="field"><label for="r-now">Who looks after it now?</label><select id="r-now" name="current_care"><option value="">Select</option><option>No one</option><option>A neighbor or friend</option><option>A caretaker or company</option><option>I do, from a distance</option></select></div>
+          <div class="field full"><label for="r-src">How did you hear about us?</label><input id="r-src" name="source" placeholder="A friend, an agent, a letter…"></div>
+          <div class="field full"><label for="r-notes">Anything we should know about the home?</label><textarea id="r-notes" name="notes" placeholder="Hot tub, long driveway, a caretaker you already like…"></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="r-web">Website</label><input id="r-web" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="field full"><button class="btn btn-rust" type="submit">Ask about my home</button><p class="form-status" role="status" aria-live="polite"></p></div>
+        </form>"""
+RES_JS = '''
+<style>.res-ladder{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;margin:0 auto}.res-list{margin:18px 0 0;padding:0 0 0 18px;font-size:16px;line-height:1.5}.res-list li{margin:0 0 8px}.res-ladder .rung-cta{margin-top:18px;align-self:flex-start}@media (max-width:700px){.res-ladder{grid-template-columns:1fr}}</style>
+<script>
+(function(){
+  var f=document.getElementById('res-form'),box=document.getElementById('res-box'),st=f.querySelector('.form-status');
+  var q=new URLSearchParams(location.search);if(q.get('from')==='letter')f.source.value='Letter from Casey';
+  document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){f.plan.value=a.dataset.plan})});
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();st.className='form-status';
+    var miss=[].filter.call(f.querySelectorAll('[required]'),function(i){return !i.value.trim()});
+    if(miss.length){st.textContent='Please add your name, email and the home address or neighborhood.';st.classList.add('err');miss[0].focus();return}
+    if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(f.email.value)){st.textContent='Please check your email address.';st.classList.add('err');f.email.focus();return}
+    var btn=f.querySelector('button');btn.disabled=true;btn.textContent='Sending…';
+    try{
+      var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+      if(!r.ok)throw 0;
+      box.classList.add('sent');box.querySelector('.thanks').focus();
+    }catch(_){
+      st.textContent='Something went wrong. Please email casey@ophirstays.com and we\\'ll reply today.';st.classList.add('err');
+      btn.disabled=false;btn.textContent='Ask about my home';
+    }
+  });
+})();
+</script>'''
+residence_body = f"""
+  <section class="center" style="padding-bottom:48px">
+    <div class="wrap narrow reveal">
+      <p class="eyebrow">Ophir Residence</p>
+      <h1 class="display">Your Durango home, looked after while you're away and ready when you land.</h1>
+      <hr class="rule">
+      <p class="lead">Private home care for homes that aren't rented. Someone local in the house every week, one person to text for anything it needs, and the heat on, the driveway clear and the fridge stocked when you arrive.</p>
+      <p style="margin-top:32px"><a class="btn btn-rust" href="#ask">Ask about my home</a></p>
+    </div>
+  </section>
+  <div class="wrap"><div class="photo"><img src="/assets/photos/library/needles-alpenglow-purgatory.jpg" alt="Alpenglow on the Needle Mountains above homes north of Durango at dusk" loading="lazy"></div></div>
+
+  <section>
+    <div class="wrap narrow article">
+      <h2>A mountain home doesn't sit still</h2>
+      <p>Pipes freeze. A storm drops two feet on the driveway the night before you fly in. The hot tub goes green in a month. Most owners learn about it when they open the door, or when a neighbor calls.</p>
+      <p>Residence puts one local team between you and all of it. We are in the home every week, we send you what we saw, and we deal with what we find. When you're coming, you tell us the date and we get the house ready.</p>
+      <p>It has nothing to do with renting. No guests, no listings. This is for the home you keep for yourself.</p>
+    </div>
+  </section>
+
+  <section class="tint" id="plans">
+    <div class="wrap">
+      <p class="eyebrow center">Two ways to do it</p>
+      <h2 class="display center">Pick the one that fits how you use the home.</h2>
+      <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
+      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding homes: the first ten keep these prices for as long as they stay. Vendor work and groceries are billed at the invoice plus 15%, with the invoice attached. Six months to start, then month to month.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow center">How it works</p>
+      <h2 class="display center">Three steps.</h2>
+      <ol class="steps steps3">
+        <li><h3>We walk the home with you</h3><p>In person or on video. We learn the systems, the shutoffs, the quirks and who you already trust to work on it.</p></li>
+        <li><h3>We check it every week</h3><p>A short report with photos after each visit. If something needs doing, you get the fix and the cost before we start.</p></li>
+        <li><h3>You tell us when you're coming</h3><p>Send the dates and a grocery list. Walk in to a warm house, then text your host for anything else.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap split top">
+      <div class="reveal">
+        <p class="eyebrow">While you're here</p>
+        <h2 class="display">A host, not a help line.</h2>
+        <p class="lead">Residence members get the same local host our guests do.</p>
+      </div>
+      <div class="reveal article">
+        <ul>
+          <li><strong>Rides.</strong> Airport pickups and a driver for dinner or a day in Silverton.</li>
+          <li><strong>Gear.</strong> Skis fitted at the house, bikes delivered, tuned and waiting.</li>
+          <li><strong>Tables and tee times.</strong> Held before you ask, at the places locals book.</li>
+          <li><strong>The house.</strong> A private chef, a mid-stay clean, a massage on the deck.</li>
+          <li><strong>The day.</strong> A guide on the river, a route for the morning, a plan for the weather.</li>
+        </ul>
+        <p class="fine">Partner services are billed at the partner's price. The planning is part of your membership.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap narrow article">
+      <h2>Who looks after it</h2>
+      <p>Ophir is locally owned and run by Casey Roberts, who has lived in Durango for 23 years. We keep the number of homes small on purpose, so the person checking your home knows it, and the person you text knows you.</p>
+      <h2>Questions owners ask</h2>
+      <div class="faq">{res_faq_html}</div>
+    </div>
+  </section>
+
+  <section class="tint" id="ask">
+    <div class="wrap split top">
+      <div class="reveal">
+        <p class="eyebrow">Start here</p>
+        <h2 class="display">Tell us about the home.</h2>
+        <p class="lead">Casey replies within a day to set up a walk-through, in person or on video. No cost and nothing to sign.</p>
+        <p class="fine" style="margin-top:20px">Or reach him directly: <a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a> or <a href="tel:+19707798992">970-779-8992</a>.</p>
+      </div>
+      <div class="reveal" id="res-box">
+        {RES_FORM}
+        <div class="thanks" tabindex="-1"><svg aria-hidden="true"><use href="#summit"/></svg><h3>Thank you. We have your note.</h3><p style="color:var(--muted);margin:12px 0 0">Casey will reply within a day to set up a walk-through.</p></div>
+      </div>
+    </div>
+  </section>
+"""
+residence_page = page('Ophir Residence · Private Home Care for Durango Second Homes',
+                      'Private home care for Durango homes that are not rented: a documented weekly check, one local contact for every vendor, and the home ready when you arrive. From $395 a month.',
+                      '/residence', 'owners', residence_body, RES_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
+
 os.makedirs('journal', exist_ok=True); os.makedirs('homes', exist_ok=True); os.makedirs('trails', exist_ok=True)
 
 # ---------------- AREA: PURGATORY ----------------
@@ -3043,7 +3204,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -3058,7 +3219,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

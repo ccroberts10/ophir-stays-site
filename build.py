@@ -3008,7 +3008,7 @@ function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){
 function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
 function ago(iso){if(!iso)return 'No visits yet';var d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'Visited today':d===1?'Visited yesterday':'Last visit '+d+' days ago'}
 async function load(){
-  if(!K){root.innerHTML='<p class="st err">This page needs your checker link.</p>';return}
+  if(!K){root.innerHTML='<p class="eb">Ophir Residence</p><h1>Checker sign-in</h1><p class="sub">Each checker has a private link that opens straight to their homes. Open it from the text Casey sent you, then add it to your home screen so it\u2019s one tap at the door.</p><div class="sec"><h2>Casey</h2><p style="margin:0;font-size:15px;line-height:1.5">Make a link in <a href="/admin">Admin</a>, under Residence, then <b>Add a checker</b>. Add yourself first.</p></div>';return}
   try{var r=await fetch('/api/residence?k='+encodeURIComponent(K));D=await r.json();if(!r.ok)throw new Error(D.error)}catch(e){root.innerHTML='<p class="st err">'+esc(e.message)+'</p>';return}
   list();
 }

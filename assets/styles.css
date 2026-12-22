@@ -594,3 +594,5 @@ table.ladder-table .sm{display:none}
 .tripbar .btn{height:46px;padding:0 20px;font-size:12px}
 @media (max-width:640px){.tb-in{flex-wrap:wrap;gap:4px 12px}.tb-sum{font-size:14px}.tripbar .btn{width:100%}}
 body:has(.tripbar:not([hidden])) .site-foot{padding-bottom:110px}
+
+.price.p4{grid-template-columns:repeat(4,minmax(0,1fr))}.price.p4 div{padding:30px 22px}@media(max-width:900px){.price.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.price.p4 div:nth-child(3){border-left:0}.price.p4 div:nth-child(n+3){border-top:1px solid var(--line)}}@media(max-width:560px){.price.p4{grid-template-columns:1fr}.price.p4 div{border-left:0!important}.price.p4 div+div{border-top:1px solid var(--line)}}

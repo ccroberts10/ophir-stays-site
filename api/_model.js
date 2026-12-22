@@ -72,7 +72,8 @@ export function computeEstimate(e) {
   const feeDirect = perStay * TAX * 0.029 + 0.30;
   const platform = stays ? Math.round(stays * (mix.airbnb * feeAirbnb + mix.vrbo * feeVrbo + mix.direct * feeDirect)) : 0;
   const platformPct = rent ? platform / rent : 0;
-  const ophir = Math.round(rent * 0.22);
+  // 30% all-in cap: our fee plus host-side booking fees never exceed 30% of rent (owner agreement 3.3).
+  const ophir = Math.max(0, Math.round(Math.min(rent * 0.22, rent * 0.30 - platform)));
   const keep = rent - platform - ophir - running;
   const keepAt = (fee) => Math.round(rent - platform - rent * fee - running);
   const lo = rent * 0.82, hi = rent * 1.18;
@@ -82,9 +83,9 @@ export function computeEstimate(e) {
   return {
     months: months.map(({ occ, ...x }) => x), rent, nights, stays, avg_rate: nights ? Math.round(rent / nights) : 0, occupancy: Math.round(nights / 365 * 100),
     range: [r100(lo), r100(hi)], platform, ophir, costs, running, keep,
-    keep_range: [r100(lo * (1 - platformPct - 0.22) - running), r100(hi * (1 - platformPct - 0.22) - running)],
+    keep_range: [r100(lo * (1 - Math.min(platformPct + 0.22, 0.30)) - running), r100(hi * (1 - Math.min(platformPct + 0.22, 0.30)) - running)],
     platform_pct: Math.round(platformPct * 1000) / 10,
-    managers: [['Ophir, 22%', keepAt(0.22)], ['Typical, 28%', keepAt(0.28)], ['Resort program, 35%', keepAt(0.35)]],
+    managers: [['Ophir, 22%', Math.round(keep)], ['Typical, 28%', keepAt(0.28)], ['Resort program, 35%', keepAt(0.35)]],
     weeks: [['A week in July', week(6)], ['A week in September', week(8)], ['A week in February', week(1)], ['A week in April', week(3)]],
     comps, area_label: area.label, profile: area.profile, beds,
   };

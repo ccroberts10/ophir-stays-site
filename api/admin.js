@@ -4,6 +4,7 @@ import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTri
 import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 import { notifyShop } from './_ski.js';
+import { stayRows } from './residence.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -16,6 +17,33 @@ export default async function handler(req, res) {
   const b = readBody(req);
   try {
     switch (b.action) {
+      case 'res_list': {
+        const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+        const [homes, stays] = await Promise.all([db.select('res_homes', 'order=created_at.asc'), db.select('res_stays', `status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=200`)]);
+        return json(res, 200, { homes: homes.map((h) => ({ ...h, link: `${SITE}/my-home?t=${h.token}` })), stays: stays.map((st) => ({ ...st, rows: stayRows(st) })) });
+      }
+      case 'res_home_save': {
+        const c = (x, n) => String(x ?? '').trim().slice(0, n);
+        const row = { name: c(b.name, 120), address: c(b.address, 200), owners: c(b.owners, 120), email: c(b.email, 300), phone: c(b.phone, 40), plan: b.plan === 'watch' ? 'watch' : 'residence', notes: c(b.notes, 2000) };
+        if (!row.name) return json(res, 400, { error: 'Give the home a name' });
+        const [h] = b.id ? await db.update('res_homes', `id=eq.${b.id}`, row) : await db.insert('res_homes', [row]);
+        return json(res, 200, { home: h, link: `${SITE}/my-home?t=${h.token}` });
+      }
+      case 'res_stay_status': {
+        const st = await db.one('res_stays', `id=eq.${b.id}`);
+        const status = ['new', 'confirmed', 'cancelled'].includes(b.status) ? b.status : 'new';
+        await db.update('res_stays', `id=eq.${st.id}`, { status });
+        if (status === 'confirmed' && b.email !== false) {
+          const h = await db.one('res_homes', `id=eq.${st.home_id}`);
+          const to = String(h.email || '').split(',').map((x) => x.trim()).filter(Boolean);
+          if (to.length) {
+            const rows = stayRows(st).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:5px 14px 5px 0;color:#6F685F;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:5px 0">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('');
+            const note = String(b.note || '').trim().slice(0, 1500);
+            await sendEmail({ to, replyTo: process.env.OWNER_INBOX, subject: 'Your stay is set', html: emailShell(`<p>${esc(h.owners || 'Hello')},</p><p>You're all set. Everything below is booked and the house will be ready when you get here.</p>${note ? `<p>${esc(note).replace(/\n/g, '<br>')}</p>` : ''}<table style="font-size:14px">${rows}</table><p>Safe travels.</p><p>Casey Roberts<br>Ophir Residence · 970-779-8992</p>`) });
+          }
+        }
+        return json(res, 200, { ok: true });
+      }
       case 'list': {
         const trips = await db.select('trips', 'select=id,guest_name,guest_email,check_in,check_out,adults,children,package,status,source,external_id,created_at,homes(name)&order=check_in.asc&limit=200');
         const tasks = await db.select('tasks', 'select=id,trip_id,title,assignee,due_at,status,approved&status=eq.open&order=due_at.asc&limit=300');

@@ -27,6 +27,7 @@ NAV = [('/', 'Home', 'welcome', 'home'),
        ('/stay', 'Your Stay', 'packages & details', 'stay'),
        ('/basecamp', 'Basecamp', 'bike & ski trips', 'basecamp'),
        ('/owners', 'Owners', 'apply & estimate', 'owners'),
+       ('/residence', 'Residence', 'home care', 'residence'),
        ('/journal', 'Journal', 'stories & guides', 'journal'),
        ('/about', 'About', 'who we are', 'about')]
 
@@ -503,6 +504,19 @@ home_body = f'''
           <p>The first ten homes keep our founding rate for life. We are growing slowly and on purpose. Thirty days' notice to leave.</p>
           <a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap split reveal" style="align-items:center">
+      <div>
+        <p class="eyebrow">Not renting your home?</p>
+        <h2 class="display">Ophir Residence looks after it while you're away.</h2>
+      </div>
+      <div>
+        <p class="lead">A local in your home every week, with a photo report after every visit. Plowing, hot tub and repairs handled. The house warm, stocked and ready when you land, and a full clean after you leave. For second homes in the Glacier Club, Edgemont, Sky Ridge, Dalton Ranch and anywhere else nightly rentals aren't the plan.</p>
+        <p style="margin-top:20px"><a class="btn btn-rust" href="/residence">See Residence</a> &nbsp; <span class="fine">From $395 a month</span></p>
       </div>
     </div>
   </section>
@@ -2008,7 +2022,7 @@ RES_FAQ = [
  ('Does this help with my insurance?', 'It can. Most homeowners policies only cover frozen pipes if heat was kept on in the home or the water was shut off and drained, and many limit coverage once a home sits empty for 30 to 60 days. Every weekly report records the thermostat reading and the water check with dated photos, so you have a written record that the home was looked after. Coverage terms vary by insurer, so ask yours what it counts and whether it lowers your premium. Some insurers also discount for automatic water shutoff valves, which we can have installed.'),
  ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
  ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their invoice plus the 15% coordination fee.'),
- ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),
+ ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 15% coordination fee, with the invoice attached. Trip add-ons are different: ski and bike rentals, rides, guides and a private chef are booked at the partner\'s own price with no markup, and some come with a discount for members. Arrival prep past the six included visits is $250 each. Nothing is ordered above a limit you set without your OK.'),
  ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee.'),
  ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
  ('Can you look after a home in the Glacier Club, Edgemont, Sky Ridge or Dalton Ranch?', 'Yes. Those neighborhoods do not allow nightly rentals, and Residence has nothing to do with renting. It is care for the home and for you when you are here.'),
@@ -2085,7 +2099,7 @@ residence_body = f"""
       <p class="eyebrow center">Two ways to do it</p>
       <h2 class="display center">Pick the one that fits how you use the home.</h2>
       <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
-      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding homes: the first ten keep these prices for as long as they stay. Vendor work and groceries are billed at the invoice plus 15%, with the invoice attached. Six months to start, then month to month.</p>
+      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding homes: the first ten keep these prices for as long as they stay. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the invoice plus 15%, with the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
     </div>
   </section>
 
@@ -2147,7 +2161,7 @@ residence_body = f"""
 """
 residence_page = page('Ophir Residence · Private Home Care for Durango Second Homes',
                       'Private home care for Durango homes that are not rented: a documented weekly check, one local contact for every vendor, and the home ready when you arrive. From $395 a month.',
-                      '/residence', 'owners', residence_body, RES_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
+                      '/residence', 'residence', residence_body, RES_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
 
 os.makedirs('journal', exist_ok=True); os.makedirs('homes', exist_ok=True); os.makedirs('trails', exist_ok=True)
 
@@ -2780,6 +2794,173 @@ GEAR_JS = """
   });
 })();
 </script>"""
+# ---------------- OPHIR RESIDENCE: owner's private calendar (/my-home?t=TOKEN) ----------------
+MY_REQ_HOUSE = [('ready', 'Home warmed up and ready', 'Heat up, lights on, beds made, water running.', ''),
+  ('plow', 'Driveway and walks plowed', 'The morning you arrive, and again if it snows.', ''),
+  ('hottub', 'Hot tub hot', 'Checked, cleaned and up to temperature.', ''),
+  ('groceries', 'Groceries stocked', 'Send the list. Receipts come with the invoice.', 'Your list: coffee, milk, eggs, a bottle of red, firewood starters...'),
+  ('firewood', 'Firewood stacked', 'Split, dry and by the fireplace.', ''),
+  ('flowers', 'Fresh flowers', 'From a local florist.', ''),
+  ('midclean', 'A clean partway through the stay', 'Fresh towels and sheets for longer stays.', '')]
+MY_REQ_TRIP = [('ski', 'Ski or snowboard rentals', 'Fitted at the house or picked up at the shop, with a member discount.', 'Who is skiing, their height, weight, shoe size and ability, and which days'),
+  ('bike', 'Bike rentals', 'Delivered and fitted, with a member discount.', 'Who is riding, their height, and which days'),
+  ('ride', 'Airport ride', 'Met at Durango airport and driven to the door.', 'Airline, flight number and landing time'),
+  ('dinner', 'Dinner reservations', 'We book them. No charge.', 'Which nights, how many, and any favorite places'),
+  ('chef', 'A private chef night', 'Dinner cooked at the house.', 'Which night, how many, and anything to avoid'),
+  ('activity', 'Guides, lessons, tee times or tours', 'Fishing, ski lessons, golf, the train.', 'What, when and for whom')]
+def my_req(items):
+    out = ''
+    for k, label, sub, ph in items:
+        det = f'<textarea data-d="{k}" rows="3" placeholder="{ph}" hidden></textarea>' if ph else ''
+        out += f'<div class="mh-opt"><label><input type="checkbox" name="items" value="{k}"><span><b>{label}</b><small>{sub}</small></span></label>{det}</div>'
+    return out
+my_home_body = f"""
+  <section class="mh-top">
+    <div class="wrap">
+      <p class="eyebrow">Ophir Residence</p>
+      <h1 class="display" id="mh-name">Your home</h1>
+      <p class="lead" id="mh-hi">Tell us when you're coming and what you'd like. We'll have the house ready.</p>
+    </div>
+  </section>
+  <section class="mh">
+    <div class="wrap mh-grid">
+      <div>
+        <div class="mh-cal" id="mh-cal" aria-label="Calendar"></div>
+        <h2 class="display mh-h">Your stays</h2>
+        <div id="mh-stays"><p class="msg">Loading…</p></div>
+      </div>
+      <form id="mh-form" class="mh-form" novalidate>
+        <h2 class="display mh-h" style="margin-top:0">Add a stay</h2>
+        <p class="fine" style="margin:-6px 0 18px">Tap your arrival day on the calendar, then the day you leave, or type them in.</p>
+        <div class="mh-row">
+          <div class="field"><label for="mh-a">Arriving</label><input id="mh-a" name="arrive" type="date" required></div>
+          <div class="field"><label for="mh-d">Leaving</label><input id="mh-d" name="depart" type="date" required></div>
+        </div>
+        <div class="mh-row">
+          <div class="field"><label for="mh-t">About what time</label><input id="mh-t" name="arrive_time" placeholder="Around 4 pm"></div>
+          <div class="field"><label for="mh-g">Who's coming</label><input id="mh-g" name="guests" placeholder="Four of us, two kids"></div>
+        </div>
+        <div class="field"><label for="mh-tr">Getting here</label><input id="mh-tr" name="travel" placeholder="Flying into Durango, landing 2:15 pm, or driving from Denver"></div>
+        <h3 class="mh-sub">For the house</h3>
+        <div class="mh-opts">{my_req(MY_REQ_HOUSE)}</div>
+        <h3 class="mh-sub">For your trip</h3>
+        <div class="mh-opts">{my_req(MY_REQ_TRIP)}</div>
+        <div class="field" style="margin-top:18px"><label for="mh-n">Anything else</label><textarea id="mh-n" name="notes" rows="3" placeholder="Birthday dinner on Saturday, dog is coming, leave the porch light on"></textarea></div>
+        <p class="fine">House work is billed at the vendor's invoice plus 15%, with the invoice attached; arrival prep is included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
+        <button class="btn btn-rust" type="submit">Send to Casey</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+"""
+MY_HOME_JS = r"""
+<style>
+.mh-top{padding:120px 0 24px}.mh-top .lead{max-width:640px}
+.mh{padding:16px 0 80px}
+.mh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.mh-h{font-size:28px;margin:36px 0 14px}
+.mh-cal{border:1px solid var(--line);background:#fff;padding:18px 18px 12px}
+.mh-cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mh-cal .hd b{font-family:var(--serif);font-weight:500;font-size:22px}
+.mh-cal .hd button{background:none;border:1px solid var(--line);width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--charcoal)}
+.mh-cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mh-cal .dw{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 0}
+.mh-cal .d{aspect-ratio:1/0.85;border:0;background:var(--paper);font:inherit;font-size:15px;cursor:pointer;color:var(--charcoal);position:relative}
+.mh-cal .d:disabled{background:none;color:#c9c2b8;cursor:default}
+.mh-cal .d.on{background:#E9D3C4}.mh-cal .d.ok{background:#CFDCCB}
+.mh-cal .d.pick{background:var(--rust);color:#fff}.mh-cal .d.span{background:#F1E1D6}
+.mh-cal .d.today{box-shadow:inset 0 0 0 1px var(--charcoal)}
+.mh-cal .key{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.mh-cal .key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.mh-stay{border:1px solid var(--line);background:#fff;padding:16px 18px;margin:0 0 12px}
+.mh-stay h4{margin:0 0 4px;font-family:var(--serif);font-weight:500;font-size:20px}
+.mh-stay p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.mh-stay .st{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}.mh-stay .st.ok{color:#4F6B4A}
+.mh-stay button{margin-top:10px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.mh-form{border:1px solid var(--line);background:#fff;padding:28px}
+.mh-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mh-form .field{margin-bottom:14px}
+.mh-form input,.mh-form textarea{font-size:16px}
+.mh-sub{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin:22px 0 10px}
+.mh-opts{display:grid;gap:8px}
+.mh-opt{border:1px solid var(--line);padding:12px 14px}
+.mh-opt:has(input:checked){border-color:var(--rust);box-shadow:inset 0 0 0 1px var(--rust)}
+.mh-opt label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.mh-opt input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;margin:2px 0 0;accent-color:#B4572B;flex:none}
+.mh-opt b{display:block;font-weight:500;font-size:16px}.mh-opt small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px}
+.mh-opt textarea{width:100%;margin-top:10px;border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px}
+.mh-form .fine{margin:16px 0}
+.mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}
+@media(max-width:860px){.mh-grid{grid-template-columns:1fr;gap:28px}.mh-top{padding-top:100px}}
+@media(max-width:520px){.mh-row{grid-template-columns:1fr}.mh-form{padding:20px}}
+</style>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),tok=q.get('t')||'',demo=q.has('demo'),f=document.getElementById('mh-form'),st=f.querySelector('.form-status');
+  var stays=[],view=new Date(),pickA=null,pickD=null;view.setDate(1);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function nice(x){return new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  var today=iso(new Date());
+  var LABEL={};[].forEach.call(f.querySelectorAll('[name=items]'),function(c){LABEL[c.value]=c.parentNode.querySelector('b').textContent});
+  f.querySelectorAll('[name=items]').forEach(function(c){c.addEventListener('change',function(){var t=f.querySelector('[data-d="'+c.value+'"]');if(t){t.hidden=!c.checked;if(c.checked)t.focus()}})});
+  function cal(){
+    var el=document.getElementById('mh-cal'),y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+    var h='<div class="hd"><button type="button" data-n="-1" aria-label="Previous month">&lsaquo;</button><b>'+view.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</b><button type="button" data-n="1" aria-label="Next month">&rsaquo;</button></div><div class="g">';
+    'SMTWTFS'.split('').forEach(function(c){h+='<div class="dw">'+c+'</div>'});
+    for(var i=0;i<first;i++)h+='<div></div>';
+    for(var d=1;d<=n;d++){var x=iso(new Date(y,m,d)),c='d';
+      stays.forEach(function(s){if(x>=s.arrive&&x<=s.depart)c+=s.status==='confirmed'?' ok':' on'});
+      if(pickA&&(x===pickA||x===pickD))c+=' pick';else if(pickA&&pickD&&x>pickA&&x<pickD)c+=' span';
+      if(x===today)c+=' today';
+      h+='<button type="button" class="'+c+'" data-x="'+x+'"'+(x<today?' disabled':'')+'>'+d+'</button>'}
+    h+='</div><div class="key"><span><i style="background:#E9D3C4"></i>Requested</span><span><i style="background:#CFDCCB"></i>Confirmed</span><span><i style="background:var(--rust)"></i>Your pick</span></div>';
+    el.innerHTML=h;
+    el.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){view.setMonth(view.getMonth()+ +b.dataset.n);cal()}});
+    el.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=b.dataset.x;if(!pickA||pickD||x<pickA){pickA=x;pickD=null}else pickD=x;f.arrive.value=pickA||'';f.depart.value=pickD||'';cal()}});
+  }
+  f.arrive.addEventListener('change',function(){pickA=f.arrive.value||null;if(pickA){var d=new Date(pickA+'T12:00:00');view=new Date(d.getFullYear(),d.getMonth(),1)}cal()});
+  f.depart.addEventListener('change',function(){pickD=f.depart.value||null;cal()});
+  function list(){
+    var el=document.getElementById('mh-stays'),up=stays.filter(function(s){return s.depart>=today});
+    if(!up.length){el.innerHTML='<p class="msg">Nothing on the calendar yet.</p>';return}
+    el.innerHTML=up.map(function(s){var r=s.requests||{},it=(r.items||[]).map(function(k){return LABEL[k]||k});
+      return '<div class="mh-stay"><span class="st'+(s.status==='confirmed'?' ok':'')+'">'+(s.status==='confirmed'?'Confirmed':'Received, Casey will confirm')+'</span><h4>'+nice(s.arrive)+' to '+nice(s.depart)+'</h4>'+
+        '<p>'+esc([s.arrive_time,s.guests].filter(Boolean).join(' · '))+'</p>'+(it.length?'<p>'+esc(it.join(', '))+'</p>':'')+
+        '<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
+    el.querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';return}
+      if(demo){stays=stays.filter(function(s){return s.id!==b.dataset.c});list();cal();return}
+      b.disabled=true;var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',t:tok,id:b.dataset.c})});if(r.ok)load();else{b.textContent='Could not cancel. Text Casey.'}}});
+  }
+  async function load(){
+    if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
+      apply({home:{name:'The Lakeside House',owners:'Ashley and Dan'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','dinner']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride']},status:'new'}]});return}
+    if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
+    try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
+    catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
+  }
+  function apply(j){stays=j.stays||[];document.getElementById('mh-name').textContent=j.home.name;
+    if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
+    document.title=j.home.name+' · Ophir Residence';list();cal()}
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();st.className='form-status';
+    if(!f.arrive.value||!f.depart.value||f.depart.value<f.arrive.value){st.textContent='Please pick the day you arrive and the day you leave.';st.classList.add('err');return}
+    var items=[].filter.call(f.querySelectorAll('[name=items]'),function(c){return c.checked}).map(function(c){return c.value}),details={};
+    f.querySelectorAll('[data-d]').forEach(function(t){if(!t.hidden&&t.value.trim())details[t.dataset.d]=t.value.trim()});
+    var body={action:'stay',t:tok,arrive:f.arrive.value,depart:f.depart.value,arrive_time:f.arrive_time.value,guests:f.guests.value,travel:f.travel.value,notes:f.notes.value,items:items,details:details};
+    var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{if(!demo){var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error)}
+      else stays.push({id:'d'+Date.now(),arrive:body.arrive,depart:body.depart,arrive_time:body.arrive_time,guests:body.guests,requests:{items:items},status:'new'});
+      var when=nice(body.arrive)+' to '+nice(body.depart);
+      f.innerHTML='<div class="mh-done"><h2 class="display mh-h" style="margin-top:0">Got it.</h2><p>'+esc(when)+'. Casey has your requests and will confirm within a day. A copy is in your email.</p><p style="margin-top:16px"><a class="link" href="'+location.pathname+location.search+'">Add another stay</a></p></div>';
+      if(!demo)load();else{list();cal()}
+    }catch(err){st.textContent=err.message||'Something went wrong. Text Casey at 970-779-8992.';st.classList.add('err');btn.disabled=false;btn.textContent='Send to Casey'}
+  });
+  cal();load();
+})();
+</script>"""
+my_home_page = page('Your home · Ophir Residence', 'Your private Ophir Residence calendar.', '/my-home', 'residence', my_home_body, MY_HOME_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
+
 gear_page = page('Ski Concierge · Ophir Stays', 'Send your group\'s sizes. Ski techs bring your rental gear to where you are staying in Durango and fit everyone on site.',
                  '/gear', 'stay', gear_body, GEAR_JS).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
 
@@ -3206,7 +3387,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('my-home.html', my_home_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------

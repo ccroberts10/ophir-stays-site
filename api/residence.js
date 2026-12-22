@@ -4,25 +4,10 @@
 // POST { action: 'stay', t, ... }: member adds a stay; Casey and the owner get an email.
 // POST { action: 'cancel', t, id }: member cancels a stay; Casey gets an email.
 import { db, json, readBody, esc, sendEmail, emailShell, SITE } from './_lib.js';
-import { CHECK_INSIDE, CHECK_OUTSIDE, PHOTO_SLOTS, REQUIRED_PHOTOS, putPhoto, signPhotos, problems, verdict, sendReport } from './_visits.js';
+import { CHECK_INSIDE, CHECK_OUTSIDE, PHOTO_SLOTS, REQUIRED_PHOTOS, RES_REQUESTS, putPhoto, signPhotos, problems, verdict, sendReport, nextStay } from './_visits.js';
+import { weatherFor, snapshot } from './_weather.js';
+export { RES_REQUESTS };
 
-// What owners can ask for. Keys are stored; labels go in emails. Prices: house work at invoice + 10%,
-// trip add-ons at the partner's price with no markup.
-export const RES_REQUESTS = [
-  ['ready', 'Home warmed up and ready', 'house'],
-  ['plow', 'Driveway and walks plowed', 'house'],
-  ['hottub', 'Hot tub hot', 'house'],
-  ['groceries', 'Groceries stocked', 'house'],
-  ['firewood', 'Firewood stacked', 'house'],
-  ['flowers', 'Fresh flowers', 'house'],
-  ['midclean', 'A clean partway through the stay', 'house'],
-  ['ski', 'Ski or snowboard rentals', 'trip'],
-  ['bike', 'Bike rentals', 'trip'],
-  ['ride', 'Airport ride', 'trip'],
-  ['dinner', 'Dinner reservations', 'trip'],
-  ['chef', 'A private chef night', 'trip'],
-  ['activity', 'Guides, lessons, tee times or tours', 'trip'],
-];
 const REQ_KEYS = new Map(RES_REQUESTS.map(([k, l]) => [k, l]));
 const DETAIL_KEYS = { groceries: 'Grocery list', ski: 'Skiers, sizes and days', bike: 'Riders and days', ride: 'Flight and pickup', dinner: 'Nights and places', chef: 'Night and party', activity: 'What and when' };
 const isDate = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
@@ -52,6 +37,10 @@ const clean = (o, keys, n) => Object.fromEntries(keys.filter((k) => o && o[k] !=
 async function checkerHome(req, res) {
   const c = await checkerFor(req.query.k);
   if (!c) return json(res, 404, { error: 'This checker link is not active. Text Casey.' });
+  if (req.query.wx) {
+    const h = await db.one('res_homes', `id=eq.${String(req.query.wx).replace(/[^0-9a-f-]/g, '')}`).catch(() => null);
+    return json(res, 200, { weather: h ? await weatherFor(h) : null, next: h ? await nextStay(h.id) : null });
+  }
   const [homes, open] = await Promise.all([db.select('res_homes', 'active=eq.true&order=name.asc'), db.select('res_visits', `checker_id=eq.${c.id}&status=eq.open&order=started_at.desc&limit=5`)]);
   const last = await db.select('res_visits', `status=neq.open&order=started_at.desc&limit=300&select=home_id,started_at`);
   const lastBy = {}; for (const v of last) if (!lastBy[v.home_id]) lastBy[v.home_id] = v.started_at;
@@ -91,9 +80,11 @@ async function checkAction(b, res) {
     const missingPhotos = REQUIRED_PHOTOS.filter((k) => !have.has(k));
     const unchecked = keys.filter((k) => !items[k]);
     if (missingPhotos.length || unchecked.length) return json(res, 400, { error: `Still needed: ${[...missingPhotos.map((k) => PHOTO_SLOTS.find(([s]) => s === k)[1] + ' photo'), ...(unchecked.length ? [`${unchecked.length} checklist item${unchecked.length > 1 ? 's' : ''}`] : [])].join(', ')}.` });
+    const home = await db.one('res_homes', `id=eq.${v.home_id}`);
+    const wx = snapshot(await weatherFor(home));
+    if (wx) patch.readings = { ...patch.readings, wx };
     const done = { ...v, ...patch, finished_at: new Date().toISOString(), end_geo: geo(b.geo), status: 'review' };
     await db.update('res_visits', `id=eq.${v.id}`, { ...patch, finished_at: done.finished_at, end_geo: done.end_geo, status: 'review' });
-    const home = await db.one('res_homes', `id=eq.${v.home_id}`);
     const [head] = verdict(done);
     let sent = false;
     if (home.auto_send && head === 'All well.' && !(done.asks || []).length) { try { await sendReport(done); sent = true; } catch (err) { console.error('auto report', err.message); } }
@@ -116,7 +107,8 @@ async function visitReport(req, res) {
   if (!v) return json(res, 404, { error: 'Report not found' });
   const checker = v.checker_id ? await db.one('res_checkers', `id=eq.${v.checker_id}`).catch(() => null) : null;
   const urls = await signPhotos((v.photos || []).map((p) => p.path), 60 * 60 * 6);
-  return json(res, 200, { home: { name: home.name, address: home.address }, checker: checker?.name || null,
+  const next = await nextStay(home.id);
+  return json(res, 200, { next, home: { name: home.name, address: home.address }, checker: checker?.name || null,
     visit: { started_at: v.started_at, finished_at: v.finished_at, readings: v.readings, items: v.items, notes: v.notes, asks: v.asks, verdict: verdict(v), photos: (v.photos || []).map((p) => ({ slot: p.slot, label: p.label, at: p.at, url: urls[p.path] || null })) },
     inside: CHECK_INSIDE, outside: CHECK_OUTSIDE, slots: PHOTO_SLOTS });
 }
@@ -127,7 +119,8 @@ async function calendar(req, res) {
   const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
   const stays = await db.select('res_stays', `home_id=eq.${home.id}&status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=60`);
   const reports = await db.select('res_visits', `home_id=eq.${home.id}&status=eq.sent&order=started_at.desc&limit=12&select=id,started_at,items,asks`).catch(() => []);
-  return json(res, 200, { reports: reports.map((v) => ({ id: v.id, at: v.started_at, verdict: verdict(v)[0] })), home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
+  const weather = await weatherFor(home);
+  return json(res, 200, { weather, reports: reports.map((v) => ({ id: v.id, at: v.started_at, verdict: verdict(v)[0] })), home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
 }
 
 async function addStay(b, res) {

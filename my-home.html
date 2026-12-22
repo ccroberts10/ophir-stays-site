@@ -67,6 +67,7 @@
     <div class="wrap mh-grid">
       <div>
         <div class="mh-cal" id="mh-cal" aria-label="Calendar"></div>
+        <div id="mh-wx" class="mh-wxb" hidden><h2 class="display mh-h">This week at the house</h2><div id="mh-wxd"></div><p class="fine" style="margin-top:8px">From the National Weather Service. We check after every big storm and hard freeze.</p></div>
         <h2 class="display mh-h">Your stays</h2>
         <div id="mh-stays"><p class="msg">Loading…</p></div>
         <h2 class="display mh-h">Weekly reports</h2>
@@ -152,7 +153,7 @@ b.disabled=false;});})();
 .mh-stay .st{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}.mh-stay .st.ok{color:#4F6B4A}
 .mh-stay button{margin-top:10px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .mh-form{border:1px solid var(--line);background:#fff;padding:28px}
-.mh-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mh-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.mh-form input,.mh-form select{width:100%;min-width:0;box-sizing:border-box}
 .mh-form .field{margin-bottom:14px}
 .mh-form input,.mh-form textarea{font-size:16px}
 .mh-sub{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin:22px 0 10px}
@@ -164,7 +165,10 @@ b.disabled=false;});})();
 .mh-opt b{display:block;font-weight:500;font-size:16px}.mh-opt small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px}
 .mh-opt textarea{width:100%;margin-top:10px;border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px}
 .mh-form .fine{margin:16px 0}
-.mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}
+.mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}.nl{display:none!important}
+.wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
 .mh-book{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mh-book .btn{font-size:12px;padding:10px 14px}
 @media(max-width:860px){.mh-grid{grid-template-columns:1fr;gap:28px}.mh-top{padding-top:100px}}
 @media(max-width:520px){.mh-row{grid-template-columns:1fr}.mh-form{padding:20px}}
@@ -178,6 +182,8 @@ b.disabled=false;});})();
     var qs='n='+encodeURIComponent(who.name||'')+'&e='+encodeURIComponent(who.email||'')+'&d='+encodeURIComponent(nice(a)+' to '+nice(d));
     return '<div class="mh-book">'+o.map(function(k){return '<a class="btn btn-rust sm" href="'+BOOK[k][0]+'?'+qs+'">'+BOOK[k][1]+'</a>'}).join('')+'</div>'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function nice(x){return new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
   var today=iso(new Date());
@@ -213,12 +219,14 @@ b.disabled=false;});})();
   }
   async function load(){
     if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
-      apply({home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
+      var W=[];for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()+i);W.push({date:iso(dd),hi:[31,28,24,22,30,34,36][i],lo:[12,9,-2,-6,8,14,15][i],short:['Mostly Sunny','Snow Showers Likely','Snow','Mostly Sunny','Sunny','Partly Sunny','Sunny'][i],snow:[0,4,7,0,0,0,0][i]})}
+      apply({weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
     if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
   function apply(j){stays=j.stays||[];who=j.contact||{};
+    if(j.weather&&j.weather.days&&j.weather.days.length){document.getElementById('mh-wxd').innerHTML=wxStrip(j.weather);document.getElementById('mh-wx').hidden=false}
     var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}

@@ -108,16 +108,22 @@ header,.site-header,footer,.site-footer,.nl{display:none!important}body{backgrou
 .slot input{display:none}
 .slot:not(.done) em{position:static;background:none;color:var(--charcoal);font-size:14px}.slot:not(.done) em:after{content:'Tap to take photo';display:block;font-size:11px;color:var(--muted);margin-top:3px}
 .ck textarea{width:100%;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px}
-.ask{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-bottom:8px}.ask input{border:1px solid var(--line);padding:10px;font:inherit;font-size:15px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-bottom:8px}.ask input{border:1px solid var(--line);padding:10px;font:inherit;font-size:15px;width:100%;min-width:0;box-sizing:border-box}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
 .bar .btn{flex:1;max-width:520px}.st{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}.st.err{color:#A8532A}
 .notes{font-size:14px;background:#FBF3EE;border:1px solid #E9D3C4;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+.wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
+.nx{font-size:14px;line-height:1.5}.nx ul{margin:6px 0 0;padding-left:18px}
 </style><script>
 (function(){
 var q=new URLSearchParams(location.search),K=q.get('k')||'',root=document.getElementById('ck'),D=null,V=null,home=null,saveT=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function post(b){b.k=K;return fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})}
 function where(){return new Promise(function(ok){if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(){ok(null)},{enableHighAccuracy:true,timeout:8000})})}
+function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
 function ago(iso){if(!iso)return 'No visits yet';var d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'Visited today':d===1?'Visited yesterday':'Last visit '+d+' days ago'}
 async function load(){
   if(!K){root.innerHTML='<p class="st err">This page needs your checker link.</p>';return}
@@ -139,6 +145,7 @@ function visit(){
   var r=V.readings||{};
   root.innerHTML='<p class="eb">Weekly visit</p><h1>'+esc(home.name)+'</h1><p class="sub">'+esc(home.address||'')+' \u00b7 started '+new Date(V.started_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</p>'+
    ((home.access_notes||home.notes)?'<div class="notes">'+esc(home.access_notes||home.notes)+'</div>':'')+
+   '<div class="sec" id="wxs"><h2>Weather and next stay</h2><p class="st" style="margin:0">Loading\u2026</p></div>'+
    '<div class="sec"><h2>Photos</h2><div class="ph">'+D.slots.map(function(sl){var p=(V.photos||[]).filter(function(x){return x.slot===sl[0]})[0];return '<label class="slot'+(D.required.indexOf(sl[0])>=0?' req':'')+(p?' done':'')+'" data-slot="'+sl[0]+'">'+(p&&p._thumb?'<img src="'+p._thumb+'">':'')+'<em>'+esc(sl[1])+(p?' \u2713':'')+'</em><input type="file" accept="image/*" capture="environment"></label>'}).join('')+
      '<label class="slot" data-slot="extra"><em>Add another photo'+((V.photos||[]).filter(function(x){return x.slot==='extra'}).length?' ('+(V.photos||[]).filter(function(x){return x.slot==='extra'}).length+')':'')+'</em><input type="file" accept="image/*" capture="environment"></label></div><p class="st" id="pst"></p></div>'+
    '<div class="sec"><h2>Readings</h2><div class="rd"><div><label>Inside \u00b0F</label><input inputmode="decimal" data-r="inside" value="'+esc(r.inside||'')+'"></div><div><label>Thermostat set to \u00b0F</label><input inputmode="decimal" data-r="setpoint" value="'+esc(r.setpoint||'')+'"></div><div><label>Outside \u00b0F</label><input inputmode="decimal" data-r="outside" value="'+esc(r.outside||'')+'"></div><div><label>Hot tub \u00b0F</label><input inputmode="decimal" data-r="hottub" value="'+esc(r.hottub||'')+'"></div><div><label>New snow, inches</label><input inputmode="decimal" data-r="snow" value="'+esc(r.snow||'')+'"></div></div></div>'+
@@ -156,7 +163,12 @@ function visit(){
   root.querySelectorAll('.slot input').forEach(function(inp){inp.onchange=function(){var f=inp.files[0];if(f)upload(inp.parentNode.dataset.slot,f)}});
   root.querySelector('#back').onclick=function(){flush().then(load)};
   root.querySelector('#fin').onclick=finish;
+  loadWx();
 }
+var WX={};
+function loadWx(){var el=root.querySelector('#wxs');if(!el)return;function draw(j){var n=j.next;el.innerHTML='<h2>Weather and next stay</h2>'+(wxStrip(j.weather)||'<p class="st" style="margin:0">Forecast unavailable right now.</p>')+(n?'<div class="nx" style="margin-top:12px"><b>Owners arrive '+esc(nice2(n.arrive))+(n.arrive_time?', '+esc(n.arrive_time):'')+'</b> '+(n.confirmed?'(confirmed)':'(not confirmed yet)')+(n.items.length?'<ul>'+n.items.map(function(i){return '<li>'+esc(i.label)+(i.detail?': '+esc(i.detail):'')+'</li>'}).join('')+'</ul>':'')+'</div>':'<p class="nx" style="margin:10px 0 0;color:var(--muted)">No owner stay on the calendar.</p>')}
+  if(WX[home.id])return draw(WX[home.id]);
+  fetch('/api/residence?k='+encodeURIComponent(K)+'&wx='+home.id).then(function(r){return r.json()}).then(function(j){WX[home.id]=j;draw(j)}).catch(function(){el.querySelector('.st').textContent='Forecast unavailable right now.'})}
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,1500)}
 function flush(){clearTimeout(saveT);return post({action:'check_save',visit_id:V.id,items:V.items,readings:V.readings,notes:V.notes,asks:V.asks}).catch(function(){})}
 function shrink(file){return new Promise(function(ok,no){var img=new Image();img.onload=function(){var m=1600,w=img.width,h=img.height,s=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78));URL.revokeObjectURL(img.src)};img.onerror=function(){no(new Error('Could not read that photo'))};img.src=URL.createObjectURL(file)})}

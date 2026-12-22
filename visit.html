@@ -89,18 +89,24 @@ st.textContent='Thank you. The next note arrives with the season.';f.email.value
 b.disabled=false;});})();
 </script><style>
 .vr{max-width:880px;margin:0 auto;padding:110px 24px 80px}.vr h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:6px 0 4px}.vr .sub{color:var(--muted);margin:0 0 18px}
-.vk{display:flex;gap:14px;align-items:center;padding:14px 18px;margin:0 0 16px;border:1px solid}.vk b{font-size:20px;font-weight:500}
+.vk{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 18px;margin:0 0 16px;border:1px solid}.vk b{font-size:20px;font-weight:500;white-space:nowrap}
 .vk.ok{background:#EEF3EC;border-color:#CFDCCB}.vk.ok b{color:#3F5E3A}.vk.no{background:#FBF3EE;border-color:#E9D3C4}.vk.no b{color:#A8532A}
 .vkv{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.vkv div{border:1px solid var(--line);background:#FBF8F3;padding:8px 12px;min-width:110px}.vkv small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.vkv b{font-weight:500;font-size:17px}
 .vph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}.vph a{display:block}.vph img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);display:block}.vph p{margin:4px 0 0;font-size:13px}.vph p span{color:var(--muted)}
 .vcols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.vr h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--rust);margin:18px 0 8px}
 .vl{list-style:none;margin:0;padding:0;font-size:15px}.vl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0}.vl .ok{color:#4F6B4A}.vl .pr{color:#A8532A}.vl li>span:last-child{white-space:nowrap}
 .vask{border:1px solid #E9D3C4;background:#FBF3EE;padding:12px 16px}
-@media(max-width:700px){.vph{grid-template-columns:1fr 1fr}.vcols{grid-template-columns:1fr}.vr h1{font-size:30px}}
+.vr .wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.vr .wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
+.vnx ul{margin:6px 0 0;padding-left:18px}.nl{display:none!important}
+@media(max-width:700px){.vph{grid-template-columns:1fr 1fr}.vcols{grid-template-columns:1fr;gap:0}.vr h1{font-size:30px}.vr{padding-top:92px}.vkv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vkv div{min-width:0}}
 </style><script>
 (function(){
 var q=new URLSearchParams(location.search),el=document.getElementById('vr');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
 fetch('/api/residence?t='+encodeURIComponent(q.get('t')||'')+'&v='+encodeURIComponent(q.get('v')||'')).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(j){
   var v=j.visit,r=v.readings||{},t=function(x){return new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
   var L={};j.slots.forEach(function(s){L[s[0]]=s[1]});
@@ -111,7 +117,8 @@ fetch('/api/residence?t='+encodeURIComponent(q.get('t')||'')+'&v='+encodeURIComp
    '<div class="vk '+(v.verdict[0]==='All well.'?'ok':'no')+'"><b>'+esc(v.verdict[0])+'</b><span>'+esc(v.verdict[1])+'</span></div>'+
    (kv.length?'<div class="vkv">'+kv.map(function(x){return '<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>':'')+
    '<div class="vph">'+v.photos.filter(function(p){return p.url}).map(function(p){return '<a href="'+p.url+'" target="_blank" rel="noopener"><img src="'+p.url+'" alt="'+esc(L[p.slot]||'Photo')+'"></a><p>'+esc(L[p.slot]||p.label||'Photo')+' <span>'+(p.at?t(p.at):'')+'</span></p>'}).map(function(h){return '<div>'+h+'</div>'}).join('')+'</div>'+
-   '<div class="vcols"><div><h3>Inside</h3>'+list(j.inside)+'<h3>Outside</h3>'+list(j.outside)+'</div><div>'+(v.notes?'<h3>Notes</h3><p>'+esc(v.notes).replace(/\n/g,'<br>')+'</p>':'')+((v.asks||[]).length?'<h3>Needs your OK</h3><div class="vask"><ul style="margin:0;padding-left:18px">'+v.asks.map(function(a){return '<li>'+esc(a.text)+(a.cost?', about $'+esc(a.cost):'')+'</li>'}).join('')+'</ul><p style="margin:8px 0 0">Text or email Casey YES and it\u2019s done.</p></div>':'')+'<h3>Questions</h3><p>Casey Roberts \u00b7 970-779-8992 \u00b7 casey@ophirstays.com</p></div></div>';
+   (r.wx&&r.wx.days?'<h3 style="margin-top:0">The week ahead at the house</h3>'+wxStrip(r.wx)+'<div style="height:10px"></div>':'')+
+   '<div class="vcols"><div><h3>Inside</h3>'+list(j.inside)+'<h3>Outside</h3>'+list(j.outside)+'</div><div>'+(v.notes?'<h3>Notes</h3><p>'+esc(v.notes).replace(/\n/g,'<br>')+'</p>':'')+((v.asks||[]).length?'<h3>Needs your OK</h3><div class="vask"><ul style="margin:0;padding-left:18px">'+v.asks.map(function(a){return '<li>'+esc(a.text)+(a.cost?', about $'+esc(a.cost):'')+'</li>'}).join('')+'</ul><p style="margin:8px 0 0">Text or email Casey YES and it\u2019s done.</p></div>':'')+(j.next?'<h3>Your next stay</h3><div class="vnx"><p style="margin:0">Arriving '+esc(nice2(j.next.arrive))+(j.next.arrive_time?', '+esc(j.next.arrive_time):'')+', leaving '+esc(nice2(j.next.depart))+'. <span style="color:'+(j.next.confirmed?'#3F5E3A':'#A8532A')+'">'+(j.next.confirmed?'Confirmed.':'Received. Casey will confirm.')+'</span></p>'+(j.next.items.length?'<ul>'+j.next.items.map(function(i){return '<li>'+esc(i.label)+(i.detail?': <span style="color:var(--muted)">'+esc(i.detail)+'</span>':'')+'</li>'}).join('')+'</ul>':'')+'</div>':'')+'<h3>Questions</h3><p>Casey Roberts \u00b7 970-779-8992 \u00b7 casey@ophirstays.com</p></div></div>';
 }).catch(function(e){el.innerHTML='<p class="msg">'+esc(e.message||'Report not found')+'</p>'});
 })();
 </script>

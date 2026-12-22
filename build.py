@@ -2815,6 +2815,7 @@ my_home_body = f"""
     <div class="wrap mh-grid">
       <div>
         <div class="mh-cal" id="mh-cal" aria-label="Calendar"></div>
+        <div id="mh-wx" class="mh-wxb" hidden><h2 class="display mh-h">This week at the house</h2><div id="mh-wxd"></div><p class="fine" style="margin-top:8px">From the National Weather Service. We check after every big storm and hard freeze.</p></div>
         <h2 class="display mh-h">Your stays</h2>
         <div id="mh-stays"><p class="msg">Loading…</p></div>
         <h2 class="display mh-h">Weekly reports</h2>
@@ -2869,7 +2870,7 @@ MY_HOME_JS = r"""
 .mh-stay .st{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}.mh-stay .st.ok{color:#4F6B4A}
 .mh-stay button{margin-top:10px;background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .mh-form{border:1px solid var(--line);background:#fff;padding:28px}
-.mh-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mh-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.mh-form input,.mh-form select{width:100%;min-width:0;box-sizing:border-box}
 .mh-form .field{margin-bottom:14px}
 .mh-form input,.mh-form textarea{font-size:16px}
 .mh-sub{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin:22px 0 10px}
@@ -2881,7 +2882,10 @@ MY_HOME_JS = r"""
 .mh-opt b{display:block;font-weight:500;font-size:16px}.mh-opt small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px}
 .mh-opt textarea{width:100%;margin-top:10px;border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px}
 .mh-form .fine{margin:16px 0}
-.mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}
+.mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}.nl{display:none!important}
+.wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
 .mh-book{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mh-book .btn{font-size:12px;padding:10px 14px}
 @media(max-width:860px){.mh-grid{grid-template-columns:1fr;gap:28px}.mh-top{padding-top:100px}}
 @media(max-width:520px){.mh-row{grid-template-columns:1fr}.mh-form{padding:20px}}
@@ -2895,6 +2899,8 @@ MY_HOME_JS = r"""
     var qs='n='+encodeURIComponent(who.name||'')+'&e='+encodeURIComponent(who.email||'')+'&d='+encodeURIComponent(nice(a)+' to '+nice(d));
     return '<div class="mh-book">'+o.map(function(k){return '<a class="btn btn-rust sm" href="'+BOOK[k][0]+'?'+qs+'">'+BOOK[k][1]+'</a>'}).join('')+'</div>'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function nice(x){return new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
   var today=iso(new Date());
@@ -2930,12 +2936,14 @@ MY_HOME_JS = r"""
   }
   async function load(){
     if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
-      apply({home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
+      var W=[];for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()+i);W.push({date:iso(dd),hi:[31,28,24,22,30,34,36][i],lo:[12,9,-2,-6,8,14,15][i],short:['Mostly Sunny','Snow Showers Likely','Snow','Mostly Sunny','Sunny','Partly Sunny','Sunny'][i],snow:[0,4,7,0,0,0,0][i]})}
+      apply({weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
     if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
   function apply(j){stays=j.stays||[];who=j.contact||{};
+    if(j.weather&&j.weather.days&&j.weather.days.length){document.getElementById('mh-wxd').innerHTML=wxStrip(j.weather);document.getElementById('mh-wx').hidden=false}
     var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}
@@ -2980,10 +2988,14 @@ header,.site-header,footer,.site-footer,.nl{display:none!important}body{backgrou
 .slot input{display:none}
 .slot:not(.done) em{position:static;background:none;color:var(--charcoal);font-size:14px}.slot:not(.done) em:after{content:'Tap to take photo';display:block;font-size:11px;color:var(--muted);margin-top:3px}
 .ck textarea{width:100%;border:1px solid var(--line);padding:10px;font:inherit;font-size:16px}
-.ask{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-bottom:8px}.ask input{border:1px solid var(--line);padding:10px;font:inherit;font-size:15px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-bottom:8px}.ask input{border:1px solid var(--line);padding:10px;font:inherit;font-size:15px;width:100%;min-width:0;box-sizing:border-box}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
 .bar .btn{flex:1;max-width:520px}.st{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}.st.err{color:#A8532A}
 .notes{font-size:14px;background:#FBF3EE;border:1px solid #E9D3C4;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+.wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
+.nx{font-size:14px;line-height:1.5}.nx ul{margin:6px 0 0;padding-left:18px}
 </style>"""
 check_body = """<div class="ck" id="ck"><p class="st">Loading…</p></div>"""
 CHECK_JS = CHECK_CSS + r"""<script>
@@ -2992,6 +3004,8 @@ var q=new URLSearchParams(location.search),K=q.get('k')||'',root=document.getEle
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function post(b){b.k=K;return fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})}
 function where(){return new Promise(function(ok){if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(){ok(null)},{enableHighAccuracy:true,timeout:8000})})}
+function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
 function ago(iso){if(!iso)return 'No visits yet';var d=Math.round((Date.now()-new Date(iso))/864e5);return d<=0?'Visited today':d===1?'Visited yesterday':'Last visit '+d+' days ago'}
 async function load(){
   if(!K){root.innerHTML='<p class="st err">This page needs your checker link.</p>';return}
@@ -3013,6 +3027,7 @@ function visit(){
   var r=V.readings||{};
   root.innerHTML='<p class="eb">Weekly visit</p><h1>'+esc(home.name)+'</h1><p class="sub">'+esc(home.address||'')+' \u00b7 started '+new Date(V.started_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</p>'+
    ((home.access_notes||home.notes)?'<div class="notes">'+esc(home.access_notes||home.notes)+'</div>':'')+
+   '<div class="sec" id="wxs"><h2>Weather and next stay</h2><p class="st" style="margin:0">Loading\u2026</p></div>'+
    '<div class="sec"><h2>Photos</h2><div class="ph">'+D.slots.map(function(sl){var p=(V.photos||[]).filter(function(x){return x.slot===sl[0]})[0];return '<label class="slot'+(D.required.indexOf(sl[0])>=0?' req':'')+(p?' done':'')+'" data-slot="'+sl[0]+'">'+(p&&p._thumb?'<img src="'+p._thumb+'">':'')+'<em>'+esc(sl[1])+(p?' \u2713':'')+'</em><input type="file" accept="image/*" capture="environment"></label>'}).join('')+
      '<label class="slot" data-slot="extra"><em>Add another photo'+((V.photos||[]).filter(function(x){return x.slot==='extra'}).length?' ('+(V.photos||[]).filter(function(x){return x.slot==='extra'}).length+')':'')+'</em><input type="file" accept="image/*" capture="environment"></label></div><p class="st" id="pst"></p></div>'+
    '<div class="sec"><h2>Readings</h2><div class="rd"><div><label>Inside \u00b0F</label><input inputmode="decimal" data-r="inside" value="'+esc(r.inside||'')+'"></div><div><label>Thermostat set to \u00b0F</label><input inputmode="decimal" data-r="setpoint" value="'+esc(r.setpoint||'')+'"></div><div><label>Outside \u00b0F</label><input inputmode="decimal" data-r="outside" value="'+esc(r.outside||'')+'"></div><div><label>Hot tub \u00b0F</label><input inputmode="decimal" data-r="hottub" value="'+esc(r.hottub||'')+'"></div><div><label>New snow, inches</label><input inputmode="decimal" data-r="snow" value="'+esc(r.snow||'')+'"></div></div></div>'+
@@ -3030,7 +3045,12 @@ function visit(){
   root.querySelectorAll('.slot input').forEach(function(inp){inp.onchange=function(){var f=inp.files[0];if(f)upload(inp.parentNode.dataset.slot,f)}});
   root.querySelector('#back').onclick=function(){flush().then(load)};
   root.querySelector('#fin').onclick=finish;
+  loadWx();
 }
+var WX={};
+function loadWx(){var el=root.querySelector('#wxs');if(!el)return;function draw(j){var n=j.next;el.innerHTML='<h2>Weather and next stay</h2>'+(wxStrip(j.weather)||'<p class="st" style="margin:0">Forecast unavailable right now.</p>')+(n?'<div class="nx" style="margin-top:12px"><b>Owners arrive '+esc(nice2(n.arrive))+(n.arrive_time?', '+esc(n.arrive_time):'')+'</b> '+(n.confirmed?'(confirmed)':'(not confirmed yet)')+(n.items.length?'<ul>'+n.items.map(function(i){return '<li>'+esc(i.label)+(i.detail?': '+esc(i.detail):'')+'</li>'}).join('')+'</ul>':'')+'</div>':'<p class="nx" style="margin:10px 0 0;color:var(--muted)">No owner stay on the calendar.</p>')}
+  if(WX[home.id])return draw(WX[home.id]);
+  fetch('/api/residence?k='+encodeURIComponent(K)+'&wx='+home.id).then(function(r){return r.json()}).then(function(j){WX[home.id]=j;draw(j)}).catch(function(){el.querySelector('.st').textContent='Forecast unavailable right now.'})}
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,1500)}
 function flush(){clearTimeout(saveT);return post({action:'check_save',visit_id:V.id,items:V.items,readings:V.readings,notes:V.notes,asks:V.asks}).catch(function(){})}
 function shrink(file){return new Promise(function(ok,no){var img=new Image();img.onload=function(){var m=1600,w=img.width,h=img.height,s=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78));URL.revokeObjectURL(img.src)};img.onerror=function(){no(new Error('Could not read that photo'))};img.src=URL.createObjectURL(file)})}
@@ -3056,18 +3076,24 @@ check_page = page('Weekly visit · Ophir Residence', 'Ophir Residence checker pa
 
 VISIT_JS = r"""<style>
 .vr{max-width:880px;margin:0 auto;padding:110px 24px 80px}.vr h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:6px 0 4px}.vr .sub{color:var(--muted);margin:0 0 18px}
-.vk{display:flex;gap:14px;align-items:center;padding:14px 18px;margin:0 0 16px;border:1px solid}.vk b{font-size:20px;font-weight:500}
+.vk{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 18px;margin:0 0 16px;border:1px solid}.vk b{font-size:20px;font-weight:500;white-space:nowrap}
 .vk.ok{background:#EEF3EC;border-color:#CFDCCB}.vk.ok b{color:#3F5E3A}.vk.no{background:#FBF3EE;border-color:#E9D3C4}.vk.no b{color:#A8532A}
 .vkv{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.vkv div{border:1px solid var(--line);background:#FBF8F3;padding:8px 12px;min-width:110px}.vkv small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.vkv b{font-weight:500;font-size:17px}
 .vph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}.vph a{display:block}.vph img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);display:block}.vph p{margin:4px 0 0;font-size:13px}.vph p span{color:var(--muted)}
 .vcols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.vr h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--rust);margin:18px 0 8px}
 .vl{list-style:none;margin:0;padding:0;font-size:15px}.vl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0}.vl .ok{color:#4F6B4A}.vl .pr{color:#A8532A}.vl li>span:last-child{white-space:nowrap}
 .vask{border:1px solid #E9D3C4;background:#FBF3EE;padding:12px 16px}
-@media(max-width:700px){.vph{grid-template-columns:1fr 1fr}.vcols{grid-template-columns:1fr}.vr h1{font-size:30px}}
+.vr .wx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}.wx div{background:#FBF8F3;border:1px solid #EEE8DF;padding:7px 2px;text-align:center;font-size:12px;line-height:1.35}.wx b{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wx i{display:block;font-style:normal;color:var(--muted);font-size:11px;min-height:2.6em}.wx em{font-style:normal;color:#3D6E8C;font-size:11px;display:block}
+.wxf{margin:0 0 6px;padding:0;list-style:none}.wxf li{font-size:14px;color:#A8532A;padding:2px 0}.wxf li:before{content:'▲';font-size:9px;margin-right:6px;position:relative;top:-1px}
+@media(max-width:420px){.vr .wx{grid-template-columns:repeat(4,1fr)}.wx div:nth-child(n+5){display:none}}
+.vnx ul{margin:6px 0 0;padding-left:18px}.nl{display:none!important}
+@media(max-width:700px){.vph{grid-template-columns:1fr 1fr}.vcols{grid-template-columns:1fr;gap:0}.vr h1{font-size:30px}.vr{padding-top:92px}.vkv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vkv div{min-width:0}}
 </style><script>
 (function(){
 var q=new URLSearchParams(location.search),el=document.getElementById('vr');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wxStrip(w){if(!w||!w.days||!w.days.length)return '';var sw=function(t){return String(t||'').replace(/Chance /g,'').replace(/Slight /g,'').replace(/ then .*/,'')};return (w.flags&&w.flags.length?'<ul class="wxf">'+w.flags.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'<div class="wx">'+w.days.slice(0,7).map(function(d){return '<div><b>'+new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+'</b>'+(d.hi==null?'\u2013':d.hi)+'\u00b0 / '+(d.lo==null?'\u2013':d.lo)+'\u00b0<i>'+esc(sw(d.short))+'</i>'+(d.snow?'<em>'+(d.snow<1?'<1':Math.round(d.snow))+'\u2033 snow</em>':'')+'</div>'}).join('')+'</div>'}
+function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})}
 fetch('/api/residence?t='+encodeURIComponent(q.get('t')||'')+'&v='+encodeURIComponent(q.get('v')||'')).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(j){
   var v=j.visit,r=v.readings||{},t=function(x){return new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
   var L={};j.slots.forEach(function(s){L[s[0]]=s[1]});
@@ -3078,7 +3104,8 @@ fetch('/api/residence?t='+encodeURIComponent(q.get('t')||'')+'&v='+encodeURIComp
    '<div class="vk '+(v.verdict[0]==='All well.'?'ok':'no')+'"><b>'+esc(v.verdict[0])+'</b><span>'+esc(v.verdict[1])+'</span></div>'+
    (kv.length?'<div class="vkv">'+kv.map(function(x){return '<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>':'')+
    '<div class="vph">'+v.photos.filter(function(p){return p.url}).map(function(p){return '<a href="'+p.url+'" target="_blank" rel="noopener"><img src="'+p.url+'" alt="'+esc(L[p.slot]||'Photo')+'"></a><p>'+esc(L[p.slot]||p.label||'Photo')+' <span>'+(p.at?t(p.at):'')+'</span></p>'}).map(function(h){return '<div>'+h+'</div>'}).join('')+'</div>'+
-   '<div class="vcols"><div><h3>Inside</h3>'+list(j.inside)+'<h3>Outside</h3>'+list(j.outside)+'</div><div>'+(v.notes?'<h3>Notes</h3><p>'+esc(v.notes).replace(/\n/g,'<br>')+'</p>':'')+((v.asks||[]).length?'<h3>Needs your OK</h3><div class="vask"><ul style="margin:0;padding-left:18px">'+v.asks.map(function(a){return '<li>'+esc(a.text)+(a.cost?', about $'+esc(a.cost):'')+'</li>'}).join('')+'</ul><p style="margin:8px 0 0">Text or email Casey YES and it\u2019s done.</p></div>':'')+'<h3>Questions</h3><p>Casey Roberts \u00b7 970-779-8992 \u00b7 casey@ophirstays.com</p></div></div>';
+   (r.wx&&r.wx.days?'<h3 style="margin-top:0">The week ahead at the house</h3>'+wxStrip(r.wx)+'<div style="height:10px"></div>':'')+
+   '<div class="vcols"><div><h3>Inside</h3>'+list(j.inside)+'<h3>Outside</h3>'+list(j.outside)+'</div><div>'+(v.notes?'<h3>Notes</h3><p>'+esc(v.notes).replace(/\n/g,'<br>')+'</p>':'')+((v.asks||[]).length?'<h3>Needs your OK</h3><div class="vask"><ul style="margin:0;padding-left:18px">'+v.asks.map(function(a){return '<li>'+esc(a.text)+(a.cost?', about $'+esc(a.cost):'')+'</li>'}).join('')+'</ul><p style="margin:8px 0 0">Text or email Casey YES and it\u2019s done.</p></div>':'')+(j.next?'<h3>Your next stay</h3><div class="vnx"><p style="margin:0">Arriving '+esc(nice2(j.next.arrive))+(j.next.arrive_time?', '+esc(j.next.arrive_time):'')+', leaving '+esc(nice2(j.next.depart))+'. <span style="color:'+(j.next.confirmed?'#3F5E3A':'#A8532A')+'">'+(j.next.confirmed?'Confirmed.':'Received. Casey will confirm.')+'</span></p>'+(j.next.items.length?'<ul>'+j.next.items.map(function(i){return '<li>'+esc(i.label)+(i.detail?': <span style="color:var(--muted)">'+esc(i.detail)+'</span>':'')+'</li>'}).join('')+'</ul>':'')+'</div>':'')+'<h3>Questions</h3><p>Casey Roberts \u00b7 970-779-8992 \u00b7 casey@ophirstays.com</p></div></div>';
 }).catch(function(e){el.innerHTML='<p class="msg">'+esc(e.message||'Report not found')+'</p>'});
 })();
 </script>"""

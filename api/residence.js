@@ -45,7 +45,7 @@ async function calendar(req, res) {
   if (!home) return json(res, 404, { error: 'This link is not active. Text Casey at 970-779-8992.' });
   const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
   const stays = await db.select('res_stays', `home_id=eq.${home.id}&status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=60`);
-  return json(res, 200, { home: { name: home.name, owners: home.owners, plan: home.plan }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
+  return json(res, 200, { home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
 }
 
 async function addStay(b, res) {

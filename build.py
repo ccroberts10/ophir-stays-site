@@ -2802,9 +2802,9 @@ MY_REQ_HOUSE = [('ready', 'Home warmed up and ready', 'Heat up, lights on, beds 
   ('firewood', 'Firewood stacked', 'Split, dry and by the fireplace.', ''),
   ('flowers', 'Fresh flowers', 'From a local florist.', ''),
   ('midclean', 'A clean partway through the stay', 'Fresh towels and sheets for longer stays.', '')]
-MY_REQ_TRIP = [('ski', 'Ski or snowboard rentals', 'Fitted at the house or picked up at the shop, with a member discount.', 'Who is skiing, their height, weight, shoe size and ability, and which days'),
-  ('bike', 'Bike rentals', 'Delivered and fitted, with a member discount.', 'Who is riding, their height, and which days'),
-  ('ride', 'Airport ride', 'Met at Durango airport and driven to the door.', 'Airline, flight number and landing time'),
+MY_REQ_TRIP = [('ski', 'Ski or snowboard rentals', 'Fitted at the house by Durango Ski &amp; Patio, or 10% off if you pick up at the shop. You\'ll add sizes and see prices on the next step.', ''),
+  ('bike', 'Bike rentals', 'Delivered and fitted at the house. You\'ll add riders and see prices on the next step.', ''),
+  ('ride', 'Airport ride', 'RAD Transportation meets you at Durango airport. You\'ll book your flight time and see the fare on the next step.', ''),
   ('dinner', 'Dinner reservations', 'We book them. No charge.', 'Which nights, how many, and any favorite places'),
   ('chef', 'A private chef night', 'Dinner cooked at the house.', 'Which night, how many, and anything to avoid'),
   ('activity', 'Guides, lessons, tee times or tours', 'Fishing, ski lessons, golf, the train.', 'What, when and for whom')]
@@ -2891,13 +2891,18 @@ MY_HOME_JS = r"""
 .mh-opt textarea{width:100%;margin-top:10px;border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px}
 .mh-form .fine{margin:16px 0}
 .mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}
+.mh-book{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mh-book .btn{font-size:12px;padding:10px 14px}
 @media(max-width:860px){.mh-grid{grid-template-columns:1fr;gap:28px}.mh-top{padding-top:100px}}
 @media(max-width:520px){.mh-row{grid-template-columns:1fr}.mh-form{padding:20px}}
 </style>
 <script>
 (function(){
   var q=new URLSearchParams(location.search),tok=q.get('t')||'',demo=q.has('demo'),f=document.getElementById('mh-form'),st=f.querySelector('.form-status');
-  var stays=[],view=new Date(),pickA=null,pickD=null;view.setDate(1);
+  var stays=[],view=new Date(),pickA=null,pickD=null,who={};view.setDate(1);
+  var BOOK={ski:['/gear','Book ski rentals'],bike:['/bikes','Book bike rentals'],ride:['/airport','Book your airport ride']};
+  function books(items,a,d){var o=(items||[]).filter(function(k){return BOOK[k]});if(!o.length)return '';
+    var qs='n='+encodeURIComponent(who.name||'')+'&e='+encodeURIComponent(who.email||'')+'&d='+encodeURIComponent(nice(a)+' to '+nice(d));
+    return '<div class="mh-book">'+o.map(function(k){return '<a class="btn btn-rust sm" href="'+BOOK[k][0]+'?'+qs+'">'+BOOK[k][1]+'</a>'}).join('')+'</div>'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function nice(x){return new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
@@ -2927,7 +2932,7 @@ MY_HOME_JS = r"""
     el.innerHTML=up.map(function(s){var r=s.requests||{},it=(r.items||[]).map(function(k){return LABEL[k]||k});
       return '<div class="mh-stay"><span class="st'+(s.status==='confirmed'?' ok':'')+'">'+(s.status==='confirmed'?'Confirmed':'Received, Casey will confirm')+'</span><h4>'+nice(s.arrive)+' to '+nice(s.depart)+'</h4>'+
         '<p>'+esc([s.arrive_time,s.guests].filter(Boolean).join(' · '))+'</p>'+(it.length?'<p>'+esc(it.join(', '))+'</p>':'')+
-        '<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
+        books(r.items,s.arrive,s.depart)+'<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
     el.querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';return}
       if(demo){stays=stays.filter(function(s){return s.id!==b.dataset.c});list();cal();return}
       b.disabled=true;var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',t:tok,id:b.dataset.c})});if(r.ok)load();else{b.textContent='Could not cancel. Text Casey.'}}});
@@ -2939,7 +2944,7 @@ MY_HOME_JS = r"""
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
-  function apply(j){stays=j.stays||[];document.getElementById('mh-name').textContent=j.home.name;
+  function apply(j){stays=j.stays||[];who=j.contact||{};document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}
   f.addEventListener('submit',async function(e){
@@ -2952,7 +2957,7 @@ MY_HOME_JS = r"""
     try{if(!demo){var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error)}
       else stays.push({id:'d'+Date.now(),arrive:body.arrive,depart:body.depart,arrive_time:body.arrive_time,guests:body.guests,requests:{items:items},status:'new'});
       var when=nice(body.arrive)+' to '+nice(body.depart);
-      f.innerHTML='<div class="mh-done"><h2 class="display mh-h" style="margin-top:0">Got it.</h2><p>'+esc(when)+'. Casey has your requests and will confirm within a day. A copy is in your email.</p><p style="margin-top:16px"><a class="link" href="'+location.pathname+location.search+'">Add another stay</a></p></div>';
+      f.innerHTML='<div class="mh-done"><h2 class="display mh-h" style="margin-top:0">Got it.</h2><p>'+esc(when)+'. Casey has your requests and will confirm within a day. A copy is in your email.</p>'+(books(items,body.arrive,body.depart)?'<p style="margin-top:14px">Finish these now, with live prices. They go straight to our partners:</p>'+books(items,body.arrive,body.depart):'')+'<p style="margin-top:16px"><a class="link" href="'+location.pathname+location.search+'">Add another stay</a></p></div>';
       if(!demo)load();else{list();cal()}
     }catch(err){st.textContent=err.message||'Something went wrong. Text Casey at 970-779-8992.';st.classList.add('err');btn.disabled=false;btn.textContent='Send to Casey'}
   });

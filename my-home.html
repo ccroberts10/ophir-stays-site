@@ -85,7 +85,7 @@
         <h3 class="mh-sub">For the house</h3>
         <div class="mh-opts"><div class="mh-opt"><label><input type="checkbox" name="items" value="ready"><span><b>Home warmed up and ready</b><small>Heat up, lights on, beds made, water running.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="plow"><span><b>Driveway and walks plowed</b><small>The morning you arrive, and again if it snows.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="hottub"><span><b>Hot tub hot</b><small>Checked, cleaned and up to temperature.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="groceries"><span><b>Groceries stocked</b><small>Send the list. Receipts come with the invoice.</small></span></label><textarea data-d="groceries" rows="3" placeholder="Your list: coffee, milk, eggs, a bottle of red, firewood starters..." hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="firewood"><span><b>Firewood stacked</b><small>Split, dry and by the fireplace.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="flowers"><span><b>Fresh flowers</b><small>From a local florist.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="midclean"><span><b>A clean partway through the stay</b><small>Fresh towels and sheets for longer stays.</small></span></label></div></div>
         <h3 class="mh-sub">For your trip</h3>
-        <div class="mh-opts"><div class="mh-opt"><label><input type="checkbox" name="items" value="ski"><span><b>Ski or snowboard rentals</b><small>Fitted at the house or picked up at the shop, with a member discount.</small></span></label><textarea data-d="ski" rows="3" placeholder="Who is skiing, their height, weight, shoe size and ability, and which days" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="bike"><span><b>Bike rentals</b><small>Delivered and fitted, with a member discount.</small></span></label><textarea data-d="bike" rows="3" placeholder="Who is riding, their height, and which days" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="ride"><span><b>Airport ride</b><small>Met at Durango airport and driven to the door.</small></span></label><textarea data-d="ride" rows="3" placeholder="Airline, flight number and landing time" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="dinner"><span><b>Dinner reservations</b><small>We book them. No charge.</small></span></label><textarea data-d="dinner" rows="3" placeholder="Which nights, how many, and any favorite places" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="chef"><span><b>A private chef night</b><small>Dinner cooked at the house.</small></span></label><textarea data-d="chef" rows="3" placeholder="Which night, how many, and anything to avoid" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="activity"><span><b>Guides, lessons, tee times or tours</b><small>Fishing, ski lessons, golf, the train.</small></span></label><textarea data-d="activity" rows="3" placeholder="What, when and for whom" hidden></textarea></div></div>
+        <div class="mh-opts"><div class="mh-opt"><label><input type="checkbox" name="items" value="ski"><span><b>Ski or snowboard rentals</b><small>Fitted at the house by Durango Ski &amp; Patio, or 10% off if you pick up at the shop. You'll add sizes and see prices on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="bike"><span><b>Bike rentals</b><small>Delivered and fitted at the house. You'll add riders and see prices on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="ride"><span><b>Airport ride</b><small>RAD Transportation meets you at Durango airport. You'll book your flight time and see the fare on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="dinner"><span><b>Dinner reservations</b><small>We book them. No charge.</small></span></label><textarea data-d="dinner" rows="3" placeholder="Which nights, how many, and any favorite places" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="chef"><span><b>A private chef night</b><small>Dinner cooked at the house.</small></span></label><textarea data-d="chef" rows="3" placeholder="Which night, how many, and anything to avoid" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="activity"><span><b>Guides, lessons, tee times or tours</b><small>Fishing, ski lessons, golf, the train.</small></span></label><textarea data-d="activity" rows="3" placeholder="What, when and for whom" hidden></textarea></div></div>
         <div class="field" style="margin-top:18px"><label for="mh-n">Anything else</label><textarea id="mh-n" name="notes" rows="3" placeholder="Birthday dinner on Saturday, dog is coming, leave the porch light on"></textarea></div>
         <p class="fine">House work is billed at the vendor's invoice plus 15%, with the invoice attached; arrival prep is included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
         <button class="btn btn-rust" type="submit">Send to Casey</button>
@@ -163,13 +163,18 @@ b.disabled=false;});})();
 .mh-opt textarea{width:100%;margin-top:10px;border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px}
 .mh-form .fine{margin:16px 0}
 .mh-done{border:1px solid var(--line);background:var(--paper);padding:28px}
+.mh-book{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mh-book .btn{font-size:12px;padding:10px 14px}
 @media(max-width:860px){.mh-grid{grid-template-columns:1fr;gap:28px}.mh-top{padding-top:100px}}
 @media(max-width:520px){.mh-row{grid-template-columns:1fr}.mh-form{padding:20px}}
 </style>
 <script>
 (function(){
   var q=new URLSearchParams(location.search),tok=q.get('t')||'',demo=q.has('demo'),f=document.getElementById('mh-form'),st=f.querySelector('.form-status');
-  var stays=[],view=new Date(),pickA=null,pickD=null;view.setDate(1);
+  var stays=[],view=new Date(),pickA=null,pickD=null,who={};view.setDate(1);
+  var BOOK={ski:['/gear','Book ski rentals'],bike:['/bikes','Book bike rentals'],ride:['/airport','Book your airport ride']};
+  function books(items,a,d){var o=(items||[]).filter(function(k){return BOOK[k]});if(!o.length)return '';
+    var qs='n='+encodeURIComponent(who.name||'')+'&e='+encodeURIComponent(who.email||'')+'&d='+encodeURIComponent(nice(a)+' to '+nice(d));
+    return '<div class="mh-book">'+o.map(function(k){return '<a class="btn btn-rust sm" href="'+BOOK[k][0]+'?'+qs+'">'+BOOK[k][1]+'</a>'}).join('')+'</div>'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function nice(x){return new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
@@ -199,7 +204,7 @@ b.disabled=false;});})();
     el.innerHTML=up.map(function(s){var r=s.requests||{},it=(r.items||[]).map(function(k){return LABEL[k]||k});
       return '<div class="mh-stay"><span class="st'+(s.status==='confirmed'?' ok':'')+'">'+(s.status==='confirmed'?'Confirmed':'Received, Casey will confirm')+'</span><h4>'+nice(s.arrive)+' to '+nice(s.depart)+'</h4>'+
         '<p>'+esc([s.arrive_time,s.guests].filter(Boolean).join(' · '))+'</p>'+(it.length?'<p>'+esc(it.join(', '))+'</p>':'')+
-        '<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
+        books(r.items,s.arrive,s.depart)+'<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
     el.querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';return}
       if(demo){stays=stays.filter(function(s){return s.id!==b.dataset.c});list();cal();return}
       b.disabled=true;var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',t:tok,id:b.dataset.c})});if(r.ok)load();else{b.textContent='Could not cancel. Text Casey.'}}});
@@ -211,7 +216,7 @@ b.disabled=false;});})();
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
-  function apply(j){stays=j.stays||[];document.getElementById('mh-name').textContent=j.home.name;
+  function apply(j){stays=j.stays||[];who=j.contact||{};document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
     document.title=j.home.name+' · Ophir Residence';list();cal()}
   f.addEventListener('submit',async function(e){
@@ -224,7 +229,7 @@ b.disabled=false;});})();
     try{if(!demo){var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error)}
       else stays.push({id:'d'+Date.now(),arrive:body.arrive,depart:body.depart,arrive_time:body.arrive_time,guests:body.guests,requests:{items:items},status:'new'});
       var when=nice(body.arrive)+' to '+nice(body.depart);
-      f.innerHTML='<div class="mh-done"><h2 class="display mh-h" style="margin-top:0">Got it.</h2><p>'+esc(when)+'. Casey has your requests and will confirm within a day. A copy is in your email.</p><p style="margin-top:16px"><a class="link" href="'+location.pathname+location.search+'">Add another stay</a></p></div>';
+      f.innerHTML='<div class="mh-done"><h2 class="display mh-h" style="margin-top:0">Got it.</h2><p>'+esc(when)+'. Casey has your requests and will confirm within a day. A copy is in your email.</p>'+(books(items,body.arrive,body.depart)?'<p style="margin-top:14px">Finish these now, with live prices. They go straight to our partners:</p>'+books(items,body.arrive,body.depart):'')+'<p style="margin-top:16px"><a class="link" href="'+location.pathname+location.search+'">Add another stay</a></p></div>';
       if(!demo)load();else{list();cal()}
     }catch(err){st.textContent=err.message||'Something went wrong. Text Casey at 970-779-8992.';st.classList.add('err');btn.disabled=false;btn.textContent='Send to Casey'}
   });

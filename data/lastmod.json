@@ -80,8 +80,8 @@
   "hash": "9daade6b0f2a4875"
  },
  "/journal": {
-  "date": "2026-12-02",
-  "hash": "14ca99b463e8503d"
+  "date": "2026-12-22",
+  "hash": "fa470ca673c87265"
  },
  "/journal/durango-home-earnings": {
   "date": "2026-12-02",
@@ -90,6 +90,10 @@
  "/journal/durango-rides": {
   "date": "2026-12-02",
   "hash": "4d8ecf8c188d24aa"
+ },
+ "/journal/durango-second-home-winter-checklist": {
+  "date": "2026-12-22",
+  "hash": "1506df27ec0325ac"
  },
  "/journal/durango-short-term-rental-rules": {
   "date": "2026-12-02",

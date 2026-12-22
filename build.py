@@ -209,7 +209,7 @@ b.disabled=false;});})();
 OWNER_SU_PATHS = ('/journal/switch-rental-managers-durango', '/journal/durango-short-term-rental-rules', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-home-earnings', '/areas/')
 GUEST_SU_PATHS = ('/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-spring-mountain-biking', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
 def su_band(path):
-    if 'class="su' in path: return ''
+    if 'class="su' in path or path.startswith('/journal/durango-second-home-winter-checklist'): return ''
     owner = path.startswith(OWNER_SU_PATHS)
     if not owner and not path.startswith(GUEST_SU_PATHS): return ''
     if owner:
@@ -227,6 +227,9 @@ def page(title, desc, path, current, body, extra_js='', image='/assets/og.jpg'):
     band = '' if 'class="su' in body else su_band(path)
     if band and "fetch('/api/subscribe'" not in extra_js: extra_js += SIGNUP_JS
     return _link_entities(head(title, desc, path, image) + masthead(current) + '\n<main id="main">\n' + body + band + '\n</main>\n' + FOOT + extra_js + '\n</body>\n</html>\n')
+
+def lib_card(name, alt):
+    return f'<div class="ph"><img src="/assets/photos/library/{name}.jpg" alt="{alt}" loading="lazy"></div>'
 
 def photo(name, alt, cls='photo'):
     return f'<div class="{cls}"><img src="/assets/photos/{name}.jpg" alt="{alt}" loading="lazy"></div>'
@@ -1309,6 +1312,7 @@ journal_body = f'''
       <a class="card reveal" href="/trails"><div class="ph"><img src="/assets/routes/telegraph-sidewinder.jpg" alt="Map of the Telegraph and Sidewinder mountain bike route, Durango" loading="lazy"></div><p class="post-meta">Ride</p><h3>Durango mountain bike routes</h3><p>Ten rides from town with maps, elevation profiles and free GPX downloads.</p><span class="link">Ride</span></a>
       <a class="card reveal" href="/trail-map"><div class="ph"><img src="/assets/trail-map-web.jpg?v=2" alt="Ophir Stays Durango mountain bike trail map" loading="lazy" style="object-position:top"></div><p class="post-meta">Ride</p><h3>Durango trail map</h3><p>Every trail system around town on one free, printable map.</p><span class="link">Open the map</span></a>
       <a class="card reveal" href="/journal/where-to-eat-durango">{photo('coffee', 'A latte at a Durango café table', 'ph')}<p class="post-meta">Eat</p><h3>Where to eat in Durango, from a local</h3><p>Thirteen places, sorted by the night you're having: a special dinner, a date, friends, kids, or lunch on the run.</p><span class="link">Read</span></a>
+      <a class="card reveal" href="/journal/durango-second-home-winter-checklist">{lib_card('purg-storm-over-valley', 'A winter storm over the valley below Purgatory')}<p class="post-meta">Owners</p><h3>Leaving your Durango second home for the winter</h3><p>Heat, water, snow and vents, the insurance question, and what to look for in a home watch service.</p><span class="link">Read</span></a>
       <a class="card reveal" href="/journal/durango-home-earnings">{photo('journal-3', 'Gold aspens below Mount Sneffels', 'ph')}<p class="post-meta">Owners</p><h3>What a Durango vacation home earns, and what decides it</h3><p>Three data firms, three answers. What the numbers say, and the five things that separate the top homes.</p><span class="link">Read</span></a>
       <a class="card reveal" href="/journal/switch-rental-managers-durango">{photo('hero-fireplace', 'A great room with the fire lit in a Durango home', 'ph')}<p class="post-meta">Owners</p><h3>How to switch rental managers in Durango</h3><p>Your contract, booked stays, reviews, keys and taxes, on a 30 to 60 day timeline.</p><span class="link">Read</span></a>
       <a class="card reveal" href="/journal/la-plata-county-short-term-rental-permit">{photo('home-1', 'A mountain home in La Plata County', 'ph')}<p class="post-meta">Owners</p><h3>La Plata County rental permits, step by step</h3><p>No county permit yet. What you do need, and what may change in 2027.</p><span class="link">Read</span></a>
@@ -2338,9 +2342,9 @@ os.makedirs('areas', exist_ok=True)
 def lib(name, alt):
     return f'<div class="photo"><img src="/assets/photos/library/{name}.jpg" alt="{alt}" loading="lazy"></div>'
 
-def guide_page(path, title, desc, eyebrow, h1, pic, body, faq=(), crumb='For owners', image='/assets/og.jpg', area=None):
+def guide_page(path, title, desc, eyebrow, h1, pic, body, faq=(), crumb='For owners', image='/assets/og.jpg', area=None, cta=('/owners#estimate', 'Get a free estimate'), month='November 2026', related=None, nav='owners', published='2026-11-22'):
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)
-    graph = [{"@type": "Article", "headline": h1, "datePublished": "2026-11-22", "author": {"@type": "Person", "name": "Casey Roberts", "url": "https://ophirstays.com/about"}, "publisher": {"@type": "Organization", "name": "Ophir Stays"}, "mainEntityOfPage": "https://ophirstays.com" + path},
+    graph = [{"@type": "Article", "headline": h1, "datePublished": published, "author": {"@type": "Person", "name": "Casey Roberts", "url": "https://ophirstays.com/about"}, "publisher": {"@type": "Organization", "name": "Ophir Stays"}, "mainEntityOfPage": "https://ophirstays.com" + path},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ophir Stays", "item": "https://ophirstays.com/"}, {"@type": "ListItem", "position": 2, "name": crumb, "item": "https://ophirstays.com/owners"}, {"@type": "ListItem", "position": 3, "name": h1, "item": "https://ophirstays.com" + path}]}]
     if faq:
         graph.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
@@ -2352,7 +2356,7 @@ def guide_page(path, title, desc, eyebrow, h1, pic, body, faq=(), crumb='For own
     <div class="wrap narrow reveal">
       <p class="eyebrow">{eyebrow}</p>
       <h1 class="display">{h1}</h1>
-      <p class="post-meta">By Casey Roberts · November 2026</p>
+      <p class="post-meta">By Casey Roberts · {month}</p>
     </div>
   </section>
   <div class="wrap">{pic}</div>
@@ -2360,12 +2364,12 @@ def guide_page(path, title, desc, eyebrow, h1, pic, body, faq=(), crumb='For own
     <div class="wrap narrow article">
 {body}
       {('<h2>Questions owners ask</h2><div class="faq">' + faq_html + '</div>') if faq else ''}
-      <p style="margin-top:36px"><a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a></p>
-      <p class="fine" style="margin-top:14px">Related: <a href="/journal/durango-short-term-rental-rules">city and county rental rules</a> · <a href="/journal/la-plata-county-short-term-rental-permit">La Plata County rentals, step by step</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/durango-by-month">Durango by month</a></p>
+      <p style="margin-top:36px"><a class="btn btn-rust" href="{cta[0]}">{cta[1]}</a></p>
+{related if related is not None else '''      <p class="fine" style="margin-top:14px">Related: <a href="/journal/durango-short-term-rental-rules">city and county rental rules</a> · <a href="/journal/la-plata-county-short-term-rental-permit">La Plata County rentals, step by step</a> · <a href="/journal/switch-rental-managers-durango">how to switch managers</a> · <a href="/owner-checklist">the statement checklist</a> · <a href="/durango-by-month">Durango by month</a></p>'''}
     </div>
   </section>
 '''
-    return page(title, desc, path, 'owners', html_body, image=image)
+    return page(title, desc, path, nav, html_body, image=image)
 
 AREA_NOTE = '<p class="fine">A plain-English summary from a local manager, not legal advice. HOA covenants differ by subdivision and change; we read yours before you sign anything. Checked November 2026.</p>'
 
@@ -2430,6 +2434,61 @@ switch_page = guide_page('/journal/switch-rental-managers-durango',
     'Switching vacation rental managers in Durango, Colorado: your contract, booked stays, your listing and reviews, keys, taxes and a 30 to 60 day timeline, from a local manager.',
     'Owners', 'How to switch vacation rental managers in Durango', photo('hero-fireplace', 'A great room with the fire lit in a Durango mountain home'),
     switch_body, SWITCH_FAQ, image='/assets/photos/hero-fireplace.jpg')
+
+WINTER_FAQ = [
+ ("How often should someone check a vacant Durango home in winter?", "Weekly is the common standard for a home that sits empty through a mountain winter, plus a check after every big storm or hard freeze. Some insurance policies set a frequency for vacant homes, so ask your agent what yours requires."),
+ ("What temperature should I leave the thermostat at?", "Most owners and insurers use 55°F as the floor. In a home with plumbing on exterior walls, in a crawlspace or over a garage, 58°F to 60°F buys more margin on a below-zero night."),
+ ("Should I turn the water off when I leave?", "Shutting off the main water valve limits how much water a failed pipe can release, but it doesn't stop a pipe from freezing, and it can conflict with boilers, fire sprinklers or a well system. If you shut it off, keep the heat on and ask your plumber what your home's systems need."),
+ ("Does homeowners insurance cover frozen pipes in a second home?", "Often only if heat was kept on or the water was shut off and drained, and many policies limit coverage once a home has been empty for 30 to 60 days. Policies differ, so ask your agent what yours says and whether it names a check frequency."),
+ ("How much does home watch cost in Durango?", "Local home watch runs from about $150 a month for a visit every other week to $800 or more for weekly visits with arrival prep and vendor management. Ophir Residence is $395 a month for a weekly visit, and $895 with arrival prep and closing up for every stay, at founding prices."),
+]
+winter_body = '''      <p><strong>A Durango second home doesn't sit still in winter. Below-zero nights, heavy snow and power that drops for an hour at a time are normal from December to March. Most of what goes wrong in an empty house starts small and is found late. Here is how to leave a home so it's still warm and dry when you come back.</strong></p>
+
+      <h2>Before you leave</h2>
+      <ul>
+        <li><b>Set the heat, and leave it on.</b> 55°F is the usual floor. Go to 58°F or 60°F if any plumbing runs along exterior walls, through a crawlspace or above a garage.</li>
+        <li><b>Open the cabinet doors</b> under sinks on outside walls, so warm air reaches the pipes.</li>
+        <li><b>Turn off the water to the washer and dishwasher</b> at their valves, and set the water heater to vacation mode.</li>
+        <li><b>Know where the main water shutoff is,</b> and make sure whoever looks after the house does too.</li>
+        <li><b>Check fuel.</b> On propane, ask for automatic delivery so the tank never runs low in January. On a well, make sure the pump house is heated.</li>
+        <li><b>Clear the fridge,</b> forward the mail and stop packages, so nothing sits on the porch for weeks.</li>
+        <li><b>Leave a few lights on timers</b> and the blinds the way you normally keep them.</li>
+        <li><b>Turn off the hot tub,</b> or have it serviced and kept running. A hot tub that loses power in a freeze can crack.</li>
+      </ul>
+
+      <h2>What happens while it's empty</h2>
+      <p><b>Heat fails quietly.</b> A furnace that trips, a power outage that doesn't restart the boiler, a propane tank that runs dry: the house cools for a day or two before a pipe goes. By the time a neighbor notices, the damage is done.</p>
+      <p><b>Snow blocks what needs to breathe.</b> Drifts against the gas meter, the furnace intake or a high-efficiency vent can shut the heat off, or worse, push exhaust back into the house. After every storm, someone should clear them.</p>
+      <p><b>Roofs and decks carry weight.</b> Ice builds at the gutters and eaves on cold nights after sunny days, and heavy snow sits on decks and over entries. Neither is a problem if someone sees it early.</p>
+      <p><b>Small things become big ones.</b> A slow drip under a sink, a mouse in the pantry, a window left unlatched by a contractor: all easy on day three, expensive on day forty.</p>
+
+      <h2>The insurance question</h2>
+      <p>Many homeowners policies cover frozen pipes only if the heat was kept on or the water was shut off and drained, and many limit coverage once a home has been empty for 30 to 60 days. Some name how often a vacant home has to be checked. Ask your agent three questions: what counts as vacant, whether a check frequency is required, and what records they'd want after a claim. A dated photo of the thermostat and the water heater every week is the simplest record there is.</p>
+
+      <h2>Who checks on it</h2>
+      <p>A neighbor who walks through when they remember is better than nothing. A home watch service is better than a neighbor, and here is what separates a good one:</p>
+      <ul>
+        <li><b>Every week, inside and out,</b> not every other week, and an extra check after big storms.</li>
+        <li><b>A written report with dated photos</b> of the thermostat, the water heater, under the sinks and the driveway, the same day.</li>
+        <li><b>Insured and bonded,</b> with the people who hold your keys background-checked.</li>
+        <li><b>A written agreement</b> with a response time for emergencies and a dollar limit above which they ask before spending.</li>
+        <li><b>Vendors let in and checked,</b> and never given your door codes.</li>
+        <li><b>Clear pricing:</b> what's included, what's billed at cost, and whether holidays cost extra.</li>
+      </ul>
+
+      <h2>When you're coming back</h2>
+      <p>The best part of a looked-after home is arriving to it. Have the heat turned up the day before, the driveway and decks cleared that morning, the hot tub at temperature and a few groceries in the fridge. If you're flying into Durango, arrange the airport ride before you board, and if you're skiing, have the rentals fitted at the house so the first morning starts on the mountain.</p>
+
+      <h2>How Ophir Residence does it</h2>
+      <p>Ophir Residence looks after Durango second homes that aren't rented. Someone local walks the home every week, inside and out, and sends you a report with dated photos and the week's forecast for the house. We clear what the storm buried, schedule the plow, the hot tub service and any repairs, and check the work. Nothing is spent without your OK. When you're coming, you add your dates to your home's private page, and the house is warm, stocked and ready when you land. <a href="/assets/docs/ophir-residence-sample-weekly-report.pdf">See a sample weekly report</a>, or read <a href="/durango-home-watch">what a weekly visit covers</a>.</p>
+'''
+winter_page = guide_page('/journal/durango-second-home-winter-checklist',
+    'Leaving a Durango Second Home for the Winter: A Checklist · Ophir Residence',
+    'How to leave a Durango, Colorado second home for the winter: thermostat settings, water and pipes, snow and vents, insurance questions, and what to look for in a home watch service.',
+    'Owners', 'Leaving your Durango second home for the winter: a checklist', lib('purg-storm-over-valley', 'A winter storm moving over the valley below Purgatory'),
+    winter_body, WINTER_FAQ, crumb='Residence', image='/assets/photos/library/purg-storm-over-valley.jpg',
+    cta=('/residence', 'See Ophir Residence'), month='December 2026', published='2026-12-22', nav='residence',
+    related='      <p class="fine" style="margin-top:14px">Related: <a href="/durango-home-watch">Durango home watch</a> · <a href="/residence">Ophir Residence</a> · <a href="/assets/docs/ophir-residence-sample-weekly-report.pdf">a sample weekly report</a></p>')
 
 # --- La Plata County permits, step by step
 PERMIT_FAQ = [
@@ -3559,7 +3618,7 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -3574,7 +3633,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

@@ -58,7 +58,7 @@
 
   <section class="mh-top">
     <div class="wrap">
-      <p class="eyebrow">Ophir Residence</p>
+      <p class="eyebrow" id="mh-eb">Ophir Residence</p>
       <h1 class="display" id="mh-name">Your home</h1>
       <p class="lead" id="mh-hi">Tell us when you're coming and what you'd like. We'll have the house ready.</p>
     </div>
@@ -70,12 +70,12 @@
         <div id="mh-wx" class="mh-wxb" hidden><h2 class="display mh-h">This week at the house</h2><div id="mh-wxd"></div><p class="fine" style="margin-top:8px">From the National Weather Service. We check after every big storm and hard freeze.</p></div>
         <h2 class="display mh-h">Your stays</h2>
         <div id="mh-stays"><p class="msg">Loading…</p></div>
-        <h2 class="display mh-h">Weekly reports</h2>
+        <h2 class="display mh-h" id="mh-rh">Weekly reports</h2>
         <div id="mh-reports"><p class="msg">Your weekly visit reports will appear here.</p></div>
       </div>
       <form id="mh-form" class="mh-form" novalidate>
-        <h2 class="display mh-h" style="margin-top:0">Add a stay</h2>
-        <p class="fine" style="margin:-6px 0 18px">Tap your arrival day on the calendar, then the day you leave, or type them in.</p>
+        <h2 class="display mh-h" style="margin-top:0" id="mh-fh">Add a stay</h2>
+        <p class="fine" style="margin:-6px 0 18px" id="mh-fs">Tap your arrival day on the calendar, then the day you leave, or type them in.</p>
         <div class="mh-row">
           <div class="field"><label for="mh-a">Arriving</label><input id="mh-a" name="arrive" type="date" required></div>
           <div class="field"><label for="mh-d">Leaving</label><input id="mh-d" name="depart" type="date" required></div>
@@ -90,7 +90,7 @@
         <h3 class="mh-sub">For your trip</h3>
         <div class="mh-opts"><div class="mh-opt"><label><input type="checkbox" name="items" value="ski"><span><b>Ski or snowboard rentals</b><small>Fitted at the house by Durango Ski &amp; Patio, or 10% off if you pick up at the shop. You'll add sizes and see prices on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="bike"><span><b>Bike rentals</b><small>Delivered and fitted at the house. You'll add riders and see prices on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="ride"><span><b>Airport ride</b><small>RAD Transportation meets you at Durango airport. You'll book your flight time and see the fare on the next step.</small></span></label></div><div class="mh-opt"><label><input type="checkbox" name="items" value="dinner"><span><b>Dinner reservations</b><small>We book them. No charge.</small></span></label><textarea data-d="dinner" rows="3" placeholder="Which nights, how many, and any favorite places" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="chef"><span><b>A private chef night</b><small>Dinner cooked at the house.</small></span></label><textarea data-d="chef" rows="3" placeholder="Which night, how many, and anything to avoid" hidden></textarea></div><div class="mh-opt"><label><input type="checkbox" name="items" value="activity"><span><b>Guides, lessons, tee times or tours</b><small>Fishing, ski lessons, golf, the train.</small></span></label><textarea data-d="activity" rows="3" placeholder="What, when and for whom" hidden></textarea></div></div>
         <div class="field" style="margin-top:18px"><label for="mh-n">Anything else</label><textarea id="mh-n" name="notes" rows="3" placeholder="Birthday dinner on Saturday, dog is coming, leave the porch light on"></textarea></div>
-        <p class="fine">House work is billed at the vendor's invoice plus 10%, with the invoice attached; arrival prep and home closure are included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
+        <p class="fine" id="mh-fp">House work is billed at the vendor's invoice plus 10%, with the invoice attached; arrival prep and home closure are included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
         <button class="btn btn-rust" type="submit">Send to Casey</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
@@ -176,7 +176,7 @@ b.disabled=false;});})();
 <script>
 (function(){
   var q=new URLSearchParams(location.search),tok=q.get('t')||'',demo=q.has('demo'),f=document.getElementById('mh-form'),st=f.querySelector('.form-status');
-  var stays=[],view=new Date(),pickA=null,pickD=null,who={};view.setDate(1);
+  var stays=[],view=new Date(),pickA=null,pickD=null,who={},rental=false;view.setDate(1);
   var BOOK={ski:['/gear','Book ski rentals'],bike:['/bikes','Book bike rentals'],ride:['/airport','Book your airport ride']};
   function books(items,a,d){var o=(items||[]).filter(function(k){return BOOK[k]});if(!o.length)return '';
     var qs='n='+encodeURIComponent(who.name||'')+'&e='+encodeURIComponent(who.email||'')+'&d='+encodeURIComponent(nice(a)+' to '+nice(d));
@@ -212,7 +212,7 @@ function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{we
     el.innerHTML=up.map(function(s){var r=s.requests||{},it=(r.items||[]).map(function(k){return LABEL[k]||k});
       return '<div class="mh-stay"><span class="st'+(s.status==='confirmed'?' ok':'')+'">'+(s.status==='confirmed'?'Confirmed':'Received, Casey will confirm')+'</span><h4>'+nice(s.arrive)+' to '+nice(s.depart)+'</h4>'+
         '<p>'+esc([s.arrive_time,s.guests].filter(Boolean).join(' · '))+'</p>'+(it.length?'<p>'+esc(it.join(', '))+'</p>':'')+
-        books(r.items,s.arrive,s.depart)+'<button type="button" data-c="'+s.id+'">Cancel this stay</button></div>'}).join('');
+        books(r.items,s.arrive,s.depart)+'<button type="button" data-c="'+s.id+'">'+(rental?'Cancel this trip':'Cancel this stay')+'</button></div>'}).join('');
     el.querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';return}
       if(demo){stays=stays.filter(function(s){return s.id!==b.dataset.c});list();cal();return}
       b.disabled=true;var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',t:tok,id:b.dataset.c})});if(r.ok)load();else{b.textContent='Could not cancel. Text Casey.'}}});
@@ -220,7 +220,7 @@ function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{we
   async function load(){
     if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
       var W=[];for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()+i);W.push({date:iso(dd),hi:[31,28,24,22,30,34,36][i],lo:[12,9,-2,-6,8,14,15][i],short:['Mostly Sunny','Snow Showers Likely','Snow','Mostly Sunny','Sunny','Partly Sunny','Sunny'][i],snow:[0,4,7,0,0,0,0][i]})}
-      apply({weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:'The Aspen House',owners:'Welcome back'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
+      apply({weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:q.get('demo')==='rental'?'The Lake House':'The Aspen House',owners:'Welcome back',plan:q.get('demo')==='rental'?'rental':'residence'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
     if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
@@ -229,7 +229,12 @@ function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{we
     if(j.weather&&j.weather.days&&j.weather.days.length){document.getElementById('mh-wxd').innerHTML=wxStrip(j.weather);document.getElementById('mh-wx').hidden=false}
     var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
-    document.title=j.home.name+' · Ophir Residence';list();cal()}
+    if(j.home.plan==='rental'){rental=true;document.getElementById('mh-eb').textContent='Ophir Stays \u00b7 your private page';
+      document.getElementById('mh-cal').hidden=true;document.getElementById('mh-rh').hidden=true;document.getElementById('mh-reports').hidden=true;
+      document.getElementById('mh-fh').textContent='Plan a stay';
+      document.getElementById('mh-fs').textContent='Block your dates in your owner portal first, so no guest can book them. Then tell us here when you\u2019re coming and what you\u2019d like.';
+      document.getElementById('mh-fp').textContent='Repairs and house work are billed at cost. Rentals, rides, guides and chefs are at the partner\u2019s own price, with no markup, and an owner discount where we have one.'}
+    document.title=j.home.name+' · '+(rental?'Ophir Stays':'Ophir Residence');list();if(!rental)cal()}
   f.addEventListener('submit',async function(e){
     e.preventDefault();st.className='form-status';
     if(!f.arrive.value||!f.depart.value||f.depart.value<f.arrive.value){st.textContent='Please pick the day you arrive and the day you leave.';st.classList.add('err');return}

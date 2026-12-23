@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       }
       case 'res_home_save': {
         const c = (x, n) => String(x ?? '').trim().slice(0, n);
-        const row = { name: c(b.name, 120), address: c(b.address, 200), owners: c(b.owners, 120), email: c(b.email, 300), phone: c(b.phone, 40), plan: b.plan === 'watch' ? 'watch' : 'residence', notes: c(b.notes, 2000), access_notes: c(b.access_notes, 1000), auto_send: b.auto_send === true || b.auto_send === 'on' };
+        const row = { name: c(b.name, 120), address: c(b.address, 200), owners: c(b.owners, 120), email: c(b.email, 300), phone: c(b.phone, 40), plan: ['watch', 'rental'].includes(b.plan) ? b.plan : 'residence', notes: c(b.notes, 2000), access_notes: c(b.access_notes, 1000), auto_send: b.auto_send === true || b.auto_send === 'on' };
         if (!row.name) return json(res, 400, { error: 'Give the home a name' });
         const [h] = b.id ? await db.update('res_homes', `id=eq.${b.id}`, row) : await db.insert('res_homes', [row]);
         return json(res, 200, { home: h, link: `${SITE}/my-home?t=${h.token}` });

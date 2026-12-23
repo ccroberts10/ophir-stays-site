@@ -41,7 +41,7 @@ async function checkerHome(req, res) {
     const h = await db.one('res_homes', `id=eq.${String(req.query.wx).replace(/[^0-9a-f-]/g, '')}`).catch(() => null);
     return json(res, 200, { weather: h ? await weatherFor(h) : null, next: h ? await nextStay(h.id) : null });
   }
-  const [homes, open] = await Promise.all([db.select('res_homes', 'active=eq.true&order=name.asc'), db.select('res_visits', `checker_id=eq.${c.id}&status=eq.open&order=started_at.desc&limit=5`)]);
+  const [homes, open] = await Promise.all([db.select('res_homes', 'active=eq.true&plan=neq.rental&order=name.asc'), db.select('res_visits', `checker_id=eq.${c.id}&status=eq.open&order=started_at.desc&limit=5`)]);
   const last = await db.select('res_visits', `status=neq.open&order=started_at.desc&limit=300&select=home_id,started_at`);
   const lastBy = {}; for (const v of last) if (!lastBy[v.home_id]) lastBy[v.home_id] = v.started_at;
   return json(res, 200, { checker: { name: c.name },
@@ -135,16 +135,18 @@ async function addStay(b, res) {
   const [st] = await db.insert('res_stays', [row]);
   const days = Math.round((new Date(`${b.arrive}T12:00:00Z`) - new Date(`${today()}T12:00:00Z`)) / 864e5);
   const rows = tableRows(stayRows(st));
+  const rental = home.plan === 'rental', brand = rental ? 'Ophir Stays' : 'Ophir Residence';
+  const hostaway = rental ? `<p style="color:#A8532A"><b>Rental home: make sure these dates are blocked in Hostaway.</b></p>` : '';
   const soon = days <= 3 ? `<p style="color:#A8532A"><b>Short notice: arriving in ${days <= 0 ? 'less than a day' : days === 1 ? 'one day' : `${days} days`}.</b></p>` : '';
   try {
     await sendEmail({ to: env('OWNER_INBOX'), replyTo: home.email?.split(',')[0]?.trim() || undefined, subject: `Owner stay: ${home.name}, ${nice(b.arrive)} to ${nice(b.depart)}`,
-      html: emailShell(`<p style="font-size:15px;margin:0 0 6px"><b>${esc(home.name)}</b> · ${esc(home.address || '')}</p>${soon}<table style="font-size:14px">${rows}</table><p style="margin-top:16px"><a href="${SITE}/admin">Open admin</a></p>`) });
+      html: emailShell(`<p style="font-size:15px;margin:0 0 6px"><b>${esc(home.name)}</b> · ${esc(home.address || '')}</p>${hostaway}${soon}<table style="font-size:14px">${rows}</table><p style="margin-top:16px"><a href="${SITE}/admin">Open admin</a></p>`) });
   } catch (err) { console.error('res stay notify', err.message); }
   if (home.email) {
     try {
       const to = home.email.split(',').map((x) => x.trim()).filter(Boolean);
       await sendEmail({ to, replyTo: env('OWNER_INBOX'), subject: `Got it: ${nice(b.arrive)} to ${nice(b.depart)}`,
-        html: emailShell(`<p>${esc(home.owners || 'Hello')},</p><p>Thank you. Here's what I have for your stay. I'll confirm everything within a day${days <= 3 ? ', and since it\'s soon I\'ll call or text today' : ''}.</p><table style="font-size:14px">${rows}</table><p>To change anything, reply here or update it on <a href="${SITE}/my-home?t=${home.token}">your calendar</a>.</p><p>Casey Roberts<br>Ophir Residence · 970-779-8992</p>`) });
+        html: emailShell(`<p>${esc(home.owners || 'Hello')},</p><p>Thank you. Here's what I have for your stay. I'll confirm everything within a day${days <= 3 ? ', and since it\'s soon I\'ll call or text today' : ''}.</p><table style="font-size:14px">${rows}</table><p>To change anything, reply here or update it on <a href="${SITE}/my-home?t=${home.token}">your private page</a>.${rental ? ' If you haven\'t yet, block these dates in your owner portal so no guest can book them.' : ''}</p><p>Casey Roberts<br>${brand} · 970-779-8992</p>`) });
     } catch (err) { console.error('res stay ack', err.message); }
   }
   return json(res, 200, { ok: true, id: st.id });

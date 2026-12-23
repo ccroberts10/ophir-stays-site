@@ -70,14 +70,13 @@ export function computeEstimate(e) {
   const feeAirbnb = perStay * 0.155;
   const feeVrbo = perStay * 0.05 + perStay * TAX * 0.03;
   const feeDirect = perStay * TAX * 0.029 + 0.30;
-  // Channel pricing: each platform's rate is raised so guests carry most of the host fee. What's left on the owner,
-  // as a share of the stay: about 3% on Airbnb, 5% on Vrbo (seen on Vrbo vs bookvrc.com, Dec 2026), card processing direct.
-  const resid = mix.airbnb * perStay * 0.03 + mix.vrbo * perStay * 0.05 + mix.direct * feeDirect;
+  // Channel pricing (owner agreement 1.2 and 3.3): each platform's commission is built into the price guests pay on it,
+  // the same way VRC does it, so rent here is rent after commissions. Only direct-booking card processing lands on the owner.
+  const resid = mix.direct * feeDirect;
   void feeAirbnb; void feeVrbo;
   const platform = stays ? Math.round(stays * resid) : 0;
   const platformPct = rent ? platform / rent : 0;
-  // 30% all-in cap: our fee plus host-side booking fees never exceed 30% of rent (owner agreement 3.3).
-  const ophir = Math.max(0, Math.round(Math.min(rent * 0.22, rent * 0.30 - platform)));
+  const ophir = Math.round((rent - platform) * 0.22);
   const keep = rent - platform - ophir - running;
   const keepAt = (fee) => Math.round(rent - rent * fee - running); // other managers quoted all in
   const lo = rent * 0.82, hi = rent * 1.18;
@@ -87,9 +86,9 @@ export function computeEstimate(e) {
   return {
     months: months.map(({ occ, ...x }) => x), rent, nights, stays, avg_rate: nights ? Math.round(rent / nights) : 0, occupancy: Math.round(nights / 365 * 100),
     range: [r100(lo), r100(hi)], platform, ophir, costs, running, keep,
-    keep_range: [r100(lo * (1 - Math.min(platformPct + 0.22, 0.30)) - running), r100(hi * (1 - Math.min(platformPct + 0.22, 0.30)) - running)],
+    keep_range: [r100(lo * (1 - platformPct) * 0.78 - running), r100(hi * (1 - platformPct) * 0.78 - running)],
     platform_pct: Math.round(platformPct * 1000) / 10,
-    managers: [['Ophir, 22%', Math.round(keep)], ['Typical manager, 30% all in', keepAt(0.30)], ['Resort program, 35% all in', keepAt(0.35)]],
+    managers: [['Ophir, 22%', Math.round(keep)], ['Typical manager, 30%', keepAt(0.30)], ['Resort program, 35%', keepAt(0.35)]],
     weeks: [['A week in July', week(6)], ['A week in September', week(8)], ['A week in February', week(1)], ['A week in April', week(3)]],
     comps, area_label: area.label, profile: area.profile, beds,
   };

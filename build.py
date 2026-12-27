@@ -189,7 +189,7 @@ FOOT = '''<footer class="site-foot">
       <p class="nl-status" role="status" aria-live="polite"></p>
     </form>
     <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/durango-home-watch">Home Watch</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
-    <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>Guest booking opens 2027</span></div>
+    <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>First homes open this winter</span></div>
   </div>
 </footer>
 <script>
@@ -292,12 +292,12 @@ CHECKLIST = [('What the fee is charged on.', 'Nightly rent only, or cleaning and
 
 HOME_FAQ = [
   ('What is Ophir Stays?', 'Ophir Stays is a locally owned vacation rental management company in Durango, Colorado, founded by Casey Roberts, who has lived here since 2003. It manages a private collection capped at twenty-five homes and plans each guest\'s trip. <a href="/about">About Ophir</a>.'),
-  ('How much does Ophir Stays charge to manage a Durango vacation rental?', 'The management fee is 22% for the first ten founding homes, locked for as long as the owner stays, and 25% after that. It covers pricing, guests, cleaning, photography, a local host for every guest and a monthly report. It costs $0 to join, and either side can leave with thirty days\' notice. <a href="/owners">See what owners get</a>.'),
+  ('How much does Ophir Stays charge to manage a Durango vacation rental?', 'The management fee is 22% for the first ten founding homes, locked for as long as the owner stays, and 25% after that. It is charged on rent after the booking sites\' commissions, which guests pay, so owners keep 78% at the founding rate. It covers pricing, guests, cleaning, photography, a local host for every guest and a monthly report. It costs $0 to join, and either side can leave with thirty days\' notice. <a href="/owners">See what owners get</a>.'),
   ('What is the first-year guarantee?', 'If an owner takes home less in the first twelve months with Ophir than in the twelve months before, Ophir refunds the difference, up to the full management fee it earned that year. Homes need at least twelve months of rental history to qualify. <a href="/owners#guarantee">How the guarantee works</a>.'),
   ('Where does Ophir Stays manage homes?', 'In Durango, the <a href="/areas/animas-valley">Animas Valley</a>, <a href="/areas/hermosa">Hermosa</a> and the <a href="/areas/purgatory">Purgatory</a> area, including <a href="/areas/cascade">Cascade Village</a>, wherever nightly rentals are allowed. Every home is within 45 minutes of town or Purgatory.'),
   ('How is Ophir different from a large vacation rental manager?', 'Ophir is one local manager with no more than twenty-five homes. Owners and guests text Casey directly from 7am to 10pm, repairs are billed at cost with no markup, there is no long contract, and every guest stay comes with trip planning.'),
   ('What could my Durango home earn as a vacation rental?', 'Ask for a free estimate. Within 24 hours you get a three-page report with expected rent month by month, what you keep after every cost, and comparable homes. Casey checks every number himself. <a href="/estimate">Request an estimate</a>, or read <a href="/journal/durango-home-earnings">what a Durango vacation home earns</a>.'),
-  ('Can I book a stay with Ophir Stays?', 'Guest booking opens in 2027. Join the guest list below for first pick of dates, or see <a href="/stay">how a stay works</a> and <a href="/basecamp">Ophir Basecamp</a> for bike and ski trips.')]
+  ('Can I book a stay with Ophir Stays?', 'Our first homes open this winter. Join the guest list below for first pick of dates, or see <a href="/stay">how a stay works</a> and <a href="/basecamp">Ophir Basecamp</a> for bike and ski trips.')]
 POST_LD['/'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", **faq_ld(HOME_FAQ)}) + '</script>'
 
 # ---------------- YOUR STAY (packages) ----------------
@@ -482,7 +482,7 @@ home_body = f'''
         <p class="hero-sub">Locally owned and capped at twenty-five homes.</p>
         <div class="hero-btns">
           <a class="btn btn-rust" href="/owners#estimate">Owners: free estimate</a>
-          <a class="btn btn-light" href="#guest-list">Guests: join the 2027 list</a>
+          <a class="btn btn-light" href="#guest-list">Guests: first pick of dates</a>
         </div>
       </div>
     </div>
@@ -497,8 +497,8 @@ home_body = f'''
       <div class="offer-grid reveal">
         <div class="ocard">
           <p class="eyebrow">Ophir Stays · Rent it with us</p>
-          <h3 class="display">22% for our founding homes, and a guarantee in writing.</h3>
-          <p>Pricing, guests, cleaning and a local host for every stay. If you take home less in your first twelve months than in the twelve before, we refund the difference, up to our full fee. Thirty days' notice to leave.</p>
+          <h3 class="display">You keep 78% of your rent.</h3>
+          <p>Our 22% founding rate is charged after the booking sites' commissions, which guests pay. Pricing, guests, cleaning and a local host for every stay. If you take home less in your first year than the year before, we refund the difference, up to our full fee. Thirty days' notice to leave.</p>
           <p style="margin-top:18px"><a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a></p><p style="margin-top:12px"><a class="link" href="/owners#guarantee">How the guarantee works</a></p>
         </div>
         <div class="ocard">
@@ -517,36 +517,7 @@ home_body = f'''
       <h2 class="display">One local, never more than twenty-five homes.</h2>
       <hr class="rule">
       <p class="lead">Owners get a direct line to the person running their home. Guests get a trip planned by someone who has skied, ridden and eaten here for twenty-three years, and a local they can text from 7am to 10pm.</p>
-    </div>
-  </section>
-
-  <section id="fit">
-    <div class="wrap">
-      <div class="center reveal" style="margin-bottom:44px">
-        <p class="eyebrow">Who Ophir is for</p>
-        <h2 class="display">A good fit, and not.</h2>
-      </div>
-      <div class="fit reveal">
-        <div>
-          <h3>Ophir is a good fit if</h3>
-          <ul>
-            <li>You want one person to call, and you want that person to live in Durango.</li>
-            <li>Your home is in town, the Animas Valley, Hermosa, near Purgatory, at Vallecito or by Lake Nighthorse, and nightly rentals are allowed there.</li>
-            <li>You care how guests are treated as much as what they pay.</li>
-            <li>You want the quiet weeks on your calendar working harder.</li>
-            <li>You use the home yourself and want blocking your own dates to stay easy.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Ophir is probably not for you if</h3>
-          <ul>
-            <li>You are looking for the lowest fee in town and nothing else.</li>
-            <li>You want to approve every booking yourself.</li>
-            <li>You would rather not put anything back into the home: linens, repairs, a smart lock.</li>
-            <li>You need a manager with hundreds of homes and a call center. We will never be that.</li>
-          </ul>
-        </div>
-      </div>
+      <div class="proof"><img src="/assets/peaks-polish-best-of-durango-2026.png" width="417" height="450" alt="Durango Herald 2026 Best of Durango and La Plata County, first place" loading="lazy"><p>Every Ophir home is cleaned by <b>Peaks &amp; Polish</b>, voted first place in the Durango Herald's 2026 Best of Durango.</p></div>
     </div>
   </section>
 
@@ -557,19 +528,7 @@ home_body = f'''
         <h2 class="display">Durango, from a local.</h2>
       </div>
       <div class="grid3">{exps}</div>
-    </div>
-  </section>
-
-  <section id="packages">
-    <div class="wrap">
-      <div class="center reveal" style="margin-bottom:36px">
-        <p class="eyebrow">Every stay comes with a local host</p>
-        <h2 class="display">Add as much of the trip as you like.</h2>
-        <hr class="rule">
-        <p class="lead">One fee per booking, for your whole group. Add a package any time before you arrive.</p>
-      </div>
-      {ladder_html()}
-      <p class="center reveal" style="margin-top:30px"><a class="btn" href="/stay#packages">Compare the packages</a></p>
+      <p class="center reveal" style="margin-top:34px"><a class="btn" href="/stay#packages">See how we plan your trip</a></p>
     </div>
   </section>
 
@@ -597,8 +556,8 @@ home_body = f'''
         </form>
         <form class="su reveal" id="guest-list" data-list="guest" data-source="guest-2027" novalidate>
           <p class="eyebrow">For guests</p>
-          <h2 class="display">Booking opens in 2027.</h2>
-          <p>Join the list and hear first when our homes open, with first pick of dates.</p>
+          <h2 class="display">Our first homes open this winter.</h2>
+          <p>Join the list to hear first when they go live, with first pick of dates.</p>
           <div class="nl-row">
             <label class="sr" for="gl-email">Email</label><input id="gl-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
             <button class="btn" type="submit">Join the list</button>
@@ -623,7 +582,7 @@ b.disabled=false;});});
 </script>'''
 
 home = page('Ophir Stays · Durango Vacation Rental Management, Locally Owned',
-            'Locally owned Durango vacation rental management, capped at 25 homes. 22% founding rate for life and a written first-year guarantee. Guest booking opens 2027.',
+            'Locally owned Durango vacation rental management, capped at 25 homes. 22% founding rate for life and a written first-year guarantee. First homes open this winter.',
             '/', 'home', home_body, SIGNUP_JS, image=HERO_IMG)
 
 checklist_body = '<section><div class="wrap narrow"><p class="eyebrow">For owners</p><h1 class="display">Seven things to check on your manager\'s statement</h1><hr class="rule" style="margin-left:0"><ol class="cklist">' + ''.join(f'<li><b>{t}</b> {d}</li>' for t, d in CHECKLIST) + '''</ol>
@@ -861,6 +820,36 @@ owners_body = f'''
     </div>
   </section>
 
+  <section id="fit">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:44px">
+        <p class="eyebrow">Who Ophir is for</p>
+        <h2 class="display">A good fit, and not.</h2>
+      </div>
+      <div class="fit reveal">
+        <div>
+          <h3>Ophir is a good fit if</h3>
+          <ul>
+            <li>You want one person to call, and you want that person to live in Durango.</li>
+            <li>Your home is in town, the Animas Valley, Hermosa, near Purgatory, at Vallecito or by Lake Nighthorse, and nightly rentals are allowed there.</li>
+            <li>You care how guests are treated as much as what they pay.</li>
+            <li>You want the quiet weeks on your calendar working harder.</li>
+            <li>You use the home yourself and want blocking your own dates to stay easy.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Ophir is probably not for you if</h3>
+          <ul>
+            <li>You are looking for the lowest fee in town and nothing else.</li>
+            <li>You want to approve every booking yourself.</li>
+            <li>You would rather not put anything back into the home: linens, repairs, a smart lock.</li>
+            <li>You need a manager with hundreds of homes and a call center. We will never be that.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="wrap narrow">
       <p class="eyebrow">Questions</p>
@@ -949,7 +938,7 @@ STAY_FAQ = [
   ('Can skis and bikes come to the house?', 'Yes. Our ski concierge sends techs from Durango Ski & Patio to the house to fit everyone on site, with boots a size up and down to try, and collect it from you at the end of your stay: $150 per delivery, plus the shop\'s on-site rental prices. Or pick your gear up at the shop and get 10% off rentals. Bikes are fitted at our partner shop and delivered by us: $95 for up to four bikes and $20 for each bike after, plus the rental. <a href="/bikes">Send your riders\' sizes</a>. Any package books it for you. You pay the shop\'s prices through us, with no markup.'),
   ('Can someone pick us up at the airport?', 'Yes. A local driver meets your flight at the Durango airport, loads your bags and skis, and drives you to the home, with a grocery stop on the way if you want one. We bring you back for your flight home, and the same drivers can take you to Purgatory, Silverton, Ouray or dinner in town. You pay our transport partner\'s own fare through us, with no markup. <a href="/airport">Book an airport ride</a>.'),
   ('Can you set up a fishing trip?', 'Yes. We book a guide for Vallecito Lake, where trophy northern pike and big brown and rainbow trout live, or for fly fishing on a creek, and we can reserve a boat and buy your Colorado fishing licenses ahead of time. You pay the guide\'s own rates through us, with no markup. <a href="/fishing">Plan a fishing trip</a>.'),
-  ('When can I book?', 'Guest booking opens in 2027. Email us your dates and we will hold the first look at our homes for you.')]
+  ('When can I book?', 'Our first homes open this winter. Email us your dates and we will hold the first look at our homes for you.')]
 POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
   {"@type": "Service", "@id": SITE + "/stay#service", "name": "Durango trip planning and concierge", "serviceType": "Trip planning", "url": SITE + "/stay", "provider": {"@id": ORG_ID}, "areaServed": {"@type": "City", "name": "Durango, Colorado"},
    "offers": [{"@type": "Offer", "name": "The Arranged Stay, up to 6 guests", "price": "395", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Arranged Stay, 7 to 12 guests", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, up to 6 guests", "price": "495", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, 7 to 12 guests", "price": "795", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Private Stay, up to five nights", "price": "1950", "priceCurrency": "USD"}]},
@@ -1033,7 +1022,7 @@ stay_body = f'''
 
   <section class="tint center">
     <div class="wrap narrow">
-      <p class="eyebrow reveal">Guest booking opens 2027</p>
+      <p class="eyebrow reveal">First homes open this winter</p>
       <h2 class="display reveal">Be first for the best dates.</h2>
       <p class="lead reveal">Tell us when you'd like to come, and we'll hold the first look at our homes for you.</p>
       <p class="reveal" style="margin-top:32px"><a class="btn btn-rust" href="mailto:casey@ophirstays.com?subject=First%20dates%20at%20Ophir%20Stays">Request first dates</a></p>
@@ -1398,7 +1387,7 @@ post3_body = f'''
   </section>
 '''
 post3 = page('Best Restaurants in Durango, CO: Where a Local Eats (2026) · Ophir Stays',
-             'Thirteen Durango restaurants a local recommends, by occasion: special dinners at Eolus and Serafina\u2019s, date night at Perbacco, pizza with kids at Fired Up, and fast burritos at Zia.',
+             'Thirteen Durango restaurants a local recommends, by occasion: special dinners at Eolus, date night at Perbacco, pizza with kids at Fired Up, burritos at Zia.',
              '/journal/where-to-eat-durango', 'journal', post3_body)
 
 
@@ -1562,7 +1551,7 @@ def home_page(h):
       <div class="reveal">
         <div class="band" style="grid-template-columns:1fr;text-align:left">
           <div><p class="eyebrow">A trip, already planned</p><p style="margin:0;font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.35;color:var(--charcoal)">{h['trip']}</p></div>
-          <div><p class="fine" style="margin:0 0 16px">Guest booking opens in 2027. Leave your name for first dates.</p>
+          <div><p class="fine" style="margin:0 0 16px">Our first homes open this winter. Leave your name for first dates.</p>
           <a class="btn" href="mailto:casey@ophirstays.com?subject=First%20dates%20at%20{h['name'].replace(' ', '%20')}">Request first dates</a></div>
         </div>
       </div>
@@ -1650,7 +1639,7 @@ post2_body = f'''
   </section>
 '''
 post2 = page('What a Durango vacation home earns, and what decides it · The Journal · Ophir Stays',
-             'Durango short-term rentals earn about $41,000 to $55,000 a year on average; top homes earn roughly double. Revenue by bedroom count, seasonality, and the five things that separate the best homes.',
+             'Durango short-term rentals earn about $41,000 to $55,000 a year; top homes earn about double. Revenue by bedrooms, seasonality and what sets the best apart.',
              '/journal/durango-home-earnings', 'journal', post2_body)
 
 
@@ -2153,7 +2142,7 @@ residence_body = f"""
   </section>
 """
 residence_page = page('Ophir Residence · Private Home Care for Durango Second Homes',
-                      'Private home care for Durango homes that are not rented: a documented weekly check, one local contact for every vendor, and the home ready when you arrive. From $395 a month.',
+                      'Home care for Durango homes that aren’t rented: a weekly check with photos, one contact for every vendor, the house ready when you arrive. From $395 a month.',
                       '/residence', 'residence', residence_body, RES_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
 
 os.makedirs('journal', exist_ok=True); os.makedirs('homes', exist_ok=True); os.makedirs('trails', exist_ok=True)
@@ -2334,7 +2323,7 @@ pg_body = f'''
   </section>
 '''
 pg_page = page('Purgatory Resort Vacation Rentals: Where to Stay (2026-27) · Ophir Stays',
-               'Purgatory Resort vacation rentals compared by a local: slopeside condos at the base, Durango Mountain homes, Cascade Village and Durango, with drive times to the lifts and when to book.',
+               'Purgatory vacation rentals compared by a local: slopeside condos, Durango Mountain homes, Cascade Village and town, with drive times to the lifts.',
                '/purgatory-vacation-rentals', 'stay', pg_body, SIGNUP_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
 os.makedirs('areas', exist_ok=True)
 
@@ -2431,7 +2420,7 @@ switch_body = '''      <p><strong>Switching rental managers in Durango usually t
 '''
 switch_page = guide_page('/journal/switch-rental-managers-durango',
     'How to Switch Vacation Rental Managers in Durango · Ophir Stays',
-    'Switching vacation rental managers in Durango, Colorado: your contract, booked stays, your listing and reviews, keys, taxes and a 30 to 60 day timeline, from a local manager.',
+    'Switching vacation rental managers in Durango: your contract, booked stays, listing and reviews, keys, taxes and a 30 to 60 day timeline.',
     'Owners', 'How to switch vacation rental managers in Durango', photo('hero-fireplace', 'A great room with the fire lit in a Durango mountain home'),
     switch_body, SWITCH_FAQ, image='/assets/photos/hero-fireplace.jpg')
 
@@ -2484,7 +2473,7 @@ winter_body = '''      <p><strong>A Durango second home doesn't sit still in win
 '''
 winter_page = guide_page('/journal/durango-second-home-winter-checklist',
     'Leaving a Durango Second Home for the Winter: A Checklist · Ophir Residence',
-    'How to leave a Durango, Colorado second home for the winter: thermostat settings, water and pipes, snow and vents, insurance questions, and what to look for in a home watch service.',
+    'How to leave a Durango second home for the winter: thermostat, water and pipes, snow and vents, insurance questions, and choosing a home watch service.',
     'Owners', 'Leaving your Durango second home for the winter: a checklist', lib('purg-storm-over-valley', 'A winter storm moving over the valley below Purgatory'),
     winter_body, WINTER_FAQ, crumb='Residence', image='/assets/photos/library/purg-storm-over-valley.jpg',
     cta=('/residence', 'See Ophir Residence'), month='December 2026', published='2026-12-22', nav='residence',
@@ -2536,7 +2525,7 @@ permit_body = '''      <p><strong>There is no short-term rental permit in uninco
 '''
 permit_page = guide_page('/journal/la-plata-county-short-term-rental-permit',
     'La Plata County Short-Term Rental Permit: Step by Step (2026) · Ophir Stays',
-    "Do you need a short-term rental permit in La Plata County, Colorado? Not outside city limits, as of November 2026. The tax license, HOA, county guidelines and Durango city permit, step by step.",
+    "Do you need a short-term rental permit in La Plata County? Not outside city limits, as of November 2026. Tax license, HOA and city permit, step by step.",
     'Owners', 'La Plata County short-term rental permits, step by step', photo('home-1', 'A mountain home outside Durango in La Plata County'),
     permit_body, PERMIT_FAQ)
 
@@ -2554,7 +2543,7 @@ def area_body(lead, rent, guests, homes):
 '''
 
 hermosa_page = guide_page('/areas/hermosa', 'Hermosa Vacation Rental Management · Ophir Stays',
-    'Vacation rental management in Hermosa, north of Durango, Colorado: whether you can rent nightly, what guests come for, and how a local manager runs a Hermosa home.',
+    'Vacation rental management in Hermosa, north of Durango: whether you can rent nightly, what guests come for, and how a local manager runs a home.',
     'Areas · Hermosa', 'Vacation rental management in Hermosa', lib('bike-overlook', 'A mountain biker above the Animas Valley north of Durango'),
     area_body("Hermosa sits about ten miles north of downtown Durango on Highway 550, halfway between town and Purgatory. Homes here have room: acreage, valley views and space for gear. That makes them some of the best Basecamp homes we know.",
       '<p>Hermosa is unincorporated La Plata County, so there is no rental permit. You need a state sales tax license for county sales and lodging tax, and your HOA or covenants decide the rest. Many Hermosa homes sit on acreage with no HOA at all.</p>',
@@ -3401,7 +3390,7 @@ OUT_JS = GEAR_CSS + r"""
 </script>"""
 bikes_page = page('Bike Rentals Delivered in Durango · Ophir Stays', 'Mountain, gravel, road and e-bikes fitted to each rider and delivered to where you are staying in Durango and Vallecito.',
                   '/bikes', 'stay', bikes_body, OUT_JS)
-airport_page = page('Durango Airport Shuttle and Transfers · Ophir Stays', 'A local driver meets your flight at the Durango airport (DRO) and drives you to your rental, and takes you to Purgatory, Silverton, Ouray or dinner in town. Room for skis and car seats.',
+airport_page = page('Durango Airport Shuttle and Transfers · Ophir Stays', 'A local driver meets your flight at Durango airport (DRO) and takes you to your rental, Purgatory, Silverton or dinner. Room for skis and car seats.',
                     '/airport', 'stay', airport_body, OUT_JS)
 fishing_page = page('Vallecito Lake Fishing Trips · Ophir Stays', 'Guided fishing on Vallecito Lake and fly fishing on local creeks, with the guide, boat and licenses arranged by Ophir Stays.',
                     '/fishing', 'stay', fishing_body, OUT_JS)
@@ -3441,7 +3430,7 @@ BOOK_DIRECT_FAQ = [
  ('Can I still plan the trip with you?', 'That is the point. Direct guests get the same trip planning as every Ophir guest: skis fitted at the house, bikes delivered, a fishing guide booked, dinner held for your group.'),
 ]
 book_direct_page = guest_guide('/book-direct', 'Book Direct with Ophir Stays · Lower Prices on Durango Vacation Homes',
-  'Book your Durango vacation home directly with Ophir Stays: a lower price than Airbnb or Vrbo for the same home and dates, 10% off for returning guests, and your trip planned by a local.',
+  'Book your Durango vacation home direct: a lower price than Airbnb or Vrbo for the same home and dates, 10% off for returning guests, trips planned by a local.',
   'Book direct', 'Book direct. Pay less. Get more.', photo('hero-fireplace', 'A great room with the fire lit in a Durango home'),
   """<p class="lead">Every Ophir home is on Airbnb and Vrbo, so you can find us there. But when you book with us directly, you pay less and get the same home, the same local, and your whole trip planned.</p>
 <h2>Why book direct</h2>
@@ -3505,7 +3494,7 @@ HW_FAQ = [
  ('Who goes into my home?', 'Ophir, and only Ophir. Vendors are let in and out by us and never get door codes.'),
 ]
 home_watch_page = guest_guide('/durango-home-watch', 'Durango Home Watch for Second Homes · Ophir Residence',
-  'Home watch in Durango, Colorado: a weekly check of your second home with a same-day photo report, vendors handled, and the house ready when you arrive. From $395 a month.',
+  'Home watch in Durango: a weekly check of your second home, a same-day photo report, vendors handled, and the house ready when you arrive. From $395 a month.',
   'Home watch', 'Durango home watch, for the homes people keep for themselves', lib('needles-alpenglow-purgatory', 'The Needle Mountains at sunset above Purgatory'),
   """<p class="lead">A mountain house doesn\'t sit still while you\'re away. Ophir Residence sends someone local through your Durango home every week, inside and out, and sends you photos the same day. When you\'re coming back, the heat is on and the house is ready.</p>
 <h2>What a weekly visit covers</h2>
@@ -3551,7 +3540,7 @@ SPRING_FAQ = [
 ]
 _sp = lambda *slugs: f'<div class="pgrid {"pgrid-1" if len(slugs) == 1 else "pgrid-2"}" style="margin:8px 0 28px">' + ''.join(ptile(RBY[x]) for x in slugs) + '</div>'
 spring_page = guest_guide('/durango-spring-mountain-biking', 'Mountain Biking in Durango in Spring: April and May Trails · Ophir Stays',
-  'Where to mountain bike in Durango in April and May: the in-town trails that dry out first, the wildlife closures and when they lift, mud etiquette, and rides planned for every day of your trip.',
+  'Where to mountain bike in Durango in April and May: trails that dry out first, wildlife closures and when they lift, and mud etiquette.',
   'Spring riding', 'Mountain biking in Durango in April and May.', photo('basecamp-town', 'Riding singletrack above town in Durango'),
   f"""<p class="lead">While the San Juans are still under snow, Durango's in-town trails are dry, warm and quiet. Spring is one of the best times to ride here, and one of the easiest times to find a house.</p>
 <h2>April: ride in town</h2>
@@ -3590,7 +3579,7 @@ MONTH_ROWS = [
 ]
 _mr = ''.join(f'<tr><th scope="row">{m}</th><td>{w}</td><td>{h}</td></tr>' for m, w, h in MONTH_ROWS)
 months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Come and How Ophir Fills Every Season',
-  'A month-by-month look at Durango vacation rental demand, from ski season to fall color, and how Ophir Stays fills the slow weeks with fishing, biking, groups and direct bookings.',
+  'Durango vacation rental demand month by month, ski season to fall color, and how we fill the slow weeks with fishing, biking, groups and direct bookings.',
   'For owners', 'Durango, month by month.', photo('basecamp-ski', 'Skiing through the aspens at Purgatory above Durango'),
   f"""<p class="lead">There is a reason to come to Durango almost every month of the year. Most managers sell the ski weeks and the summer, and let the rest sit empty. Here is when guests come, and what we do to fill each month.</p>
 <div style="overflow-x:auto"><table class="mtable"><thead><tr><th scope="col">Month</th><th scope="col">Why guests come</th><th scope="col">How we fill it</th></tr></thead><tbody>{_mr}</tbody></table></div>
@@ -3601,7 +3590,7 @@ months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Co
   faq=MONTHS_FAQ, cta=('/owners#estimate', 'Get a free earnings estimate'), crumb=('For Owners', '/owners'), nav='owners', faq_title='Questions owners ask', more=False,
   extra_js='<style>.mtable{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0 8px}.mtable th,.mtable td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}.mtable thead th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}.mtable tbody th{font-weight:500;white-space:nowrap}@media(max-width:640px){.mtable thead{display:none}.mtable tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.mtable th,.mtable td{display:block;border:0;padding:3px 0}.mtable tbody th{font-size:17px}.mtable td:last-child{color:var(--muted)}}</style>')
 season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Spring: The Best Time to Visit · Ophir Stays',
-  'Why fall and spring are the best seasons in Durango, Colorado: gold aspens, empty trails, the kokanee run, spring riding and big-water rafting, at lower rates.',
+  'Why fall and spring are Durango’s best seasons: gold aspens, empty trails, the kokanee run, spring riding and big-water rafting, at lower rates.',
   'Fall and spring', 'Durango in fall and spring: the best time to come', photo('journal-3', 'Gold aspens below Mount Sneffels'),
   """<p class="lead">Ask a local when Durango is at its best and most will say September. Or May. The weeks between ski season and summer are quieter, cheaper, and often the best weather of the year to be outside.</p>
 <h2>Fall: late September to October</h2>
@@ -3659,7 +3648,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - First-year guarantee: if an owner takes home less in the first twelve months with Ophir than in the twelve months before, Ophir refunds the difference, up to the full management fee it earned that year. Requires twelve months of rental history.
 - Repairs: small fixes included; larger repairs at cost with no markup; nothing over $300 without the owner's approval.
 - Free earnings estimate: a three-page report within 24 hours, checked by Casey personally.
-- Guests: booking opens in 2027. Every stay includes a local host by text, 7am to 10pm.
+- Guests: first homes open this winter. Every stay includes a local host by text, 7am to 10pm.
 - Guest packages, one ladder, one fee per booking for the whole group:
   1. The Stay (included): the home, ready, with a local host on text 7am to 10pm, reply within 30 minutes.
   2. The Arranged Stay ($395 up to 6 guests, $595 for 7 to 12): we plan and book your trip. Includes two Ophir tumblers.

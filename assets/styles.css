@@ -659,3 +659,4 @@ body:has(.hx-hero) .masthead.solid{background:var(--white);border-bottom-color:v
   .hx-hero::after{background:linear-gradient(180deg,rgba(20,18,16,.62) 0%,rgba(20,18,16,.42) 45%,rgba(20,18,16,.12) 62%,rgba(20,18,16,.45) 100%)}}
 @media (min-width:721px){.hx-hero::after{background:linear-gradient(180deg,rgba(20,18,16,.5) 0%,rgba(20,18,16,.28) 45%,rgba(20,18,16,.08) 62%,rgba(20,18,16,.42) 100%)}}
 #homeowners,#services,#small{scroll-margin-top:70px}
+@media (max-width:720px){.hx-hero picture img{object-position:22% 50%}}

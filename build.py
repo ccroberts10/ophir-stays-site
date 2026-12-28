@@ -271,9 +271,9 @@ def collection_grid():
 #   hero-ski.jpg  - hazy, flat snow shot. Replace with a crisp bluebird Purgatory or backcountry photo, landscape, 2400px+.
 #   hero-golf.jpg, golf.jpg - weak golf shots. Replace before golf goes back on any page.
 # The homepage hero uses library/engineer-climb.jpg until a sharp winter photo is in.
-HERO_IMG = '/assets/photos/library/needles-alpenglow-purgatory.jpg'
+HERO_IMG = '/assets/photos/hero-spa.jpg'
 HERO_IMG_WIDE = HERO_IMG
-HERO_ALT = 'Alpenglow on the snowy Needle Mountains above homes near Purgatory at dusk'
+HERO_ALT = 'Steam rising from a cedar hot tub on a deck above a forested Durango valley at sunrise'
 
 EXPS = [('ski', 'Ski Purgatory', '/purgatory-vacation-rentals', 'Twenty-five miles up the valley. Where to stay for a Purgatory ski trip, and when to book.'),
         ('bike', 'Ride from town', '/trails', 'Ten mountain bike routes, easy to advanced, each with a map, elevation profile and free GPX.'),

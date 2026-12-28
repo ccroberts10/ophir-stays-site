@@ -609,7 +609,7 @@ function u(){m.classList.toggle('solid',window.scrollY>h.offsetHeight-90||(b&&b.
 window.addEventListener('scroll',u,{passive:true});if(b)b.addEventListener('click',function(){setTimeout(u,0)});u();})();
 </script>'''
 home = page('Ophir Stays · Durango Vacation Rental Management, Locally Owned',
-            'Locally owned Durango vacation rental management, capped at 25 homes. 22% founding rate for life and a written first-year guarantee. First homes open this winter.',
+            'Locally owned Durango vacation rental management, home watch and concierge, capped at 25 homes. 22% founding rate and a written first-year guarantee.',
             '/', 'home', home_body, HOME_JS, image=HERO_IMG)
 
 checklist_body = '<section><div class="wrap narrow"><p class="eyebrow">For owners</p><h1 class="display">Seven things to check on your manager\'s statement</h1><hr class="rule" style="margin-left:0"><ol class="cklist">' + ''.join(f'<li><b>{t}</b> {d}</li>' for t, d in CHECKLIST) + '''</ol>
@@ -1496,7 +1496,7 @@ post4_body = f"""
     </div>
   </section>
 """
-post4 = page('Durango Short-Term Rental Rules (2026): City Permits, County Taxes, HOAs · Ophir Stays',
+post4 = page('Durango Short-Term Rental Rules: Permits, Taxes, HOAs · Ophir Stays',
              'Durango short-term rental rules for 2026: city permits are capped and waitlisted; La Plata County has no rental permit but requires lodging and sales tax.',
              '/journal/durango-short-term-rental-rules', 'journal', post4_body)
 
@@ -1769,7 +1769,7 @@ def route_page(r):
             {'@type': 'ListItem', 'position': 2, 'name': 'Durango routes', 'item': 'https://ophirstays.com/trails'},
             {'@type': 'ListItem', 'position': 3, 'name': r['name'], 'item': 'https://ophirstays.com/trails/' + r['slug']}]},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faqs]}]}
-    html = page(f"{r['name']} · Durango Mountain Bike Route, Map and GPX · Ophir Stays",
+    html = page(f"{r['name']} · Durango MTB Route, Map, GPX · Ophir Stays",
                 f"{r['name']} in {r['area']}, Durango: {r['miles']} miles, {r['climb']:,} ft of climbing, {r['difficulty'].lower()}. Free route map, elevation profile and GPX download.",
                 '/trails/' + r['slug'], 'journal', body, image='/assets/routes/' + r['slug'] + '-card.jpg')
     return html.replace('</head>', '<script type="application/ld+json">' + _json.dumps(ld) + '</script>\n</head>', 1)
@@ -1877,7 +1877,7 @@ def hc_page(r):
             {'@type': 'ListItem', 'position': 2, 'name': 'Durango routes', 'item': 'https://ophirstays.com/trails'},
             {'@type': 'ListItem', 'position': 3, 'name': r['name'], 'item': 'https://ophirstays.com/trails/' + r['slug']}]},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faqs]}]}
-    html = page(f"{r['name']} · San Juan High-Country Mountain Bike Route · Ophir Stays",
+    html = page(f"{r['name']} · San Juan MTB Route, Map, GPX · Ophir Stays",
                 f"{r['name']} near Durango: {r['miles']} miles, {r['climb']:,} ft of climbing, high point {r['high']:,} ft. Route map, elevation profile and shuttle notes.",
                 '/trails/' + r['slug'], 'journal', body, js, image='/assets/routes/' + r['slug'] + '-card.jpg')
     return html.replace('</head>', '<script type="application/ld+json">' + _json.dumps(ld) + '</script>\n</head>', 1)
@@ -2510,7 +2510,7 @@ winter_body = '''      <p><strong>A Durango second home doesn't sit still in win
       <p>Ophir Residence looks after Durango second homes that aren't rented. Someone local walks the home every week, inside and out, and sends you a report with dated photos and the week's forecast for the house. We clear what the storm buried, schedule the plow, the hot tub service and any repairs, and check the work. Nothing is spent without your OK. When you're coming, you add your dates to your home's private page, and the house is warm, stocked and ready when you land. <a href="/assets/docs/ophir-residence-sample-weekly-report.pdf">See a sample weekly report</a>, or read <a href="/durango-home-watch">what a weekly visit covers</a>.</p>
 '''
 winter_page = guide_page('/journal/durango-second-home-winter-checklist',
-    'Leaving a Durango Second Home for the Winter: A Checklist · Ophir Residence',
+    'Leaving a Durango Second Home for Winter: A Checklist',
     'How to leave a Durango second home for the winter: thermostat, water and pipes, snow and vents, insurance questions, and choosing a home watch service.',
     'Owners', 'Leaving your Durango second home for the winter: a checklist', lib('purg-storm-over-valley', 'A winter storm moving over the valley below Purgatory'),
     winter_body, WINTER_FAQ, crumb='Residence', image='/assets/photos/library/purg-storm-over-valley.jpg',
@@ -3467,7 +3467,7 @@ BOOK_DIRECT_FAQ = [
  ('What do returning guests get?', 'Another 10% off your stay when you book again with us directly, on top of the direct price. Just reply to any of our emails, or text Casey, with your dates.'),
  ('Can I still plan the trip with you?', 'That is the point. Direct guests get the same trip planning as every Ophir guest: skis fitted at the house, bikes delivered, a fishing guide booked, dinner held for your group.'),
 ]
-book_direct_page = guest_guide('/book-direct', 'Book Direct with Ophir Stays · Lower Prices on Durango Vacation Homes',
+book_direct_page = guest_guide('/book-direct', 'Book Direct · Lower Prices on Durango Vacation Homes',
   'Book your Durango vacation home direct: a lower price than Airbnb or Vrbo for the same home and dates, 10% off for returning guests, trips planned by a local.',
   'Book direct', 'Book direct. Pay less. Get more.', photo('hero-fireplace', 'A great room with the fire lit in a Durango home'),
   """<p class="lead">Every Ophir home is on Airbnb and Vrbo, so you can find us there. But when you book with us directly, you pay less and get the same home, the same local, and your whole trip planned.</p>
@@ -3616,7 +3616,7 @@ MONTH_ROWS = [
  ('November', 'Mud season, then Thanksgiving and the ski season opening', 'The hardest month. Thanksgiving week, early skiing, and direct-booking offers to past guests.'),
 ]
 _mr = ''.join(f'<tr><th scope="row">{m}</th><td>{w}</td><td>{h}</td></tr>' for m, w, h in MONTH_ROWS)
-months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Come and How Ophir Fills Every Season',
+months_page = guest_guide('/durango-by-month', 'Durango by Month: When Guests Come, Season by Season',
   'Durango vacation rental demand month by month, ski season to fall color, and how we fill the slow weeks with fishing, biking, groups and direct bookings.',
   'For owners', 'Durango, month by month.', photo('basecamp-ski', 'Skiing through the aspens at Purgatory above Durango'),
   f"""<p class="lead">There is a reason to come to Durango almost every month of the year. Most managers sell the ski weeks and the summer, and let the rest sit empty. Here is when guests come, and what we do to fill each month.</p>

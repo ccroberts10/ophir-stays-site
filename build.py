@@ -56,7 +56,7 @@ OFFERS = {"@type": "OfferCatalog", "name": "Ophir Stays services", "itemListElem
   _offer("Free vacation rental earnings estimate", "A three-page report within 24 hours: expected rent month by month, what the owner keeps after every cost, and comparable homes.", "/estimate", 0),
   _offer("The Arranged Stay", "Trip planning for a stay of up to six guests: gear sized and waiting, lift tickets, guides and dinner reservations booked.", "/stay", 395),
   _offer("The Private Stay", "A dedicated host for a stay of up to five nights: groceries stocked, arrival setup, chef, massage and transfers booked.", "/stay", 1950),
-  _offer("Basecamp", "The Arranged Stay for bike and ski trips, in a home set up for riders: routes, shuttles, gear and fuel, for up to six guests.", "/basecamp", 495)]}
+  _offer("Basecamp", "For bike and ski trips in a Basecamp Ready home: up to four shipped bikes built and waiting, fuel stocked for every rider and every day planned, for up to six guests.", "/basecamp", 495)]}
 PERSON = {"@type": "Person", "@id": PERSON_ID, "name": "Casey Roberts", "jobTitle": "Founder", "url": SITE + "/about", "worksFor": {"@id": ORG_ID},
   "homeLocation": {"@type": "City", "name": "Durango, Colorado"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Fort Lewis College"},
   "knowsAbout": ["Durango, Colorado", "vacation rental management", "mountain biking in the San Juan Mountains", "skiing at Purgatory Resort"]}
@@ -310,8 +310,8 @@ LADDER = [
        who='Guests who know Durango and want a great home.'),
   dict(key='arranged', name='The Arranged Stay', line='We plan and book your trip.', price='$395', unit='up to 6 guests · $595 for 7 to 12',
        who='Families and friends who want the trip planned.'),
-  dict(key='basecamp', name='Basecamp', line='The Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
-       who='Groups coming to ride or ski hard. In Basecamp homes, from summer 2027.', link=('/basecamp', 'About Basecamp')),
+  dict(key='basecamp', name='Basecamp', line='Your bikes built and waiting, fuel stocked, every day planned.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
+       who='Groups coming to ride or ski hard. In Basecamp Ready homes, from summer 2027.', link=('/basecamp', 'About Basecamp')),
   dict(key='private', name='The Private Stay', line='A host handles everything.', price='$1,950', unit='5 nights · $295 each extra',
        who='Anyone who wants to do nothing but enjoy it.'),
 ]
@@ -349,7 +349,7 @@ LADDER_ROWS = [
   ('Your itinerary in the app, moved when the weather moves', '0111'),
   ('Two Ophir tumblers to keep', '0111'),
   'Bike and ski trips',
-  ('A Basecamp home: bike storage, wash station, gear room and gear kit', '0010'),
+  ('A Basecamp Ready home: bike storage, wash station, gear room and gear kit', '0010'),
   ('Ride and ski routes matched to each rider, with GPX files', '0010'),
   ('Trailhead shuttles booked (fare extra)', '0010'),
   ('Tailwind and recovery fuel stocked for every rider', '0010'),
@@ -796,7 +796,7 @@ owners_body = f'''
   <section id="basecamp">
     <div class="wrap split top">
       <div class="reveal">
-        <p class="eyebrow">Now seeking five Basecamp homes</p>
+        <p class="eyebrow">Now seeking five Basecamp Ready homes</p>
         <h2 class="display">Guests for the weeks that sit empty.</h2>
         <p class="lead">Most Durango homes go quiet in May and October. Basecamp books riders, training camps and race-week athletes into exactly those weeks. We plan their routes, stock their fuel and book their shuttles and guides, so they stay longer and come back.</p>
         <p class="lead">Basecamp marks your home as rider-ready and puts it in front of bike and ski groups. We install the gear kit. Guests pay the trip fee, not you. We're choosing the first five homes now.</p>
@@ -955,7 +955,7 @@ timeline = ''.join(f'<li class="reveal"><span class="when">{w}</span><div><h3>{h
 
 STAY_FAQ = [
   ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, and a local host by text from 7am to 10pm who replies within 30 minutes. Urgent issues get a response at any hour.'),
-  ('What is Basecamp?', 'Basecamp is our package for bike and ski trips, hosted in homes set up for riders. It includes everything in the Arranged Stay, plus routes matched to each rider, trailhead shuttles booked, fuel stocked and same-day mechanical help. It is booked only in Basecamp homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
+  ('What is Basecamp?', 'Basecamp is our $495 trip package for bike and ski trips: everything in the Arranged Stay, plus up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and same-day mechanical help. It is added only to stays in Basecamp Ready homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
   ('How much do the packages cost?', 'The Stay is included with every booking. The Arranged Stay is $395 for up to six guests and $595 for seven to twelve. Basecamp is $495 for up to six and $795 for seven to twelve. The Private Stay is $1,950 for up to five nights and $295 for each extra night. Each is one fee per booking, for your whole group, not per person.'),
   ('What does the package fee cover?', MONEY + ' You see each price and confirm it in the app before anything is charged.'),
   ('What is the difference between the Arranged Stay and Basecamp?', 'The Arranged Stay plans a trip with some skiing or riding in it: gear sized and waiting, tickets and guides booked, dinners held. Basecamp builds every day around riding or skiing: a route for each rider, shuttles to the trailheads, fuel stocked and a mechanic on call, in a home with bike storage and a wash station.'),
@@ -1063,15 +1063,15 @@ stay_page = page('Durango Trip Planning, Ski and Bike Concierge · Ophir Stays',
 
 # ---------------- BASECAMP ----------------
 BASECAMP_FAQ = [
-  ('What is Basecamp?', 'Basecamp is our package for bike and ski trips, hosted in homes set up for riders. A Basecamp home has bike storage, a wash station, a gear room and our gear kit. A Basecamp trip includes everything in the Arranged Stay, plus routes matched to each rider, shuttles booked, fuel stocked and same-day mechanical help. It opens for summer 2027.'),
-  ('How much does Basecamp cost?', 'Basecamp is $495 per stay for up to six guests and $795 for seven to twelve: one fee per booking, for the whole group. Training camps of a week or more are quoted to the group. ' + MONEY + ' Shuttles, guides, rentals and lift tickets are extra, at partner rates.'),
-  ('Can I book Basecamp in any Ophir home?', 'No. Basecamp trips are booked in Basecamp homes, because the trip depends on the bike storage, wash station and gear room. Riders staying in other Ophir homes get the Arranged Stay, with gear sized and guides booked.'),
+  ('What is Basecamp?', 'Two things work together. A Basecamp Ready home has bike storage, a wash station, a gear room and our gear kit, included with the stay. Basecamp is the $495 trip package you add to it: up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and a 7am conditions text with a mechanic on call. It opens for summer 2027.'),
+  ('How much does Basecamp cost?', 'Basecamp is $495 per stay for up to six guests and $795 for seven to twelve: one fee per booking, for the whole group. Training camps of a week or more are quoted to the group. The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner\'s price, with no markup.'),
+  ('Can I book Basecamp in any Ophir home?', 'No. Basecamp is added only to Basecamp Ready homes, because the trip depends on the bike storage, wash station and gear room. Riders staying in other Ophir homes get the Arranged Stay, with gear sized and guides booked.'),
   ('What if I cancel?', 'Cancel up to 14 days before you arrive for a full refund of the Basecamp fee. Shuttles, guides and rentals follow each partner\'s own cancellation policy.'),
   ('What is Iron Horse week?', 'The Iron Horse Bicycle Classic is Durango\'s Memorial Day weekend race, a road ride over two mountain passes from Durango to Silverton. Groups come for the race week, and we plan the training rides and the recovery around it.'),
   ('When is the best time to mountain bike the high country near Durango?', 'Mid-July to early October for the San Juan rides above 10,000 feet from Coal Bank and Molas Pass. Start early and be off the ridges by noon. Spring and fall are for the lower trails closer to town.'),
   ('Which high-country rides does Basecamp plan?', 'Seven San Juan routes: <a href="/trails/pass-creek-coal-creek">Pass Creek to Coal Creek</a>, <a href="/trails/pass-creek-engineer-cascade">Engineer Mountain Trail from Pass Creek</a>, <a href="/trails/deer-creek">Deer Creek</a>, <a href="/trails/engine-creek">Engine Creek</a>, <a href="/trails/little-molas-engineer-cascade">Little Molas to Engineer Mountain</a>, the <a href="/trails/blackhawk-loop">Blackhawk Pass Loop</a> and the <a href="/trails/little-molas-hermosa-corral-draw">Colorado Trail from Little Molas to Hermosa</a>, from 7.8 to 52.7 miles. Closer to town there are <a href="/trails">ten Durango rides</a> for arrival and rest days.'),
   ('Do the rides need a shuttle?', 'Most do. Pass Creek to Coal Creek and the Blackhawk Pass Loop are loops back to the car. The other five are point to point, and we book the shuttle with a licensed local shuttle company.'),
-  ('What does a Basecamp home have?', 'A garage or locked bike storage, a wash station, a gear room and our Basecamp gear kit: a gear wall, a repair stand and pump, a Tailwind shelf and a route map. Basecamp homes are in Durango, the Animas Valley or up toward Purgatory.'),
+  ('What does a Basecamp Ready home have?', 'A garage or locked bike storage, a wash station, a gear room and our Basecamp gear kit: a gear wall, a repair stand and pump, a Tailwind shelf and a route map. It comes with the stay, no package needed. Basecamp Ready homes are in Durango, the Animas Valley or up toward Purgatory.'),
   ('Does Basecamp offer guided backcountry skiing?', 'Yes, always with certified, permitted mountain guides, with Purgatory for the rest days.'),
   ('How far ahead should a group book?', 'Most groups book three months ahead. Spring and fall camps fill first.')]
 POST_LD['/basecamp'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
@@ -1087,8 +1087,8 @@ basecamp_body = f'''
       <p class="eyebrow">Ophir Basecamp</p>
       <h1 class="display">Come to ride. We handle everything else.</h1>
       <hr class="rule">
-      <p class="lead">Basecamp is our package for bike and ski trips, hosted in homes set up for riders.</p>
-      <p style="margin-top:14px;color:var(--muted)">$495 per stay for up to 6 guests, $795 for 7 to 12. Everything in the <a href="/stay#packages" style="color:inherit">Arranged Stay</a>, plus routes, shuttles, gear and fuel.</p>
+      <p class="lead">Your bikes built and waiting, your fuel stocked, every day planned. Basecamp is our trip package for riders and skiers, added to a stay in a Basecamp Ready home.</p>
+      <p style="margin-top:14px;color:var(--muted)">$495 per stay for up to 6 guests, $795 for 7 to 12. Everything in the <a href="/stay#packages" style="color:inherit">Arranged Stay</a>, plus the four things below.</p>
       <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#inquire">Plan a trip</a> <a class="btn" href="#rides">See the rides</a></p>
       <p class="fine">Basecamp opens for summer 2027. Tell us your trip now and we'll plan it with you.</p>
     </div>
@@ -1102,26 +1102,23 @@ basecamp_body = f'''
     <div class="wrap split">
       <div class="reveal"><div class="photo tall"><video class="bg-video" src="/assets/video/lizard-head-pan.mp4" poster="/assets/video/lizard-head-pan.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pan from Lizard Head across fall high country to a parked bike and the San Juan peaks"></video></div></div>
       <div class="reveal">
-        <p class="eyebrow">The home</p>
-        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">Set up for riders.</h2>
+        <p class="eyebrow">Basecamp Ready · the home</p>
+        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">Set up for riders. Included with the stay.</h2>
         <ul class="standard" style="grid-template-columns:1fr;columns:1;margin-top:18px">
           <li>A garage or locked bike storage</li>
           <li>A wash station and a gear room</li>
           <li>Our gear kit: gear wall, repair stand and pump, Tailwind shelf, route map</li>
           <li>In town, the Animas Valley or up toward Purgatory</li>
         </ul>
-        <p class="eyebrow" style="margin-top:36px">The trip</p>
-        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">Every day planned around your riders.</h2>
-        <p style="margin:14px 0 0;color:var(--muted)">Everything in the Arranged Stay, plus:</p>
+        <p class="eyebrow" style="margin-top:36px">Basecamp · the trip, $495</p>
+        <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">What the package adds.</h2>
         <ul class="standard" style="grid-template-columns:1fr;columns:1;margin-top:12px">
-          <li>Routes matched to each rider, with GPX files before you arrive</li>
-          <li>Shuttles booked with licensed local shuttle companies</li>
-          <li>Tailwind and recovery basics stocked for every rider</li>
-          <li>Bikes or skis fitted and delivered, mechanical help the same day</li>
-          <li>A conditions text by 7am, and plans that move with the weather</li>
-          <li>If someone gets hurt, we get the bike to the shop and rearrange the rest of the trip</li>
+          <li><b>Your bikes, waiting.</b> Ship up to four bikes ahead. We build and tune them, have them in the garage when you arrive, and pack and ship them home. Skiers get skis tuned and waiting.</li>
+          <li><b>Fuel stocked.</b> Tailwind, bars and recovery drinks for every rider, on the shelf when you walk in.</li>
+          <li><b>Every day routed.</b> Rides matched to each rider, GPX files before you arrive, shuttles booked with licensed local companies.</li>
+          <li><b>A 7am text and a mechanic on call.</b> Conditions every morning, same-day fixes, and the plan changes if the weather does.</li>
         </ul>
-        <p class="fine">Basecamp trips are booked only in Basecamp homes. Riders staying in other Ophir homes get the Arranged Stay.</p>
+        <p class="fine">Basecamp is added only to stays in Basecamp Ready homes. Riders in other Ophir homes get the Arranged Stay.</p>
       </div>
     </div>
   </section>
@@ -1179,14 +1176,14 @@ basecamp_body = f'''
         <li><b>It's at the house.</b><span>Leaning in the garage when you walk in, with a pump, a stand and the day's route.</span></li>
         <li><b>We send it home.</b><span>On your last day we pack it, ship it and text you the tracking number.</span></li>
       </ol>
-      <p class="center fine reveal" style="margin-top:28px">Priced per item, shipping at cost. Ask when you book.</p>
+      <p class="center fine reveal" style="margin-top:28px">Included for up to four bikes with Basecamp. Otherwise priced per item. Shipping is billed at cost.</p>
     </div>
   </section>
 
   <section style="padding:44px 0;background:var(--charcoal);color:#ECE4D3">
     <div class="wrap narrow center reveal">
       <p class="eyebrow" style="color:#E08A5C">For owners</p>
-      <p class="lead" style="color:#ECE4D3;margin-top:10px">Own a home in town, the Animas Valley or up toward Purgatory? We're seeking five Basecamp homes for 2027. <a class="link" style="color:#fff" href="/owners#basecamp">See if yours qualifies</a></p>
+      <p class="lead" style="color:#ECE4D3;margin-top:10px">Own a home in town, the Animas Valley or up toward Purgatory? We're seeking five Basecamp Ready homes for 2027. <a class="link" style="color:#fff" href="/owners#basecamp">See if yours qualifies</a></p>
     </div>
   </section>
 
@@ -1195,7 +1192,7 @@ basecamp_body = f'''
       <p class="eyebrow">Pricing</p>
       <h2 class="display">$495 per stay.</h2>
       <p class="lead" style="margin-top:18px">For up to six guests, $795 for seven to twelve. One fee per booking, for your whole group. Training camps of a week or more are quoted to the group.</p>
-      <p style="margin-top:18px;color:var(--muted)">{MONEY} Shuttles, guides, rentals and lift tickets are extra, at partner rates. Guided rides and backcountry days are led by permitted, certified guide services.</p>
+      <p style="margin-top:18px;color:var(--muted)">The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner's price, with no markup. Guided rides and backcountry days are led by permitted, certified guide services.</p>
       <p class="fine">{CANCEL}</p>
       <p style="margin-top:22px"><a class="link" href="/stay#packages">Compare all four packages</a></p>
     </div>
@@ -2586,7 +2583,7 @@ def area_body(lead, rent, guests, homes):
 hermosa_page = guide_page('/areas/hermosa', 'Hermosa Vacation Rental Management · Ophir Stays',
     'Vacation rental management in Hermosa, north of Durango: whether you can rent nightly, what guests come for, and how a local manager runs a home.',
     'Areas · Hermosa', 'Vacation rental management in Hermosa', lib('bike-overlook', 'A mountain biker above the Animas Valley north of Durango'),
-    area_body("Hermosa sits about ten miles north of downtown Durango on Highway 550, halfway between town and Purgatory. Homes here have room: acreage, valley views and space for gear. That makes them some of the best Basecamp homes we know.",
+    area_body("Hermosa sits about ten miles north of downtown Durango on Highway 550, halfway between town and Purgatory. Homes here have room: acreage, valley views and space for gear. That makes them some of the best Basecamp Ready homes we know.",
       '<p>Hermosa is unincorporated La Plata County, so there is no rental permit. You need a state sales tax license for county sales and lodging tax, and your HOA or covenants decide the rest. Many Hermosa homes sit on acreage with no HOA at all.</p>',
       ['Hermosa Creek Trail, one of the best long rides in Colorado, starting minutes away.',
        'Purgatory in about 20 minutes, without paying resort prices to stay at the base.',
@@ -3693,7 +3690,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - Guest packages, one ladder, one fee per booking for the whole group:
   1. The Stay (included): the home, ready, with a local host on text 7am to 10pm, reply within 30 minutes.
   2. The Arranged Stay ($395 up to 6 guests, $595 for 7 to 12): we plan and book your trip. Includes two Ophir tumblers.
-  3. Basecamp ($495 up to 6, $795 for 7 to 12): the Arranged Stay for bike and ski trips. Routes, shuttles, gear and fuel. Booked only in Basecamp homes (garage or locked bike storage, wash station, gear room, gear kit). Opens summer 2027.
+  3. Basecamp ($495 up to 6, $795 for 7 to 12): trip package for bike and ski trips. Everything in the Arranged Stay plus up to four shipped bikes built, delivered and shipped home, fuel stocked, every day routed with shuttles booked, 7am conditions text and a mechanic on call. Added only to Basecamp Ready homes (garage or locked bike storage, wash station, gear room, gear kit; included with the stay). Opens summer 2027.
   4. The Private Stay ($1,950 up to 5 nights, $295 each extra night): a host handles everything. One host assigned to the group for the whole stay.
 - The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.
 - Packages: upgrade any time before arrival; full refund up to 14 days before arrival.

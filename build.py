@@ -2090,7 +2090,7 @@ residence_body = f"""
       <p style="margin-top:32px"><a class="btn btn-rust" href="#ask">Ask about my home</a></p>
     </div>
   </section>
-  <div class="wrap"><div class="photo"><img src="/assets/photos/library/needles-alpenglow-purgatory.jpg" alt="Alpenglow on the Needle Mountains above homes north of Durango at dusk" loading="lazy"></div></div>
+  <div class="wrap"><div class="photo"><img src="/assets/photos/hero-fireplace.jpg" alt="A mountain great room with the fire lit, leather chairs and coffee waiting" loading="lazy"></div></div>
 
   <section>
     <div class="wrap narrow article">
@@ -2168,7 +2168,7 @@ residence_body = f"""
 """
 residence_page = page('Ophir Residence · Private Home Care for Durango Second Homes',
                       'Home care for Durango homes that aren’t rented: a weekly check with photos, one contact for every vendor, the house ready when you arrive. From $395 a month.',
-                      '/residence', 'residence', residence_body, RES_JS, image='/assets/photos/library/needles-alpenglow-purgatory.jpg')
+                      '/residence', 'residence', residence_body, RES_JS, image='/assets/photos/hero-fireplace.jpg')
 
 os.makedirs('journal', exist_ok=True); os.makedirs('homes', exist_ok=True); os.makedirs('trails', exist_ok=True)
 

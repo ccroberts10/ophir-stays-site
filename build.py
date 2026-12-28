@@ -188,7 +188,7 @@ FOOT = '''<footer class="site-foot">
       <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       <p class="nl-status" role="status" aria-live="polite"></p>
     </form>
-    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/durango-home-watch">Home Watch</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
+    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/durango-home-watch">Home Watch</a><a href="/concierge">Concierge</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
     <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>First homes open this winter</span></div>
   </div>
 </footer>
@@ -509,7 +509,7 @@ home_body = f'''
         <a class="card reveal" href="/residence">{photo('fireplace', 'A wood stove lit beside a glass of red wine in a mountain home', 'ph')}
           <p class="post-meta">Ophir Residence</p><h3><span class="ital">Keep it for yourself.</span></h3>
           <p>A local in your home every week, photos the same day, and the house warm and stocked when you land. From $395 a month.</p><span class="link">See Residence</span></a>
-        <a class="card reveal" href="#services">{photo('spa', 'A cedar barrel sauna with towels hung by the door', 'ph')}
+        <a class="card reveal" href="/concierge">{photo('spa', 'A cedar barrel sauna with towels hung by the door', 'ph')}
           <p class="post-meta">At your request</p><h3><span class="ital">Anything else.</span></h3>
           <p>Chefs, drivers, ski valet, holiday setup and the rest, arranged by one person you can text.</p><span class="link">See what we arrange</span></a>
       </div>
@@ -538,6 +538,7 @@ home_body = f'''
         <div><dt>Packages, handled</dt><dd>Deliveries brought in from the porch and set safely inside, out of the weather.</dd></div>
       </dl>
       <p class="center reveal" style="margin-top:44px"><a class="btn btn-rust" href="/residence">Start with Residence</a></p>
+      <p class="center reveal" style="margin-top:16px"><a class="link" href="/concierge">See everything we arrange</a></p>
       <p class="center hx-text reveal">Or text Casey at <a href="sms:+19707798992">970-779-8992</a></p>
     </div>
   </section>
@@ -3650,7 +3651,81 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+# ---------------- CONCIERGE ----------------
+CONCIERGE_FAQ = [
+  ('What does a Durango home concierge do?', 'Anything your home or your trip needs, arranged by one local you can text. Arrival prep and stocked fridges, airport drivers, private chefs, ski and bike gear shipped ahead and set up, holiday decorating, reservations, sitters, massage, and contractors met at the door.'),
+  ('Who can use Ophir concierge?', 'Ophir homeowners, on Ophir Residence or Ophir Stays, and the guests staying in Ophir homes. Keeping it to our own homes is how we keep it personal.'),
+  ('How much does it cost?', 'Each request is billed at the partner\'s price plus 10% for arranging it, and nothing is ordered above a spending limit you set. Ophir Residence members at $895 a month get arrival prep and a local to text included.'),
+  ('How far ahead should I ask?', 'A week is ideal for chefs, drivers and holiday setup, and two weeks over Christmas and spring break. Same-day requests are welcome and we do what we can.'),
+  ('Who are the partners?', 'Local businesses we know personally, including the Durango Herald\'s first-place cleaners, Peaks & Polish. We only send people into your home that we would send into ours.'),
+  ('Do you go through my mail or packages?', 'No. Deliveries are brought in from the porch and set safely inside, unopened.'),
+]
+CON_GROUPS = [
+  ('Arrival', [('Arrival, ready', 'Heat on, fire laid, the fridge stocked to your list and flowers on the table.'),
+               ('Met at the plane', 'A private driver at Durango-La Plata, commercial or private terminal, car seats if you need them.'),
+               ('Your car, waiting', 'Kept at the house, started each week, washed and at the curb when you land.')]),
+  ('At the table', [('A chef in the house', 'Dinner in for one night, or a private chef for the week.'),
+                    ('Tables held', 'Reservations at the places locals book, including the hard nights.'),
+                    ('Groceries and wine', 'Your list shopped, put away and the wine chilled before you arrive.')]),
+  ('Out the door', [('Your gear, waiting', 'Bikes, clubs or skis shipped ahead, built and tuned, then packed and sent home. <a href="/basecamp#gear">How it works</a>.'),
+                    ('Ski valet', 'Skis tuned, boots warm, rentals fitted at the house and lift tickets waiting.'),
+                    ('Tee times and guides', 'Golf, fly fishing, hut trips and guided backcountry days with permitted outfitters.')]),
+  ('Family and home', [('Holidays, set', 'The tree up and lit before you arrive, and taken down after you leave.'),
+                       ('Family, dogs and wellness', 'Vetted sitters, ski school and camps, a dog walker or groomer, massage or yoga at home.'),
+                       ('Projects, overseen', 'Contractors met at the door, work checked, photos to you the same day.')]),
+]
+_con_groups = ''.join(f'''<div class="con-g reveal"><p class="eyebrow">{g}</p><dl>{''.join(f'<div><dt>{t}</dt><dd>{d}</dd></div>' for t, d in items)}</dl></div>''' for g, items in CON_GROUPS)
+POST_LD['/concierge'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
+  {"@type": "Service", "name": "Ophir Concierge", "serviceType": "Home and trip concierge", "url": SITE + "/concierge", "provider": {"@id": ORG_ID},
+   "description": "Private home and trip concierge in Durango, Colorado for Ophir homeowners and their guests: arrival prep, private chefs, airport drivers, gear shipped ahead, holiday setup and more, billed at partner cost plus 10%.",
+   "areaServed": {"@type": "City", "name": "Durango, Colorado"}},
+  faq_ld(CONCIERGE_FAQ)]}) + '</script>'
+concierge_body = f'''
+  <section class="center" style="padding-bottom:48px">
+    <div class="wrap narrow reveal">
+      <p class="eyebrow">Ophir Concierge · Durango</p>
+      <h1 class="display">Tell us once. We'll remember.</h1>
+      <hr class="rule">
+      <p class="lead">A private concierge for Ophir homeowners and their guests. One local to text for anything your Durango home or your trip needs, arranged through people we know and trust.</p>
+      <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="sms:+19707798992">Text Casey</a><a class="btn" href="/residence#ask">Become a member</a></p>
+    </div>
+  </section>
+  <div class="wrap reveal">{photo('home-1', 'Mountain homes lit at dusk above a fairway and forest near Durango')}</div>
+
+  <section>
+    <div class="wrap">
+      <div class="con-grid">{_con_groups}</div>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap">
+      <div class="reveal center" style="max-width:720px;margin:0 auto 44px"><p class="eyebrow">How it works</p><h2 class="display">One text. Done before you land.</h2></div>
+      <ol class="hx-steps reveal" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <li><b>Ask.</b><span>Text Casey, or add it to your private home page. Dates, the list, the details.</span></li>
+        <li><b>We arrange it.</b><span>The right local partner, booked and confirmed. You see the price before anything is ordered.</span></li>
+        <li><b>It's handled.</b><span>Partner cost plus 10%, on one monthly statement, never above the limit you set.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap narrow article">
+      <h2>Why Durango owners use a concierge</h2>
+      <p>Most second-home owners in Durango spend the first day of every trip on errands: groceries, a cold house, a tune for the skis, a table for dinner. Ophir does that before you arrive, so the first day is the trip.</p>
+      <p>Ophir is locally owned and run by Casey Roberts, who has lived in Durango for 23 years. We look after no more than twenty-five homes, so the person arranging your week knows your home and how you like it.</p>
+      <h2>Questions</h2>
+      <div class="faq">{faq_html(CONCIERGE_FAQ)}</div>
+      <p style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-rust" href="/residence">See Ophir Residence</a><a class="btn" href="/owners">Rent it with Ophir Stays</a></p>
+      <p class="fine" style="margin-top:14px">Related: <a href="/residence">Ophir Residence</a> · <a href="/durango-home-watch">Durango home watch</a> · <a href="/basecamp#gear">gear shipped ahead</a> · <a href="/airport">airport rides</a> · <a href="/stay">trip planning</a></p>
+    </div>
+  </section>
+'''
+concierge_page = page('Durango Concierge for Second Homes and Guests · Ophir',
+  'Private concierge in Durango for Ophir homeowners and guests: arrival prep, private chefs, airport drivers, gear shipped ahead and holiday setup.',
+  '/concierge', 'residence', concierge_body, image='/assets/photos/home-1.jpg')
+
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -3665,7 +3740,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/concierge', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 
@@ -3701,6 +3776,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - [Durango vacation rental management]({SITE}/owners): how it works, the fee, the guarantee, the standard and how to apply
 - [Free earnings estimate]({SITE}/estimate): request a three-page report on any Durango home
 - [Buying a vacation rental in Durango]({SITE}/buying): what to check before you buy, with a free estimate
+- [Ophir Concierge]({SITE}/concierge): private home and trip concierge for Ophir homeowners and guests, partner cost plus 10%
 - [Seven things to check on your manager's statement]({SITE}/owner-checklist)
 - [What a Durango vacation home earns]({SITE}/journal/durango-home-earnings): revenue by bedroom count and season
 - [Durango short-term rental rules]({SITE}/journal/durango-short-term-rental-rules): city permits, county taxes, HOAs

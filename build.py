@@ -353,7 +353,7 @@ LADDER_ROWS = [
   ('Ride and ski routes matched to each rider, with GPX files', '0010'),
   ('Trailhead shuttles booked (fare extra)', '0010'),
   ('Tailwind and recovery fuel stocked for every rider', '0010'),
-  ('Same-day mechanical help and a 7am conditions text', '0010'),
+  ('Spares on the shelf: tubes, sealant, plugs, lube, shock pump', '0010'),
   'A private host',
   ('One host assigned to your group for the whole stay', '0001'),
   ('Fridge stocked to your list (groceries at cost)', '0001'),
@@ -955,10 +955,10 @@ timeline = ''.join(f'<li class="reveal"><span class="when">{w}</span><div><h3>{h
 
 STAY_FAQ = [
   ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, and a local host by text from 7am to 10pm who replies within 30 minutes. Urgent issues get a response at any hour.'),
-  ('What is Basecamp?', 'Basecamp is our $495 trip package for bike and ski trips: everything in the Arranged Stay, plus up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and same-day mechanical help. It is added only to stays in Basecamp Ready homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
+  ('What is Basecamp?', 'Basecamp is our $495 trip package for bike and ski trips: everything in the Arranged Stay, plus up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf. It is added only to stays in Basecamp Ready homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
   ('How much do the packages cost?', 'The Stay is included with every booking. The Arranged Stay is $395 for up to six guests and $595 for seven to twelve. Basecamp is $495 for up to six and $795 for seven to twelve. The Private Stay is $1,950 for up to five nights and $295 for each extra night. Each is one fee per booking, for your whole group, not per person.'),
   ('What does the package fee cover?', MONEY + ' You see each price and confirm it in the app before anything is charged.'),
-  ('What is the difference between the Arranged Stay and Basecamp?', 'The Arranged Stay plans a trip with some skiing or riding in it: gear sized and waiting, tickets and guides booked, dinners held. Basecamp builds every day around riding or skiing: a route for each rider, shuttles to the trailheads, fuel stocked and a mechanic on call, in a home with bike storage and a wash station.'),
+  ('What is the difference between the Arranged Stay and Basecamp?', 'The Arranged Stay plans a trip with some skiing or riding in it: gear sized and waiting, tickets and guides booked, dinners held. Basecamp builds every day around riding or skiing: a route for each rider, shuttles to the trailheads, bikes built and waiting and fuel stocked, in a home with bike storage and a wash station.'),
   ('What is the difference between the local host and a private host?', 'Every stay has a local host you can text from 7am to 10pm, with a reply within 30 minutes. With the Private Stay, one host is assigned to your group for the whole stay and handles everything for you, from the groceries to the chef.'),
   ('Can I upgrade later?', 'Yes. Add a package or a single add-on any time before you arrive, from the link in your booking email. If you move up to the Private Stay, what you paid for the Arranged Stay or Basecamp is credited.'),
   ('What if I cancel a package?', 'Cancel a package up to 14 days before you arrive for a full refund. Inside 14 days the package fee is not refundable, because the planning is under way. Rentals, guides and tickets follow each partner\'s own cancellation policy.'),
@@ -1063,7 +1063,7 @@ stay_page = page('Durango Trip Planning, Ski and Bike Concierge · Ophir Stays',
 
 # ---------------- BASECAMP ----------------
 BASECAMP_FAQ = [
-  ('What is Basecamp?', 'Two things work together. A Basecamp Ready home has bike storage, a wash station, a gear room and our gear kit, included with the stay. Basecamp is the $495 trip package you add to it: up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and a 7am conditions text with a mechanic on call. It opens for summer 2027.'),
+  ('What is Basecamp?', 'Two things work together. A Basecamp Ready home has bike storage, a wash station, a gear room and our gear kit, included with the stay. Basecamp is the $495 trip package you add to it: up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf, with help getting a broken bike to a local shop. It opens for summer 2027.'),
   ('How much does Basecamp cost?', 'Basecamp is $495 per stay for up to six guests and $795 for seven to twelve: one fee per booking, for the whole group. Training camps of a week or more are quoted to the group. The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner\'s price, with no markup.'),
   ('Can I book Basecamp in any Ophir home?', 'No. Basecamp is added only to Basecamp Ready homes, because the trip depends on the bike storage, wash station and gear room. Riders staying in other Ophir homes get the Arranged Stay, with gear sized and guides booked.'),
   ('What if I cancel?', 'Cancel up to 14 days before you arrive for a full refund of the Basecamp fee. Shuttles, guides and rentals follow each partner\'s own cancellation policy.'),
@@ -1116,7 +1116,7 @@ basecamp_body = f'''
           <li><b>Your bikes, waiting.</b> Ship up to four bikes ahead. We build and tune them, have them in the garage when you arrive, and pack and ship them home. Skiers get skis tuned and waiting.</li>
           <li><b>Fuel stocked.</b> Tailwind, bars and recovery drinks for every rider, on the shelf when you walk in.</li>
           <li><b>Every day routed.</b> Rides matched to each rider, GPX files before you arrive, shuttles booked with licensed local companies.</li>
-          <li><b>A 7am text and a mechanic on call.</b> Conditions every morning, same-day fixes, and the plan changes if the weather does.</li>
+          <li><b>Spares on the shelf.</b> Tubes, sealant, plugs, chain lube and a shock pump. If something breaks past a trailside fix, we get the bike to a local shop.</li>
         </ul>
         <p class="fine">Basecamp is added only to stays in Basecamp Ready homes. Riders in other Ophir homes get the Arranged Stay.</p>
       </div>
@@ -3690,7 +3690,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - Guest packages, one ladder, one fee per booking for the whole group:
   1. The Stay (included): the home, ready, with a local host on text 7am to 10pm, reply within 30 minutes.
   2. The Arranged Stay ($395 up to 6 guests, $595 for 7 to 12): we plan and book your trip. Includes two Ophir tumblers.
-  3. Basecamp ($495 up to 6, $795 for 7 to 12): trip package for bike and ski trips. Everything in the Arranged Stay plus up to four shipped bikes built, delivered and shipped home, fuel stocked, every day routed with shuttles booked, 7am conditions text and a mechanic on call. Added only to Basecamp Ready homes (garage or locked bike storage, wash station, gear room, gear kit; included with the stay). Opens summer 2027.
+  3. Basecamp ($495 up to 6, $795 for 7 to 12): trip package for bike and ski trips. Everything in the Arranged Stay plus up to four shipped bikes built, delivered and shipped home, fuel stocked, every day routed with shuttles booked, and spares on the shelf (tubes, sealant, plugs, lube, shock pump). Added only to Basecamp Ready homes (garage or locked bike storage, wash station, gear room, gear kit; included with the stay). Opens summer 2027.
   4. The Private Stay ($1,950 up to 5 nights, $295 each extra night): a host handles everything. One host assigned to the group for the whole stay.
 - The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.
 - Packages: upgrade any time before arrival; full refund up to 14 days before arrival.

@@ -526,7 +526,7 @@ home_body = f'''
       <dl class="hx-svc reveal">
         <div><dt>Arrival, ready</dt><dd>Heat on, fire laid, the fridge stocked to your list and flowers on the table.</dd></div>
         <div><dt>Met at the plane</dt><dd>A private driver at Durango-La Plata, commercial or private terminal, car seats if you need them.</dd></div>
-        <div><dt>A chef in the house</dt><dd>Dinner in for one night, or a private chef for the week.</dd></div>
+        <div><dt>A chef in the house</dt><dd>A private chef for a night in, or several nights with two weeks’ notice.</dd></div>
         <div><dt>Ski valet</dt><dd>Skis tuned, boots warm, rentals fitted at the house and lift tickets waiting.</dd></div>
         <div><dt>Holidays, set</dt><dd>The tree up and lit before you arrive, and taken down after you leave.</dd></div>
         <div><dt>Your car, waiting</dt><dd>Kept at the house, started each week, washed and at the curb when you land.</dd></div>
@@ -3664,7 +3664,7 @@ CON_GROUPS = [
   ('Arrival', [('Arrival, ready', 'Heat on, fire laid, the fridge stocked to your list and flowers on the table.'),
                ('Met at the plane', 'A private driver at Durango-La Plata, commercial or private terminal, car seats if you need them.'),
                ('Your car, waiting', 'Kept at the house, started each week, washed and at the curb when you land.')]),
-  ('At the table', [('A chef in the house', 'Dinner in for one night, or a private chef for the week.'),
+  ('At the table', [('A chef in the house', 'A private chef for a night in, or several nights with two weeks’ notice.'),
                     ('Tables held', 'Reservations at the places locals book, including the hard nights.'),
                     ('Groceries and wine', 'Your list shopped, put away and the wine chilled before you arrive.')]),
   ('Out the door', [('Your gear, waiting', 'Bikes, clubs or skis shipped ahead, built and tuned, then packed and sent home. <a href="/basecamp#gear">How it works</a>.'),

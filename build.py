@@ -473,55 +473,74 @@ TRIP_JS = r'''
 
 
 home_body = f'''
-  <section class="hero">
+  <section class="hx-hero">
     <picture><source media="(min-width:721px)" srcset="{HERO_IMG_WIDE}"><img src="{HERO_IMG}" alt="{HERO_ALT}" fetchpriority="high"></picture>
-    <div class="hero-in">
-      <div class="wrap">
-        <p class="eyebrow">Durango · Colorado</p>
-        <h1 class="display">Durango homes, run by someone who lives here.</h1>
-        <p class="hero-sub">Locally owned and capped at twenty-five homes.</p>
-        <div class="hero-btns">
-          <a class="btn btn-rust" href="/owners#estimate">Owners: free estimate</a>
-          <a class="btn btn-light" href="#guest-list">Guests: first pick of dates</a>
-        </div>
+    <div class="hx-in">
+      <p class="hx-eb">Durango · Colorado</p>
+      <h1 class="display">The private side of Durango.</h1>
+      <p class="hx-sub">Homes, rentals and trips for a small circle of Durango homeowners and their guests.</p>
+      <div class="hx-btns">
+        <a class="btn btn-light" href="#homeowners">For homeowners</a>
+        <a class="btn btn-light" href="/stay">Plan a stay</a>
       </div>
     </div>
+    <a class="hx-down" href="#small" aria-label="Scroll down"><span></span></a>
   </section>
 
-  <section class="offer">
-    <div class="wrap">
-      <div class="center reveal" style="margin-bottom:44px">
-        <p class="eyebrow">For homeowners</p>
-        <h2 class="display">Two ways we look after Durango homes.</h2>
-      </div>
-      <div class="offer-grid reveal">
-        <div class="ocard">
-          <p class="eyebrow">Ophir Stays · Rent it with us</p>
-          <h3 class="display">You keep 78% of your rent.</h3>
-          <p>Our 22% founding rate is charged after the booking sites' commissions, which guests pay. Pricing, guests, cleaning and a local host for every stay. If you take home less in your first year than the year before, we refund the difference, up to our full fee. Thirty days' notice to leave.</p>
-          <p style="margin-top:18px"><a class="btn btn-rust" href="/owners#estimate">Get a free estimate</a></p><p style="margin-top:12px"><a class="link" href="/owners#guarantee">How the guarantee works</a></p>
-        </div>
-        <div class="ocard">
-          <p class="eyebrow">Ophir Residence · Keep it for yourself</p>
-          <h3 class="display">Looked after while you're away, ready when you land.</h3>
-          <p>A local in your home every week, with photos the same day. Snow, hot tub and repairs handled. When you're coming, the heat is on, the fridge is stocked and your skis, driver and dinners are booked. From $395 a month.</p>
-          <p style="margin-top:18px"><a class="btn btn-rust" href="/residence">See Residence</a></p><p style="margin-top:12px"><a class="link" href="/durango-home-watch">What a weekly visit covers</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="center tint">
-    <div class="wrap narrow reveal">
+  <section class="hx-statement" id="small">
+    <div class="wrap narrow center reveal">
       <p class="eyebrow">Small on purpose</p>
-      <h2 class="display">One local, never more than twenty-five homes.</h2>
-      <hr class="rule">
-      <p class="lead">Owners get a direct line to the person running their home. Guests get a trip planned by someone who has skied, ridden and eaten here for twenty-three years, and a local they can text from 7am to 10pm.</p>
+      <p class="hx-big">Twenty-five homes. One local who answers.</p>
+      <p class="lead">Every owner has a direct line to the person running their home. Every guest gets a trip planned by someone who has skied, ridden and eaten here since 2003.</p>
       <div class="proof"><img src="/assets/peaks-polish-best-of-durango-2026.png" width="417" height="450" alt="Durango Herald 2026 Best of Durango and La Plata County, first place" loading="lazy"><p>Every Ophir home is cleaned by <b>Peaks &amp; Polish</b>, voted first place in the Durango Herald's 2026 Best of Durango.</p></div>
     </div>
   </section>
 
-  <section class="tint" id="experiences">
+  <section class="hx-ways" id="homeowners">
+    <div class="wrap">
+      <div class="center reveal" style="margin-bottom:48px">
+        <p class="eyebrow">For homeowners</p>
+        <h2 class="display">However you use your home, it's looked after.</h2>
+      </div>
+      <div class="grid3 hx-cards">
+        <a class="card reveal" href="/owners">{photo('home-1', 'Homes lit at dusk above a fairway near Durango', 'ph')}
+          <p class="post-meta">Ophir Stays</p><h3><span class="ital">Rent it with us.</span></h3>
+          <p>You keep 78% of your rent at our founding rate, with your first year's take-home guaranteed in writing.</p><span class="link">Get a free estimate</span></a>
+        <a class="card reveal" href="/residence">{photo('fireplace', 'A wood stove lit beside a glass of red wine in a mountain home', 'ph')}
+          <p class="post-meta">Ophir Residence</p><h3><span class="ital">Keep it for yourself.</span></h3>
+          <p>A local in your home every week, photos the same day, and the house warm and stocked when you land. From $395 a month.</p><span class="link">See Residence</span></a>
+        <a class="card reveal" href="#services">{photo('spa', 'A cedar barrel sauna with towels hung by the door', 'ph')}
+          <p class="post-meta">At your request</p><h3><span class="ital">Anything else.</span></h3>
+          <p>Chefs, drivers, ski valet, holiday setup and the rest, arranged by one person you can text.</p><span class="link">See what we arrange</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="hx-services tint" id="services">
+    <div class="wrap">
+      <div class="hx-svc-head reveal">
+        <p class="eyebrow">At your request</p>
+        <h2 class="display">Tell us once. We'll remember.</h2>
+        <p class="lead">For Ophir homeowners and their guests. Arranged through people we know and trust, billed at cost plus 10%, and nothing ordered above a limit you set.</p>
+      </div>
+      <dl class="hx-svc reveal">
+        <div><dt>Arrival, ready</dt><dd>Heat on, fire laid, the fridge stocked to your list and flowers on the table.</dd></div>
+        <div><dt>Met at the plane</dt><dd>A private driver at Durango-La Plata, commercial or private terminal, car seats if you need them.</dd></div>
+        <div><dt>A chef in the house</dt><dd>Dinner in for one night, or a private chef for the week.</dd></div>
+        <div><dt>Ski valet</dt><dd>Skis tuned, boots warm, rentals fitted at the house and lift tickets waiting.</dd></div>
+        <div><dt>Holidays, set</dt><dd>The tree up and lit before you arrive, and taken down after you leave.</dd></div>
+        <div><dt>Your car, waiting</dt><dd>Kept at the house, started each week, washed and at the curb when you land.</dd></div>
+        <div><dt>Wellness at home</dt><dd>Massage, yoga or a trainer, booked to your schedule.</dd></div>
+        <div><dt>Family and dogs</dt><dd>Vetted sitters, ski school and camps for the kids, a walker or groomer for the dog.</dd></div>
+        <div><dt>Tables and tee times</dt><dd>Dinner reservations, golf, fly fishing guides and hut trips.</dd></div>
+        <div><dt>Projects, overseen</dt><dd>Contractors met at the door, work checked, photos to you the same day.</dd></div>
+      </dl>
+      <p class="center reveal" style="margin-top:44px"><a class="btn btn-rust" href="/residence">Start with Residence</a></p>
+      <p class="center hx-text reveal">Or text Casey at <a href="sms:+19707798992">970-779-8992</a></p>
+    </div>
+  </section>
+
+  <section id="experiences">
     <div class="wrap">
       <div class="center reveal" style="margin-bottom:44px">
         <p class="eyebrow">For guests</p>
@@ -581,9 +600,15 @@ st.innerHTML=f.dataset.list==='owner'?'Thank you. <a href="/owner-checklist">Ope
 b.disabled=false;});});
 </script>'''
 
+HOME_JS = SIGNUP_JS + '''
+<script>
+(function(){var m=document.querySelector('.masthead'),h=document.querySelector('.hx-hero'),b=document.querySelector('.menu-btn');if(!m||!h)return;
+function u(){m.classList.toggle('solid',window.scrollY>h.offsetHeight-90||(b&&b.getAttribute('aria-expanded')==='true'))}
+window.addEventListener('scroll',u,{passive:true});if(b)b.addEventListener('click',function(){setTimeout(u,0)});u();})();
+</script>'''
 home = page('Ophir Stays · Durango Vacation Rental Management, Locally Owned',
             'Locally owned Durango vacation rental management, capped at 25 homes. 22% founding rate for life and a written first-year guarantee. First homes open this winter.',
-            '/', 'home', home_body, SIGNUP_JS, image=HERO_IMG)
+            '/', 'home', home_body, HOME_JS, image=HERO_IMG)
 
 checklist_body = '<section><div class="wrap narrow"><p class="eyebrow">For owners</p><h1 class="display">Seven things to check on your manager\'s statement</h1><hr class="rule" style="margin-left:0"><ol class="cklist">' + ''.join(f'<li><b>{t}</b> {d}</li>' for t, d in CHECKLIST) + '''</ol>
 <p class="lead">Want a second opinion? Send us last year's statements and we will review them at no cost.</p>

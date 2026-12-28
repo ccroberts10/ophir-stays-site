@@ -534,6 +534,8 @@ home_body = f'''
         <div><dt>Family and dogs</dt><dd>Vetted sitters, ski school and camps for the kids, a walker or groomer for the dog.</dd></div>
         <div><dt>Tables and tee times</dt><dd>Dinner reservations, golf, fly fishing guides and hut trips.</dd></div>
         <div><dt>Projects, overseen</dt><dd>Contractors met at the door, work checked, photos to you the same day.</dd></div>
+        <div><dt>Your gear, waiting</dt><dd>Ship your bikes, clubs or skis ahead. Built, tuned and at the house when you land, then packed and sent home. <a class="link" href="/basecamp#gear" style="font-size:11px">How it works</a></dd></div>
+        <div><dt>Packages, handled</dt><dd>Deliveries received, unpacked and put away before you arrive.</dd></div>
       </dl>
       <p class="center reveal" style="margin-top:44px"><a class="btn btn-rust" href="/residence">Start with Residence</a></p>
       <p class="center hx-text reveal">Or text Casey at <a href="sms:+19707798992">970-779-8992</a></p>
@@ -1164,6 +1166,20 @@ basecamp_body = f'''
         <div class="reveal">{photo('basecamp-notch', 'A rocky notch high in the San Juans looking down a forested valley')}<h3 style="margin-top:18px">Training camps</h3><p style="color:var(--muted);margin-top:8px">Clubs and teams training at altitude. A quiet house, big volume, fuel and recovery handled.</p></div>
         <div class="reveal"><div class="photo"><img src="/assets/photos/basecamp-backcountry.jpg" alt="Four backcountry skiers skinning across a meadow beneath snow-covered San Juan peaks" loading="lazy"></div><h3 style="margin-top:18px">Guided backcountry skiing</h3><p style="color:var(--muted);margin-top:8px">San Juan powder, always with certified, permitted mountain guides. Purgatory on the rest days, skis tuned and boots dry.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section id="gear">
+    <div class="wrap">
+      <div class="reveal center" style="max-width:720px;margin:0 auto 48px"><p class="eyebrow">Your gear, waiting</p><h2 class="display">Ship it ahead. It's ready when you land.</h2>
+        <p class="lead">Bring your own bike, clubs or skis without carrying them through the airport. We receive them in Durango, get them trip-ready and have them at the house before you arrive.</p></div>
+      <ol class="hx-steps reveal">
+        <li><b>Ship it to us.</b><span>After you book, we send our Durango receiving address and an easy shipping link. Ship a week ahead.</span></li>
+        <li><b>We build it.</b><span>Bikes are built and tuned by a local mechanic: your pedals on, suspension set to your weight, tires set for Durango dirt. Skis are tuned and waxed. Clubs are checked and stored.</span></li>
+        <li><b>It's at the house.</b><span>Leaning in the garage when you walk in, with a pump, a stand and the day's route.</span></li>
+        <li><b>We send it home.</b><span>On your last day we pack it, ship it and text you the tracking number.</span></li>
+      </ol>
+      <p class="center fine reveal" style="margin-top:28px">Priced per item, shipping at cost. Ask when you book.</p>
     </div>
   </section>
 

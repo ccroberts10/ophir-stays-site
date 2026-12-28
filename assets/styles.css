@@ -660,3 +660,12 @@ body:has(.hx-hero) .masthead.solid{background:var(--white);border-bottom-color:v
 @media (min-width:721px){.hx-hero::after{background:linear-gradient(180deg,rgba(20,18,16,.5) 0%,rgba(20,18,16,.28) 45%,rgba(20,18,16,.08) 62%,rgba(20,18,16,.42) 100%)}}
 #homeowners,#services,#small{scroll-margin-top:70px}
 @media (max-width:720px){.hx-hero picture img{object-position:22% 50%}}
+/* numbered steps (Basecamp gear) */
+.hx-steps{list-style:none;counter-reset:st;padding:0;margin:0 auto;max-width:1040px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.hx-steps li{counter-increment:st;border-top:1px solid var(--charcoal);padding-top:20px}
+.hx-steps li::before{content:counter(st,decimal-leading-zero);display:block;font-family:var(--serif);color:var(--rust);font-size:18px;margin-bottom:8px}
+.hx-steps b{display:block;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.2;color:var(--ink)}
+.hx-steps span{display:block;margin-top:8px;color:var(--muted);font-size:16px}
+@media (max-width:900px){.hx-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.hx-steps{grid-template-columns:1fr}}
+#gear{scroll-margin-top:70px}

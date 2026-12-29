@@ -56,8 +56,8 @@
   "hash": "231a82fbbeac494c"
  },
  "/durango-home-watch": {
-  "date": "2026-12-22",
-  "hash": "9d33975e11f6aaef"
+  "date": "2026-12-28",
+  "hash": "9b066e899fd50ace"
  },
  "/durango-spring-mountain-biking": {
   "date": "2026-12-18",
@@ -79,6 +79,22 @@
   "date": "2026-11-21",
   "hash": "e4475f19bd12faf5"
  },
+ "/home-watch/animas-valley": {
+  "date": "2026-12-28",
+  "hash": "077c86b615e5bef5"
+ },
+ "/home-watch/glacier-club": {
+  "date": "2026-12-28",
+  "hash": "eb16b4f338dbc15b"
+ },
+ "/home-watch/purgatory": {
+  "date": "2026-12-28",
+  "hash": "05c71f4f19ea2d18"
+ },
+ "/home-watch/vallecito-lake": {
+  "date": "2026-12-28",
+  "hash": "b5d0cf648c803bca"
+ },
  "/homes": {
   "date": "2026-12-02",
   "hash": "9daade6b0f2a4875"
@@ -90,6 +106,10 @@
  "/journal/durango-home-earnings": {
   "date": "2026-12-02",
   "hash": "6e21894eb26e8b3f"
+ },
+ "/journal/durango-home-watch-cost": {
+  "date": "2026-12-28",
+  "hash": "a4e79e32318ee58f"
  },
  "/journal/durango-rides": {
   "date": "2026-12-02",

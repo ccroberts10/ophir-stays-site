@@ -3545,7 +3545,10 @@ home_watch_page = guest_guide('/durango-home-watch', 'Durango Home Watch for Sec
 <h2>Two memberships</h2>
 <p><b>Watch, $395 a month:</b> the weekly visit, same-day photo report, storm checks, a local key holder, and vendors handled. <b>Residence, $895 a month:</b> everything in Watch, plus the home ready for every arrival and closed up after you leave, a clean after every stay, and a local to text for your whole visit. Those are founding prices: the first ten homes keep them for as long as they stay. No holiday surcharges, no hourly concierge fees. <a href="/residence">See Ophir Residence</a>.</p>
 <h2>Where we work</h2>
-<p>The Glacier Club, Edgemont, Sky Ridge, Dalton Ranch, Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Purgatory, Vallecito Lake, and anywhere within about 45 minutes of Durango.</p>""",
+<p>The Glacier Club, Edgemont, Sky Ridge, Dalton Ranch, Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Purgatory, Vallecito Lake, and anywhere within about 45 minutes of Durango.</p>
+<p>Home watch by area: <a href="/home-watch/purgatory">Purgatory and Durango Mountain</a> · <a href="/home-watch/glacier-club">the Glacier Club</a> · <a href="/home-watch/vallecito-lake">Vallecito Lake</a> · <a href="/home-watch/animas-valley">the Animas Valley, Edgemont and Dalton Ranch</a>.</p>
+<h2>Choosing a home watch company in Durango</h2>
+<p>Ask who walks your home and whether it's the same person each week, whether you get dated photos every visit, what happens after a storm or a freeze, and who holds your door code. At Ophir, the answers are: one local who knows the house, photos the same day, an extra visit after every big storm, and only Ophir. <a href="/journal/durango-home-watch-cost">What home watch costs, and what it should include</a>.</p>""",
   faq=HW_FAQ, cta=('/residence#ask', 'Ask about Residence'), crumb=('Residence', '/residence'), nav='residence', faq_title='Questions owners ask', more=False)
 
 vallecito_page = guest_guide('/vallecito-lake-cabin-rentals', 'Vallecito Lake Cabin Rentals: Where to Stay and What to Do · Ophir Stays',
@@ -3652,6 +3655,94 @@ season_page = guest_guide('/durango-fall-and-spring', 'Durango in Fall and Sprin
   SEASON_FAQ, cta=('/book-direct', 'Book direct'), image='/assets/photos/journal-3.jpg')
 
 os.makedirs('areas', exist_ok=True)
+# ---------------- HOME WATCH: AREA PAGES + COST GUIDE ----------------
+os.makedirs('home-watch', exist_ok=True)
+HW_PRICE_P = '<p><b>Watch, $395 a month:</b> a weekly visit inside and out, a same-day photo report, storm checks, a local key holder and vendors handled. <b>Residence, $895 a month:</b> everything in Watch, plus the home ready for every arrival, closed up after you leave and cleaned after every stay. Founding prices for the first ten homes. <a href="/residence">See Ophir Residence</a>.</p>'
+HW_AREAS = [
+ dict(slug='purgatory', name='Purgatory and Durango Mountain', short='Purgatory', label='Purgatory', h1='Purgatory home watch, for second homes at Durango Mountain',
+  title='Purgatory Home Watch: Second Homes at Durango Mountain · Ophir',
+  desc='Purgatory home watch for Durango Mountain second homes: weekly checks, visits after big snow, roof and vent checks, plowing handled. From $395 a month.',
+  pic=('purg-storm-over-valley','A storm moving over the valley below Purgatory'),
+  body="""<p class="lead">At 8,800 feet, a Purgatory home sees more snow and colder nights than anywhere else we work. Ophir Residence checks it every week and again after every big storm, so you hear about a problem the day it starts.</p>
+<h2>What we watch for at Purgatory</h2>
+<ul><li><b>Snow load and ice dams.</b> Roof lines, decks and eaves checked from the ground after every storm, with shoveling or roof clearing arranged before it becomes a leak.</li>
+<li><b>Buried vents and meters.</b> Furnace, boiler and dryer vents, gas meters and fire exits kept clear of drifts.</li>
+<li><b>Heat and frozen pipes.</b> Thermostat and boiler readings photographed every visit, and an extra check after a hard freeze or a power outage.</li>
+<li><b>Plowing and access.</b> Your plow contractor or HOA service confirmed after each storm, so the driveway is open when you arrive.</li>
+<li><b>Hot tubs.</b> Water, cover and heater checked weekly. A frozen hot tub is one of the most expensive surprises in the mountains.</li></ul>
+<h2>Where we work up here</h2>
+<p>Cascade Village, Tamarron, Needles Country Square, Durango Mountain Resort and the homes along Highway 550 from Hermosa to Coal Bank.</p>"""),
+ dict(slug='glacier-club', name='The Glacier Club', short='the Glacier Club', label='the Glacier Club', h1='Glacier Club home watch',
+  title='Glacier Club Home Watch for Durango Second Homes · Ophir',
+  desc='Home watch for Glacier Club homes in Durango: weekly inside-and-out checks, systems and generators checked, same-day photo reports, vendors met at the gate.',
+  pic=('casey-sunset-ridge','A rider looking over forested ridges near Durango at sunset'),
+  body="""<p class="lead">Glacier Club homes are large, well built and often empty for months between golf and ski seasons. Ophir Residence keeps one local walking each home every week, checking the systems a big house depends on.</p>
+<h2>What we watch for at the Glacier Club</h2>
+<ul><li><b>Systems.</b> Boilers and radiant heat, water heaters, water softeners, sump pumps and backup generators, with readings photographed every visit.</li>
+<li><b>Water.</b> Every bathroom, the kitchen, the laundry and the mechanical room checked for leaks. In a large home, a slow drip in an unused wing can run for weeks.</li>
+<li><b>Security and the gate.</b> Doors, windows and alarms checked. Vendors are met at the house and never given codes.</li>
+<li><b>Seasonal changeovers.</b> Irrigation, outdoor furniture, hot tubs and fireplaces opened and closed with the seasons.</li></ul>
+<h2>When you're here</h2>
+<p>Members add their dates to a private page, and the home is ready when they land: heat on, fridge stocked, clubs or skis waiting, and a driver at the airport. <a href="/concierge">See what we arrange</a>.</p>"""),
+ dict(slug='vallecito-lake', name='Vallecito Lake', short='Vallecito Lake', label='Vallecito Lake', h1='Vallecito Lake home watch, for cabins and second homes',
+  title='Vallecito Lake Home Watch for Cabins and Second Homes · Ophir',
+  desc='Home watch for Vallecito Lake cabins: weekly checks, power-outage and freeze visits, wells, propane and wildlife damage watched, photo reports the same day.',
+  pic=('lake-campfire','A campfire beside a mountain lake at dusk'),
+  body="""<p class="lead">Vallecito cabins sit 45 minutes from Durango, at the end of long power lines and private roads. That distance is why they need a weekly visit more than most. Ophir Residence checks your cabin every week, with an extra trip after outages and hard freezes.</p>
+<h2>What we watch for at Vallecito</h2>
+<ul><li><b>Power outages and freezes.</b> When the power goes out in winter, we check the heat and the pipes as soon as the roads are open.</li>
+<li><b>Wells, pumps and propane.</b> Pressure tanks, well pumps and propane levels checked, with deliveries scheduled before you run low.</li>
+<li><b>Wildlife.</b> Bears, mice and woodpeckers. Doors, crawlspaces and trash enclosures checked, and any damage photographed and fixed.</li>
+<li><b>Docks, boats and creeks.</b> Docks, boat lifts and creekside banks checked after spring runoff and big storms.</li>
+<li><b>Roads and access.</b> Private road plowing confirmed after each storm.</li></ul>
+<h2>Local help</h2>
+<p>We use local tradespeople at the lake whenever we can, so a repair at Vallecito doesn't wait for a crew from town.</p>"""),
+ dict(slug='animas-valley', name='the Animas Valley, Edgemont and Dalton Ranch', short='the Animas Valley', label='the Animas Valley', h1='Animas Valley home watch: Edgemont, Dalton Ranch and Falls Creek',
+  title='Animas Valley Home Watch: Edgemont, Dalton Ranch · Ophir',
+  desc='Home watch in the Animas Valley north of Durango: Edgemont, Dalton Ranch, Falls Creek and Rockridge. Weekly checks, same-day photos and vendors handled.',
+  pic=('needles-alpenglow-purgatory','Alpenglow on the peaks above the Animas Valley'),
+  body="""<p class="lead">The Animas Valley is where many Durango second homes sit: Edgemont, Dalton Ranch, Falls Creek, Rockridge and the ranch properties along County Road 250. Ophir Residence checks your home every week and sends photos the same day.</p>
+<h2>What we watch for in the valley</h2>
+<ul><li><b>Heat and water.</b> Thermostats, boilers and water heaters photographed every visit, and every sink, toilet and appliance line checked for leaks.</li>
+<li><b>Wells and septic.</b> On properties outside town service, pressure tanks, pumps and any alarm panels checked weekly.</li>
+<li><b>Irrigation and the yard.</b> Sprinklers started and blown out on schedule, and wind or snow damage to trees and fences photographed.</li>
+<li><b>Wildfire season.</b> Fire-season checks on defensible space and gutters, with mitigation work arranged before summer.</li>
+<li><b>Deliveries.</b> Packages brought in from the porch and set safely inside, unopened.</li></ul>
+<h2>Close to town</h2>
+<p>Most valley homes are 10 to 20 minutes from downtown Durango, so we can be at your door the same day something comes up."""),
+]
+for a in HW_AREAS:
+    others = ' · '.join(f'<a href="/home-watch/{b["slug"]}">{b["label"]}</a>' for b in HW_AREAS if b is not a)
+    faq = [
+      (f'How much does home watch cost at {a["short"]}?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out and a same-day photo report. Residence, at $895 a month, adds arrival prep, closing the home after each stay and a clean after every visit. Those are founding prices for the first ten homes, for homes up to 6,000 sq ft.'),
+      ('How often do you check the home?', 'Every week, plus extra visits after big storms, hard freezes and power outages. Some insurance policies name a frequency for vacant homes, so check what yours requires.'),
+      ('Who goes into my home?', 'Ophir, and only Ophir. Vendors are let in and out by us and never get door codes.'),
+    ]
+    body = a['body'] + '\n<h2>Two memberships</h2>\n' + HW_PRICE_P + f'\n<p class="fine">Home watch elsewhere around Durango: {others} · <a href="/durango-home-watch">all of Durango</a> · <a href="/journal/durango-home-watch-cost">what home watch costs</a></p>'
+    html = guest_guide(f'/home-watch/{a["slug"]}', a['title'], a['desc'], 'Home watch', a['h1'],
+      lib(*a['pic']), body, faq=faq, cta=('/residence#ask', 'Ask about your home'), crumb=('Home watch', '/durango-home-watch'), nav='residence', faq_title='Questions owners ask', more=False)
+    open(f'home-watch/{a["slug"]}.html', 'w').write(html)
+
+HWCOST_FAQ = [
+ ('How much does home watch cost in Durango?', 'Most weekly home watch in mountain towns runs a few hundred dollars a month, depending on the size of the home, how often it is checked and what is included. Ophir Residence Watch is $395 a month for a weekly visit inside and out with a same-day photo report, at founding prices.'),
+ ('Is a weekly or every-other-week check enough?', 'Weekly is the common standard for a mountain home in winter, with extra visits after storms and freezes. Some insurance policies set a minimum for vacant homes, so ask your insurer.'),
+ ('What is not included in home watch?', 'The work itself. Snow removal, hot tub service, cleaning and repairs are billed separately. Ophir bills vendor work at the invoice plus 10%, and never orders anything above the limit you set.'),
+]
+hw_cost = guest_guide('/journal/durango-home-watch-cost', 'What Home Watch Costs in Durango, and What It Should Include',
+  'What home watch costs in Durango, what a weekly visit should include, what is billed separately, and the questions to ask before you hire someone.',
+  'Owner notes', 'What home watch costs in Durango, and what it should include', lib('purg-storm-over-valley','A winter storm over the valley near Durango'),
+  """<p class="lead">If you keep a second home in Durango and aren't renting it, a weekly home watch visit is the cheapest insurance you can buy against a frozen pipe or a roof leak nobody sees for a month. Here's what it costs, what it should cover, and how to compare companies.</p>
+<h2>What it costs</h2>
+<p>Weekly home watch in mountain towns usually runs a few hundred dollars a month, priced by the size of the home, how often it's checked and what's included. Ophir Residence Watch is <b>$395 a month</b> for a weekly visit inside and out, with a dated photo report the same day. Residence, at <b>$895 a month</b>, adds arrival prep, closing the home after you leave and a clean after every stay. Those are founding prices for our first ten homes.</p>
+<h2>What a weekly visit should include</h2>
+<ul><li>Heat: the thermostat and boiler or furnace, photographed with the date</li><li>Water: under every sink, around toilets, the water heater and the washer</li><li>Doors, windows, locks and alarms</li><li>Roof lines, decks, vents and the driveway from the ground, especially after snow</li><li>The hot tub, if there is one</li><li>A written report with photos, the same day</li></ul>
+<h2>What's billed separately</h2>
+<p>Home watch is the checking, not the fixing. Snow removal, hot tub service, cleaning and repairs are separate. Ask how vendors are billed. At Ophir it's the vendor's invoice plus 10%, with nothing ordered above a limit you set and no holiday surcharges.</p>
+<h2>Questions to ask any home watch company</h2>
+<ul><li>Are you insured and bonded for home watch, and is everyone who enters background-checked?</li><li>Who actually walks my home, and is it the same person each week?</li><li>Do I get photos every visit, and how fast?</li><li>What happens after a storm, a freeze or a power outage?</li><li>Who gets my door code? (The right answer: only the company.)</li></ul>
+<h2>Home watch vs. property management</h2>
+<p>Property management rents your home to guests. Home watch is care for a home you keep for yourself: nothing is listed or rented. If you might rent later, a company that does both can move you over without changing who looks after the house. <a href="/durango-home-watch">Durango home watch from Ophir</a> · by area: <a href="/home-watch/purgatory">Purgatory</a> · <a href="/home-watch/glacier-club">the Glacier Club</a> · <a href="/home-watch/vallecito-lake">Vallecito Lake</a> · <a href="/home-watch/animas-valley">the Animas Valley</a>.</p>""",
+  faq=HWCOST_FAQ, cta=('/residence#ask', 'Ask about your home'), crumb=('The Journal', '/journal'), nav='journal', faq_title='Questions owners ask', more=False)
 # ---------------- CONCIERGE ----------------
 CONCIERGE_FAQ = [
   ('What does a Durango home concierge do?', 'Anything your home or your trip needs, arranged by one local you can text. Arrival prep and stocked fridges, airport drivers, private chefs, ski and bike gear shipped ahead and set up, holiday decorating, reservations, sitters, massage, and contractors met at the door.'),
@@ -3726,7 +3817,7 @@ concierge_page = page('Durango Concierge for Second Homes and Guests · Ophir',
   'Private concierge in Durango for Ophir homeowners and guests: arrival prep, private chefs, airport drivers, gear shipped ahead and holiday setup.',
   '/concierge', 'residence', concierge_body, image='https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=1200&h=630&q=80')
 
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('journal/durango-home-watch-cost.html', hw_cost), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------
@@ -3741,7 +3832,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/concierge', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/home-watch/purgatory', '/home-watch/glacier-club', '/home-watch/vallecito-lake', '/home-watch/animas-valley', '/journal/durango-home-watch-cost', '/concierge', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

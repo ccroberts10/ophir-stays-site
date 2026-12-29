@@ -2047,6 +2047,8 @@ RES_FAQ = [
  ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee. Winter only works too: six months, November to April, then stop or carry on.'),
  ('Does the price change for a large home?', 'Prices are for homes up to 6,000 square feet. Larger homes, estates and properties with guest houses are quoted, because a proper weekly walkthrough takes longer.'),
  ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
+ ('Is there a summer-only option?', 'Yes. Summer Watch is $295 a month for a visit every other week from May through October. From November through April it switches to weekly Watch at $395, because in a mountain winter a problem cannot wait two weeks.'),
+ ('I just bought a home in Durango. Can you set it up?', 'Yes. New owner setup is $1,500: utilities moved into your name, locks re-keyed, Wi-Fi, thermostat and cameras set up, every system walked and labeled, a home manual and vetted trades list, a first deep clean and stocked kitchen, and a video record of the home for your insurance. The fee covers our time; the locksmith, devices, groceries and clean are billed at cost.'),
  ('Can you look after a home in the Glacier Club, Edgemont, Sky Ridge or Dalton Ranch?', 'Yes. Those neighborhoods do not allow nightly rentals, and Residence has nothing to do with renting. It is care for the home and for you when you are here.'),
  ('What if I decide to rent the home later?', 'If your neighborhood allows it, Ophir Stays manages a small collection of rental homes with the same team. You can move across at any time.'),
 ]
@@ -2062,7 +2064,7 @@ RES_FORM = """<form class="form" id="res-form" novalidate>
           <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
           <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-          <div class="field"><label for="r-plan">I'm interested in</label><select id="r-plan" name="plan"><option value="">Not sure yet</option><option value="watch">Watch, $395 a month</option><option value="residence">Residence, $895 a month</option></select></div>
+          <div class="field"><label for="r-plan">I'm interested in</label><select id="r-plan" name="plan"><option value="">Not sure yet</option><option value="watch">Watch, $395 a month</option><option value="residence">Residence, $895 a month</option><option value="summer">Summer Watch, $295 a month</option><option value="newowner">New owner setup, $1,500</option></select></div>
           <div class="field full"><label for="r-addr">Home address or neighborhood</label><input id="r-addr" name="address" autocomplete="street-address" required></div>
           <div class="field"><label for="r-use">How often are you here?</label><select id="r-use" name="visits"><option value="">Select</option><option>A few weeks a year</option><option>One season a year</option><option>Most months</option><option>I live here and travel often</option></select></div>
           <div class="field"><label for="r-now">Who looks after it now?</label><select id="r-now" name="current_care"><option value="">Select</option><option>No one</option><option>A neighbor or friend</option><option>A caretaker or company</option><option>I do, from a distance</option></select></div>
@@ -2121,7 +2123,28 @@ residence_body = f"""
       <p class="eyebrow center">Two ways to do it</p>
       <h2 class="display center">Pick the one that fits how you use the home.</h2>
       <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
+      <div class="res-summer reveal"><p class="eyebrow">Summer only</p><p><b>Summer Watch, $295 a month.</b> A visit every other week from May through October, with the same photo report. From November it switches to weekly Watch at $395, because a frozen pipe can't wait two weeks. <a href="#ask" data-plan="summer">Ask about Summer Watch</a></p></div>
       <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. Prices are for homes up to 6,000 sq ft; larger homes and estates are quoted. Winter only? Six months, November to April, is fine. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the invoice plus 10%, with the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
+    </div>
+  </section>
+
+  <section id="new-owner">
+    <div class="wrap narrow">
+      <p class="eyebrow center">Just bought in Durango?</p>
+      <h2 class="display center">New owner setup, $1,500.</h2>
+      <p class="lead center">Most people who buy a second home here didn't build it and don't know who to call. In the first two weeks we make the house yours.</p>
+      <ul class="standard" style="margin-top:28px">
+        <li><b>Utilities and services</b> moved into your name: power, gas, water, trash, internet</li>
+        <li><b>Locks re-keyed</b> or a smart lock installed, and the garage codes changed</li>
+        <li><b>Wi-Fi, thermostat and cameras</b> set up so you can see the house from home</li>
+        <li><b>A walk-through of every system,</b> with the shutoffs labeled and photographed</li>
+        <li><b>A home manual</b> and a vetted list of local trades: plumber, electrician, HVAC, plow, hot tub, cleaner</li>
+        <li><b>A first deep clean</b> and the kitchen stocked for your first stay</li>
+        <li><b>A video record of every room</b> for your insurance, kept in a folder in your name</li>
+      </ul>
+      <p class="fine center" style="margin-top:18px">The $1,500 covers our time. The locksmith, devices, groceries and deep clean are billed at cost.</p>
+      <p class="center" style="margin-top:28px"><a class="btn btn-rust" href="#ask" data-plan="newowner">Ask about new owner setup</a></p>
+      <p class="fine center">Realtors: a good closing gift for buyers. <a href="sms:+19707798992">Text Casey</a> for the agent one-pager.</p>
     </div>
   </section>
 
@@ -2130,7 +2153,7 @@ residence_body = f"""
       <p class="eyebrow center">How it works</p>
       <h2 class="display center">Three steps.</h2>
       <ol class="steps steps3">
-        <li><h3>We walk the home with you</h3><p>In person or on video. We learn the systems, the shutoffs, the quirks and who you already trust to work on it.</p></li>
+        <li><h3>We walk the home with you</h3><p>In person or on video. We learn the systems, the shutoffs, the quirks and who you already trust to work on it, and film every room so you have a record for your insurance.</p></li>
         <li><h3>We check it every week</h3><p>A short report with photos after each visit. If something needs doing, you get the fix and the cost before we start.</p></li>
         <li><h3>You tell us when you're coming</h3><p>Send the dates and a grocery list. Walk in to a warm house, then text your host for anything else. When you leave, just lock the door. A full professional clean follows every stay.</p></li>
       </ol>
@@ -3527,7 +3550,7 @@ VALLECITO_FAQ = [
  ('Can you set up a fishing trip?', 'Yes. We book a guide for the lake or a creek, reserve a boat at the marina, buy your Colorado fishing licenses ahead of time and leave rods on the porch. <a href="/fishing">Plan a fishing trip</a>.'),
 ]
 HW_FAQ = [
- ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep and home closure for every stay, a clean after every stay and a local host while you are here. Those are founding prices for the first ten homes; after that Watch is $495 and Residence $995. Prices are for homes up to 6,000 sq ft, and larger homes are quoted. Vendor work is billed at the invoice plus 10%, with no holiday surcharges.'),
+ ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep and home closure for every stay, a clean after every stay and a local host while you are here. Summer Watch, a visit every other week from May through October, is $295 a month. Those are founding prices for the first ten homes; after that Watch is $495 and Residence $995. Prices are for homes up to 6,000 sq ft, and larger homes are quoted. Vendor work is billed at the invoice plus 10%, with no holiday surcharges.'),
  ('How often should a vacant mountain home be checked?', 'Weekly is the common standard, with extra visits after big storms and hard freezes. Some insurance policies name a frequency for vacant homes, so it is worth asking your insurer what yours requires.'),
  ('Do you serve the Glacier Club, Edgemont, Sky Ridge and Dalton Ranch?', 'Yes, and every other neighborhood within about 45 minutes of Durango or Purgatory, including Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Vallecito Lake.'),
  ('Is home watch the same as rental management?', 'No. Nothing is listed or rented. It is care for a home you keep for yourself, and help with your stays when you come.'),
@@ -3755,16 +3778,26 @@ CONCIERGE_FAQ = [
 CON_GROUPS = [
   ('Arrival', [('Arrival, ready', 'Heat on, fire laid, the fridge stocked to your list and flowers on the table.'),
                ('Met at the plane', 'A private driver at Durango-La Plata, commercial or private terminal, car seats if you need them.'),
-               ('Your car, waiting', 'Kept at the house, started each week, washed and at the curb when you land.')]),
+               ('Your car, waiting', 'Kept at the house, battery kept charged, winter and summer tires swapped, detailed and at the curb when you land.'),
+               ('Firewood and linens', 'Wood stocked and the fire laid. Your own sheets stored, pressed and on the beds.')]),
   ('At the table', [('A chef in the house', 'A private chef for a night in, or several nights with two weeks’ notice.'),
                     ('Tables held', 'Reservations at the places locals book, including the hard nights.'),
-                    ('Groceries and wine', 'Your list shopped, put away and the wine chilled before you arrive.')]),
+                    ('Groceries and wine', 'Your list shopped, put away and the wine chilled before you arrive.'),
+                    ('Private events', 'Dinner parties, rehearsal dinners and holidays at home: chef, bartender, rentals and staff.')]),
   ('Out the door', [('Your gear, waiting', 'Bikes, clubs or skis shipped ahead, built and tuned, then packed and sent home. <a href="/basecamp#gear">How it works</a>.'),
                     ('Ski valet', 'Skis tuned, boots warm, rentals fitted at the house and lift tickets waiting.'),
-                    ('Tee times and guides', 'Golf, fly fishing, hut trips and guided backcountry days with permitted outfitters.')]),
+                    ('Tee times and guides', 'Golf, fly fishing, hut trips and guided backcountry days with permitted outfitters.'),
+                    ('Hunting season', 'Elk and deer licenses, outfitters and meat processing arranged for the fall.')]),
   ('Family and home', [('Holidays, set', 'The tree up and lit before you arrive, and taken down after you leave.'),
                        ('Family, dogs and wellness', 'Vetted sitters, ski school and camps, a dog walker or groomer, massage or yoga at home.'),
                        ('Projects, overseen', 'Contractors met at the door, work checked, photos to you the same day.')]),
+  ('Protect the home', [('A video record for insurance', 'Every room filmed on our first walk-through, with the systems and appliance labels, kept in a folder in your name. Included with every membership.'),
+                        ('Leak and freeze sensors', 'Sensors under every sink and by the water heater, with alerts that come to us. We answer them.'),
+                        ('Wildfire mitigation', 'Defensible space, gutters and trees arranged, with a photo record your insurer can see.'),
+                        ('Seasonal opening and closing', 'Water, irrigation, hot tub and outdoor furniture set for the season. From $250.')]),
+  ('Bigger jobs', [('New owner setup', 'Utilities, locks, Wi-Fi, a home manual, trusted trades and a first clean, done in two weeks. $1,500. <a href="/residence#new-owner">What it includes</a>.'),
+                   ('Remodels, managed', 'Bids gathered, contractors scheduled, work checked weekly with photos, start to finish. 10 to 15% of the project.'),
+                   ('Ranch and land', 'Horses fed, fences and ditches checked, hay and irrigation arranged while you are away.')]),
 ]
 _con_groups = ''.join(f'''<div class="con-g reveal"><p class="eyebrow">{g}</p><dl>{''.join(f'<div><dt>{t}</dt><dd>{d}</dd></div>' for t, d in items)}</dl></div>''' for g, items in CON_GROUPS)
 POST_LD['/concierge'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [

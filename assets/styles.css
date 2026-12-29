@@ -680,3 +680,6 @@ body:has(.hx-hero) .masthead.solid{background:var(--white);border-bottom-color:v
 @media (max-width:900px){.hx-steps[style]{grid-template-columns:1fr!important}}
 .con-photo img{object-position:42% 50%}
 .con-photo{overflow:hidden}.con-photo img{transform:scale(1.18);transform-origin:38% 60%}
+.res-summer{max-width:720px;margin:32px auto 0;padding:22px 26px;border:1px solid var(--sand);background:var(--white);text-align:center}
+.res-summer p{margin:0}.res-summer .eyebrow{margin-bottom:8px}
+#new-owner{scroll-margin-top:70px}

@@ -3690,7 +3690,7 @@ concierge_body = f'''
       <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="sms:+19707798992">Text Casey</a><a class="btn" href="/residence#ask">Become a member</a></p>
     </div>
   </section>
-  <div class="wrap reveal">{photo('home-1', 'Mountain homes lit at dusk above a fairway and forest near Durango')}</div>
+  <div class="wrap reveal"><div class="photo con-photo"><img src="https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=2000&q=80" srcset="https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=900&q=75 900w, https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=1600&q=80 1600w, https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=2400&q=80 2400w" sizes="(max-width:720px) 100vw, 1200px" alt="Wine, two glasses and a charcuterie board set by a lit fireplace" loading="lazy"></div></div>
 
   <section>
     <div class="wrap">
@@ -3723,7 +3723,7 @@ concierge_body = f'''
 '''
 concierge_page = page('Durango Concierge for Second Homes and Guests · Ophir',
   'Private concierge in Durango for Ophir homeowners and guests: arrival prep, private chefs, airport drivers, gear shipped ahead and holiday setup.',
-  '/concierge', 'residence', concierge_body, image='/assets/photos/home-1.jpg')
+  '/concierge', 'residence', concierge_body, image='https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=1200&h=630&q=80')
 
 for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)

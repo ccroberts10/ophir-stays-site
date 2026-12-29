@@ -678,3 +678,4 @@ body:has(.hx-hero) .masthead.solid{background:var(--white);border-bottom-color:v
 .con-g dd a{color:var(--charcoal)}
 @media (max-width:820px){.con-grid{grid-template-columns:1fr;gap:40px}}
 @media (max-width:900px){.hx-steps[style]{grid-template-columns:1fr!important}}
+.con-photo img{object-position:42% 50%}

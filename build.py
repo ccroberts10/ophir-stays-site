@@ -56,7 +56,7 @@ OFFERS = {"@type": "OfferCatalog", "name": "Ophir Stays services", "itemListElem
   _offer("Free vacation rental earnings estimate", "A three-page report within 24 hours: expected rent month by month, what the owner keeps after every cost, and comparable homes.", "/estimate", 0),
   _offer("The Arranged Stay", "Trip planning for a stay of up to six guests: gear sized and waiting, lift tickets, guides and dinner reservations booked.", "/stay", 395),
   _offer("The Private Stay", "A dedicated host for a stay of up to five nights: groceries stocked, arrival setup, chef, massage and transfers booked.", "/stay", 1950),
-  _offer("Basecamp", "For bike and ski trips in a Basecamp Ready home: up to four shipped bikes built and waiting, fuel stocked for every rider and every day planned, for up to six guests.", "/basecamp", 495)]}
+  _offer("Basecamp", "For bike and ski trips in a Basecamp Ready home: every day routed, shuttles booked, fuel stocked and spares on the shelf, for up to four riders. Shipped bikes built and waiting are $150 per bike.", "/basecamp", 595)]}
 PERSON = {"@type": "Person", "@id": PERSON_ID, "name": "Casey Roberts", "jobTitle": "Founder", "url": SITE + "/about", "worksFor": {"@id": ORG_ID},
   "homeLocation": {"@type": "City", "name": "Durango, Colorado"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Fort Lewis College"},
   "knowsAbout": ["Durango, Colorado", "vacation rental management", "mountain biking in the San Juan Mountains", "skiing at Purgatory Resort"]}
@@ -310,7 +310,7 @@ LADDER = [
        who='Guests who know Durango and want a great home.'),
   dict(key='arranged', name='The Arranged Stay', line='We plan and book your trip.', price='$395', unit='up to 6 guests · $595 for 7 to 12',
        who='Families and friends who want the trip planned.'),
-  dict(key='basecamp', name='Basecamp', line='Your bikes built and waiting, fuel stocked, every day planned.', price='$495', unit='up to 6 guests · $795 for 7 to 12',
+  dict(key='basecamp', name='Basecamp', line='Every day planned, fuel stocked, spares on the shelf. Your own bikes built and waiting, $150 each.', price='$595', unit='up to 4 riders · +$100 each after, up to 12',
        who='Groups coming to ride or ski hard. In Basecamp Ready homes, from summer 2027.', link=('/basecamp', 'About Basecamp')),
   dict(key='private', name='The Private Stay', line='A host handles everything.', price='$1,950', unit='5 nights · $295 each extra',
        who='Anyone who wants to do nothing but enjoy it.'),
@@ -372,7 +372,7 @@ def ladder_table():
             label, marks = row
             cells = ''.join(f'<td{" class=\"us\"" if i==1 else ""}>' + ('<span class="yes" role="img" aria-label="Included"></span>' if m=='1' else '<span class="no" role="img" aria-label="Not included"></span>') + '</td>' for i, m in enumerate(marks))
             body += f'<tr><th scope="row">{label}</th>{cells}</tr>'
-    prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>$795 for 7+</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
+    prices = ''.join(f'<td{" class=\"us\"" if i==1 else ""}><b>{r["price"]}</b>{"<small>$595 for 7+</small>" if r["key"]=="arranged" else "<small>+$100 per rider after 4</small>" if r["key"]=="basecamp" else "<small>up to 5 nights</small>" if r["key"]=="private" else ""}</td>' for i, r in enumerate(LADDER))
     body += f'<tr class="price-row"><th scope="row">Price, per stay</th>{prices}</tr>'
     return f'<div class="ladder-wrap reveal"><table class="ladder-table"><caption class="sr">What each package includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
@@ -389,7 +389,7 @@ MENU = [
   dict(key='massage', title='In-home massage', line='A licensed therapist at the house after a day outside.', price='Priced on request', cents=0, season='all'),
 ]
 SMALL = [dict(key='midclean', title='Mid-stay clean', price='$195', cents=19500), dict(key='early', title='Early check-in', price='$95', cents=9500), dict(key='late', title='Late checkout', price='$95', cents=9500)]
-PKG_CENTS = {'arranged': 39500, 'basecamp': 49500, 'private': 195000}
+PKG_CENTS = {'arranged': 39500, 'basecamp': 59500, 'private': 195000}
 def menu_html(here=True):
     def card(m):
         btn = (f'<button class="add" type="button" data-add="{m["key"]}" data-title="{m["title"]}" data-cents="{m["cents"]}" data-price="{m["price"]}"><span class="a1">Add to my trip</span><span class="a2">Added</span></button>' if here
@@ -433,7 +433,7 @@ TRIP_JS = r'''
 (function(){
   var KEY='ophir-trip',list=[];
   try{list=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){list=[]}
-  var PK={arranged:['The Arranged Stay',39500,'$395, $595 for 7 to 12'],basecamp:['Basecamp',49500,'$495, $795 for 7 to 12'],private:['The Private Stay',195000,'$1,950']};
+  var PK={arranged:['The Arranged Stay',39500,'$395, $595 for 7 to 12'],basecamp:['Basecamp',59500,'$595 up to 4 riders, +$100 each after'],private:['The Private Stay',195000,'$1,950']};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
   function has(k){return list.some(function(i){return i.key===k})}
   function usd(c){return '$'+(c/100).toLocaleString('en-US')}
@@ -956,8 +956,8 @@ timeline = ''.join(f'<li class="reveal"><span class="when">{w}</span><div><h3>{h
 
 STAY_FAQ = [
   ('What is included with every Ophir stay?', 'A home inspected before every arrival, hotel-grade linens, robes and toiletries, a welcome kit of local coffee and chocolate, your door code and house guide in the app, and a local host by text from 7am to 10pm who replies within 30 minutes. Urgent issues get a response at any hour.'),
-  ('What is Basecamp?', 'Basecamp is our $495 trip package for bike and ski trips: everything in the Arranged Stay, plus up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf. It is added only to stays in Basecamp Ready homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
-  ('How much do the packages cost?', 'The Stay is included with every booking. The Arranged Stay is $395 for up to six guests and $595 for seven to twelve. Basecamp is $495 for up to six and $795 for seven to twelve. The Private Stay is $1,950 for up to five nights and $295 for each extra night. Each is one fee per booking, for your whole group, not per person.'),
+  ('What is Basecamp?', 'Basecamp is our $595 trip package for bike and ski trips, for up to four riders and $100 for each rider after: everything in the Arranged Stay, plus fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf. It is added only to stays in Basecamp Ready homes, which have bike storage, a wash station, a gear room and our gear kit. Riders staying in other homes get the Arranged Stay. Basecamp opens for summer 2027. <a href="/basecamp">How Basecamp works</a>.'),
+  ('How much do the packages cost?', 'The Stay is included with every booking. The Arranged Stay is $395 for up to six guests and $595 for seven to twelve. Basecamp is $595 for up to four riders and $100 for each rider after, up to twelve, with shipped bikes built and waiting at $150 per bike. The Private Stay is $1,950 for up to five nights and $295 for each extra night. Each is one fee per booking, for your whole group, not per person.'),
   ('What does the package fee cover?', MONEY + ' You see each price and confirm it in the app before anything is charged.'),
   ('What is the difference between the Arranged Stay and Basecamp?', 'The Arranged Stay plans a trip with some skiing or riding in it: gear sized and waiting, tickets and guides booked, dinners held. Basecamp builds every day around riding or skiing: a route for each rider, shuttles to the trailheads, bikes built and waiting and fuel stocked, in a home with bike storage and a wash station.'),
   ('What is the difference between the local host and a private host?', 'Every stay has a local host you can text from 7am to 10pm, with a reply within 30 minutes. With the Private Stay, one host is assigned to your group for the whole stay and handles everything for you, from the groceries to the chef.'),
@@ -969,7 +969,7 @@ STAY_FAQ = [
   ('When can I book?', 'Our first homes open this winter. Email us your dates and we will hold the first look at our homes for you.')]
 POST_LD['/stay'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
   {"@type": "Service", "@id": SITE + "/stay#service", "name": "Durango trip planning and concierge", "serviceType": "Trip planning", "url": SITE + "/stay", "provider": {"@id": ORG_ID}, "areaServed": {"@type": "City", "name": "Durango, Colorado"},
-   "offers": [{"@type": "Offer", "name": "The Arranged Stay, up to 6 guests", "price": "395", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Arranged Stay, 7 to 12 guests", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, up to 6 guests", "price": "495", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, 7 to 12 guests", "price": "795", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Private Stay, up to five nights", "price": "1950", "priceCurrency": "USD"}]},
+   "offers": [{"@type": "Offer", "name": "The Arranged Stay, up to 6 guests", "price": "395", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Arranged Stay, 7 to 12 guests", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, up to 4 riders", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, each additional rider", "price": "100", "priceCurrency": "USD"}, {"@type": "Offer", "name": "The Private Stay, up to five nights", "price": "1950", "priceCurrency": "USD"}]},
   faq_ld(STAY_FAQ)]}) + '</script>'
 
 stay_body = f'''
@@ -1064,8 +1064,8 @@ stay_page = page('Durango Trip Planning, Ski and Bike Concierge · Ophir Stays',
 
 # ---------------- BASECAMP ----------------
 BASECAMP_FAQ = [
-  ('What is Basecamp?', 'Two things work together. A Basecamp Ready home has bike storage, a wash station, a gear room and our gear kit, included with the stay. Basecamp is the $495 trip package you add to it: up to four shipped bikes built and waiting, fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf, with help getting a broken bike to a local shop. It opens for summer 2027.'),
-  ('How much does Basecamp cost?', 'Basecamp is $495 per stay for up to six guests and $795 for seven to twelve: one fee per booking, for the whole group. Training camps of a week or more are quoted to the group. The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner\'s price, with no markup.'),
+  ('What is Basecamp?', 'Two things work together. A Basecamp Ready home has bike storage, a wash station, a gear room and our gear kit, included with the stay. Basecamp is the trip package you add to it, $595 for up to four riders and $100 for each rider after: fuel stocked for every rider, every day routed with shuttles booked, and spares on the shelf, with help getting a broken bike to a local shop. It opens for summer 2027.'),
+  ('How much does Basecamp cost?', 'Basecamp is $595 per stay for up to four riders, plus $100 for each rider after, up to twelve. Shipped bikes are $150 per bike, round trip: received, built, tuned, delivered to the house, then packed and shipped home, with shipping billed at cost. Training camps of a week or more are quoted to the group. The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner\'s price, with no markup.'),
   ('Can I book Basecamp in any Ophir home?', 'No. Basecamp is added only to Basecamp Ready homes, because the trip depends on the bike storage, wash station and gear room. Riders staying in other Ophir homes get the Arranged Stay, with gear sized and guides booked.'),
   ('What if I cancel?', 'Cancel up to 14 days before you arrive for a full refund of the Basecamp fee. Shuttles, guides and rentals follow each partner\'s own cancellation policy.'),
   ('What is Iron Horse week?', 'The Iron Horse Bicycle Classic is Durango\'s Memorial Day weekend race, a road ride over two mountain passes from Durango to Silverton. Groups come for the race week, and we plan the training rides and the recovery around it.'),
@@ -1079,7 +1079,7 @@ POST_LD['/basecamp'] = '<script type="application/ld+json">' + _json.dumps({"@co
   {"@type": "Service", "@id": SITE + "/basecamp#service", "name": "Ophir Basecamp", "serviceType": "Mountain bike and ski trip planning", "url": SITE + "/basecamp", "provider": {"@id": ORG_ID},
    "description": "Durango homes set up for riders and skiers, with San Juan high-country routes planned, shuttles booked, fuel stocked and repairs handled.",
    "areaServed": [{"@type": "City", "name": "Durango, Colorado"}, {"@type": "Place", "name": "San Juan Mountains, Colorado"}],
-   "offers": [{"@type": "Offer", "name": "Basecamp, up to 6 guests", "price": "495", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, 7 to 12 guests", "price": "795", "priceCurrency": "USD"}]},
+   "offers": [{"@type": "Offer", "name": "Basecamp, up to 4 riders", "price": "595", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Basecamp, each additional rider", "price": "100", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Bike service, per bike round trip", "price": "150", "priceCurrency": "USD"}]},
   faq_ld(BASECAMP_FAQ)]}) + '</script>'
 
 basecamp_body = f'''
@@ -1088,8 +1088,8 @@ basecamp_body = f'''
       <p class="eyebrow">Ophir Basecamp</p>
       <h1 class="display">Come to ride. We handle everything else.</h1>
       <hr class="rule">
-      <p class="lead">Your bikes built and waiting, your fuel stocked, every day planned. Basecamp is our trip package for riders and skiers, added to a stay in a Basecamp Ready home.</p>
-      <p style="margin-top:14px;color:var(--muted)">$495 per stay for up to 6 guests, $795 for 7 to 12. Everything in the <a href="/stay#packages" style="color:inherit">Arranged Stay</a>, plus the four things below.</p>
+      <p class="lead">Every day planned, your fuel stocked, and your own bikes built and waiting. Basecamp is our trip package for riders and skiers, added to a stay in a Basecamp Ready home.</p>
+      <p style="margin-top:14px;color:var(--muted)">$595 for up to 4 riders, $100 for each rider after. Everything in the <a href="/stay#packages" style="color:inherit">Arranged Stay</a>, plus everything below.</p>
       <p style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-rust" href="#inquire">Plan a trip</a> <a class="btn" href="#rides">See the rides</a></p>
       <p class="fine">Basecamp opens for summer 2027. Tell us your trip now and we'll plan it with you.</p>
     </div>
@@ -1111,13 +1111,14 @@ basecamp_body = f'''
           <li>Our gear kit: gear wall, repair stand and pump, Tailwind shelf, route map</li>
           <li>In town, the Animas Valley or up toward Purgatory</li>
         </ul>
-        <p class="eyebrow" style="margin-top:36px">Basecamp · the trip, $495</p>
+        <p class="eyebrow" style="margin-top:36px">Basecamp · the trip, $595</p>
         <h2 class="display" style="font-size:clamp(30px,3.4vw,42px)">What the package adds.</h2>
         <ul class="standard" style="grid-template-columns:1fr;columns:1;margin-top:12px">
-          <li><b>Your bikes, waiting.</b> Ship up to four bikes ahead. We build and tune them, have them in the garage when you arrive, and pack and ship them home. Skiers get skis tuned and waiting.</li>
-          <li><b>Fuel stocked.</b> Tailwind, bars and recovery drinks for every rider, on the shelf when you walk in.</li>
-          <li><b>Every day routed.</b> Rides matched to each rider, GPX files before you arrive, shuttles booked with licensed local companies.</li>
-          <li><b>Spares on the shelf.</b> Tubes, sealant, plugs, chain lube and a shock pump. If something breaks past a trailside fix, we get the bike to a local shop.</li>
+          <li><b>Fuel stocked.</b> Tailwind, bars and recovery drinks for every rider, for up to five days, on the shelf when you walk in.</li>
+                    <li><b>Every day routed.</b> Rides matched to each rider, GPX files before you arrive, shuttles booked with licensed local companies.</li>
+          <li><b>Spares on the shelf.</b> Tubes, sealant, plugs, chain lube and a shock pump, at no charge. If something breaks past a trailside fix, we get the bike to a local shop.</li>
+          <li><b>Rentals to the door.</b> Renting instead? Bikes or skis are fitted and delivered to the house, billed at the shop's price.</li>
+          <li><b>Your bikes, waiting. $150 a bike.</b> Ship them ahead. We build and tune them, check the tires, have them in the garage when you arrive, then pack and ship them home. Shipping at cost.</li>
         </ul>
         <p class="fine">Basecamp is added only to stays in Basecamp Ready homes. Riders in other Ophir homes get the Arranged Stay.</p>
       </div>
@@ -1177,7 +1178,7 @@ basecamp_body = f'''
         <li><b>It's at the house.</b><span>Leaning in the garage when you walk in, with a pump, a stand and the day's route.</span></li>
         <li><b>We send it home.</b><span>On your last day we pack it, ship it and text you the tracking number.</span></li>
       </ol>
-      <p class="center fine reveal" style="margin-top:28px">Included for up to four bikes with Basecamp. Otherwise priced per item. Shipping is billed at cost.</p>
+      <p class="center fine reveal" style="margin-top:28px">$150 per bike, round trip, with shipping billed at cost. Clubs and skis are priced per item.</p>
     </div>
   </section>
 
@@ -1191,8 +1192,8 @@ basecamp_body = f'''
   <section>
     <div class="wrap narrow center reveal">
       <p class="eyebrow">Pricing</p>
-      <h2 class="display">$495 per stay.</h2>
-      <p class="lead" style="margin-top:18px">For up to six guests, $795 for seven to twelve. One fee per booking, for your whole group. Training camps of a week or more are quoted to the group.</p>
+      <h2 class="display">$595 per stay.</h2>
+      <p class="lead" style="margin-top:18px">For up to four riders, plus $100 for each rider after, up to twelve. Shipped bikes are $150 each, round trip. Training camps of a week or more are quoted to the group.</p>
       <p style="margin-top:18px;color:var(--muted)">The package covers our planning, the bike builds and the fuel. Shuttles, guides, rentals and lift tickets are billed at the partner's price, with no markup. Guided rides and backcountry days are led by permitted, certified guide services.</p>
       <p class="fine">{CANCEL}</p>
       <p style="margin-top:22px"><a class="link" href="/stay#packages">Compare all four packages</a></p>
@@ -3765,7 +3766,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - Guest packages, one ladder, one fee per booking for the whole group:
   1. The Stay (included): the home, ready, with a local host on text 7am to 10pm, reply within 30 minutes.
   2. The Arranged Stay ($395 up to 6 guests, $595 for 7 to 12): we plan and book your trip. Includes two Ophir tumblers.
-  3. Basecamp ($495 up to 6, $795 for 7 to 12): trip package for bike and ski trips. Everything in the Arranged Stay plus up to four shipped bikes built, delivered and shipped home, fuel stocked, every day routed with shuttles booked, and spares on the shelf (tubes, sealant, plugs, lube, shock pump). Added only to Basecamp Ready homes (garage or locked bike storage, wash station, gear room, gear kit; included with the stay). Opens summer 2027.
+  3. Basecamp ($595 up to 4 riders, +$100 per rider after, up to 12): trip package for bike and ski trips. Everything in the Arranged Stay plus fuel stocked for up to five days, every day routed with shuttles booked, and spares on the shelf (tubes, sealant, plugs, lube, shock pump). Shipped bikes built, delivered and shipped home: $150 per bike, shipping at cost. Added only to Basecamp Ready homes (garage or locked bike storage, wash station, gear room, gear kit; included with the stay). Opens summer 2027.
   4. The Private Stay ($1,950 up to 5 nights, $295 each extra night): a host handles everything. One host assigned to the group for the whole stay.
 - The package fee pays for our planning and hosting. Rentals, guides, tickets and groceries are billed at the shop's price, with no markup.
 - Packages: upgrade any time before arrival; full refund up to 14 days before arrival.

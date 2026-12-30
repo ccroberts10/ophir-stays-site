@@ -521,7 +521,7 @@ home_body = f'''
       <div class="hx-svc-head reveal">
         <p class="eyebrow">At your request</p>
         <h2 class="display">Tell us once. We'll remember.</h2>
-        <p class="lead">For Ophir homeowners and their guests. Arranged through people we know and trust, billed at cost plus 10%, and nothing ordered above a limit you set.</p>
+        <p class="lead">For Ophir homeowners and their guests. Arranged through people we know and trust, billed at the partner's own rate with no markup, and nothing ordered above a limit you set.</p>
       </div>
       <dl class="hx-svc reveal">
         <div><dt>Arrival, ready</dt><dd>Heat on, fire laid, the fridge stocked to your list and flowers on the table.</dd></div>
@@ -2042,8 +2042,8 @@ RES_FAQ = [
  ('What does a weekly check cover?', 'Heat and thermostat, water and signs of leaks, doors, windows and locks, appliances, the hot tub, the roof line and driveway from the ground, deliveries and mail, and anything that looks different from last week. You get a short report with photos the same day. <a href="/assets/docs/ophir-residence-sample-weekly-report.pdf">See a sample report</a>.'),
  ('Does this help with my insurance?', 'It can. Most homeowners policies only cover frozen pipes if heat was kept on in the home or the water was shut off and drained, and many limit coverage once a home sits empty for 30 to 60 days. Every weekly report records the thermostat reading and the water check with dated photos, so you have a written record that the home was looked after. Coverage terms vary by insurer, so ask yours what it counts and whether it lowers your premium. Some insurers also discount for automatic water shutoff valves, which we can have installed.'),
  ('What happens when something is wrong?', 'You hear from us the same day with photos and what we suggest. For anything urgent, like a leak or no heat in a freeze, someone is at the home within four hours and we call the right trade while we are on the way to you.'),
- ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their invoice plus the 15% coordination fee.'),
- ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s invoice plus a 10% coordination fee, with the invoice attached. Trip add-ons are different: ski and bike rentals, rides, guides and a private chef are booked at the partner\'s own price with no markup, and some come with a discount for members. Residence covers arrival prep for every stay, and there are no hourly concierge fees and no holiday surcharges. Nothing is ordered above a limit you set without your OK.'),
+ ('Is the home cleaned after I leave?', 'Yes. After every owner stay, Peaks &amp; Polish gives the home a full professional clean: beds stripped and remade, every duvet cover washed, kitchen and baths done, and photos of every room before they lock up. They were voted first place in the Durango Herald\'s 2026 Best of Durango and La Plata County. Residence members get it after every stay without asking. Watch members can add it to any stay. The clean is billed at their own invoice, with no markup.'),
+ ('What costs extra?', 'The work itself. Plowing, hot tub service, cleaning, repairs and groceries are billed at the vendor\'s own invoice, with no markup and the invoice attached. Trip add-ons are different: ski and bike rentals, rides, guides and a private chef are booked at the partner\'s own price with no markup, and some come with a discount for members. Residence covers arrival prep for every stay, and there are no hourly concierge fees and no holiday surcharges. Nothing is ordered above a limit you set without your OK.'),
  ('Is there a contract?', 'Six months to start, then month to month. Thirty days\' notice to leave, no exit fee. Winter only works too: six months, November to April, then stop or carry on.'),
  ('Does the price change for a large home?', 'Prices are for homes up to 6,000 square feet. Larger homes, estates and properties with guest houses are quoted, because a proper weekly walkthrough takes longer.'),
  ('Who has my keys?', 'Ophir, and only Ophir. Vendors are let in and out by us. They do not get door codes.'),
@@ -2124,7 +2124,7 @@ residence_body = f"""
       <h2 class="display center">Pick the one that fits how you use the home.</h2>
       <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
       <div class="res-summer reveal"><p class="eyebrow">Summer only</p><p><b>Summer Watch, $295 a month.</b> A visit every other week from May through October, with the same photo report. From November it switches to weekly Watch at $395, because a frozen pipe can't wait two weeks. <a href="#ask" data-plan="summer">Ask about Summer Watch</a></p></div>
-      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. Prices are for homes up to 6,000 sq ft; larger homes and estates are quoted. Winter only? Six months, November to April, is fine. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the invoice plus 10%, with the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
+      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. Prices are for homes up to 6,000 sq ft; larger homes and estates are quoted. Winter only? Six months, November to April, is fine. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the vendor's own invoice, with no markup and the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
     </div>
   </section>
 
@@ -2949,7 +2949,7 @@ my_home_body = f"""
         <h3 class="mh-sub">For your trip</h3>
         <div class="mh-opts">{my_req(MY_REQ_TRIP)}</div>
         <div class="field" style="margin-top:18px"><label for="mh-n">Anything else</label><textarea id="mh-n" name="notes" rows="3" placeholder="Birthday dinner on Saturday, dog is coming, leave the porch light on"></textarea></div>
-        <p class="fine" id="mh-fp">House work is billed at the vendor's invoice plus 10%, with the invoice attached; arrival prep and home closure are included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
+        <p class="fine" id="mh-fp">House work is billed at the vendor's own invoice, with no markup and the invoice attached; arrival prep and home closure are included in Residence. Rentals, rides, guides and chefs are at the partner's own price, with no markup, and a member discount where we have one.</p>
         <button class="btn btn-rust" type="submit">Send to Casey</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
@@ -3550,7 +3550,7 @@ VALLECITO_FAQ = [
  ('Can you set up a fishing trip?', 'Yes. We book a guide for the lake or a creek, reserve a boat at the marina, buy your Colorado fishing licenses ahead of time and leave rods on the porch. <a href="/fishing">Plan a fishing trip</a>.'),
 ]
 HW_FAQ = [
- ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep and home closure for every stay, a clean after every stay and a local host while you are here. Summer Watch, a visit every other week from May through October, is $295 a month. Those are founding prices for the first ten homes; after that Watch is $495 and Residence $995. Prices are for homes up to 6,000 sq ft, and larger homes are quoted. Vendor work is billed at the invoice plus 10%, with no holiday surcharges.'),
+ ('How much does home watch cost in Durango?', 'Ophir Residence Watch is $395 a month for a weekly visit inside and out, a same-day photo report, and vendors scheduled and checked. Residence, at $895 a month, adds arrival prep and home closure for every stay, a clean after every stay and a local host while you are here. Summer Watch, a visit every other week from May through October, is $295 a month. Those are founding prices for the first ten homes; after that Watch is $495 and Residence $995. Prices are for homes up to 6,000 sq ft, and larger homes are quoted. Vendor work is billed at the vendor\'s own invoice, with no markup and no holiday surcharges.'),
  ('How often should a vacant mountain home be checked?', 'Weekly is the common standard, with extra visits after big storms and hard freezes. Some insurance policies name a frequency for vacant homes, so it is worth asking your insurer what yours requires.'),
  ('Do you serve the Glacier Club, Edgemont, Sky Ridge and Dalton Ranch?', 'Yes, and every other neighborhood within about 45 minutes of Durango or Purgatory, including Falls Creek, Rockridge, the Animas Valley, Durango Mountain and Vallecito Lake.'),
  ('Is home watch the same as rental management?', 'No. Nothing is listed or rented. It is care for a home you keep for yourself, and help with your stays when you come.'),
@@ -3749,7 +3749,7 @@ for a in HW_AREAS:
 HWCOST_FAQ = [
  ('How much does home watch cost in Durango?', 'Most weekly home watch in mountain towns runs a few hundred dollars a month, depending on the size of the home, how often it is checked and what is included. Ophir Residence Watch is $395 a month for a weekly visit inside and out with a same-day photo report, at founding prices.'),
  ('Is a weekly or every-other-week check enough?', 'Weekly is the common standard for a mountain home in winter, with extra visits after storms and freezes. Some insurance policies set a minimum for vacant homes, so ask your insurer.'),
- ('What is not included in home watch?', 'The work itself. Snow removal, hot tub service, cleaning and repairs are billed separately. Ophir bills vendor work at the invoice plus 10%, and never orders anything above the limit you set.'),
+ ('What is not included in home watch?', 'The work itself. Snow removal, hot tub service, cleaning and repairs are billed separately. Ophir bills vendor work at the vendor\'s own invoice, with no markup, and never orders anything above the limit you set.'),
 ]
 hw_cost = guest_guide('/journal/durango-home-watch-cost', 'What Home Watch Costs in Durango, and What It Should Include',
   'What home watch costs in Durango, what a weekly visit should include, what is billed separately, and the questions to ask before you hire someone.',
@@ -3760,7 +3760,7 @@ hw_cost = guest_guide('/journal/durango-home-watch-cost', 'What Home Watch Costs
 <h2>What a weekly visit should include</h2>
 <ul><li>Heat: the thermostat and boiler or furnace, photographed with the date</li><li>Water: under every sink, around toilets, the water heater and the washer</li><li>Doors, windows, locks and alarms</li><li>Roof lines, decks, vents and the driveway from the ground, especially after snow</li><li>The hot tub, if there is one</li><li>A written report with photos, the same day</li></ul>
 <h2>What's billed separately</h2>
-<p>Home watch is the checking, not the fixing. Snow removal, hot tub service, cleaning and repairs are separate. Ask how vendors are billed. At Ophir it's the vendor's invoice plus 10%, with nothing ordered above a limit you set and no holiday surcharges.</p>
+<p>Home watch is the checking, not the fixing. Snow removal, hot tub service, cleaning and repairs are separate. Ask how vendors are billed. At Ophir it's the vendor's own invoice with no markup, nothing ordered above a limit you set and no holiday surcharges.</p>
 <h2>Questions to ask any home watch company</h2>
 <ul><li>Are you insured and bonded for home watch, and is everyone who enters background-checked?</li><li>Who actually walks my home, and is it the same person each week?</li><li>Do I get photos every visit, and how fast?</li><li>What happens after a storm, a freeze or a power outage?</li><li>Who gets my door code? (The right answer: only the company.)</li></ul>
 <h2>Home watch vs. property management</h2>
@@ -3770,7 +3770,7 @@ hw_cost = guest_guide('/journal/durango-home-watch-cost', 'What Home Watch Costs
 CONCIERGE_FAQ = [
   ('What does a Durango home concierge do?', 'Anything your home or your trip needs, arranged by one local you can text. Arrival prep and stocked fridges, airport drivers, private chefs, ski and bike gear shipped ahead and set up, holiday decorating, reservations, sitters, massage, and contractors met at the door.'),
   ('Who can use Ophir concierge?', 'Ophir homeowners, on Ophir Residence or Ophir Stays, and the guests staying in Ophir homes. Keeping it to our own homes is how we keep it personal.'),
-  ('How much does it cost?', 'Each request is billed at the partner\'s price plus 10% for arranging it, and nothing is ordered above a spending limit you set. Ophir Residence members at $895 a month get arrival prep and a local to text included.'),
+  ('How much does it cost?', 'Each request is billed at the partner\'s own price, with no markup, and nothing is ordered above a spending limit you set. Ophir Residence members at $895 a month get arrival prep and a local to text included.'),
   ('How far ahead should I ask?', 'A week is ideal for chefs, drivers and holiday setup, and two weeks over Christmas and spring break. Same-day requests are welcome and we do what we can.'),
   ('Who are the partners?', 'Local businesses we know personally, including the Durango Herald\'s first-place cleaners, Peaks & Polish. We only send people into your home that we would send into ours.'),
   ('Do you go through my mail or packages?', 'No. Deliveries are brought in from the porch and set safely inside, unopened.'),
@@ -3802,7 +3802,7 @@ CON_GROUPS = [
 _con_groups = ''.join(f'''<div class="con-g reveal"><p class="eyebrow">{g}</p><dl>{''.join(f'<div><dt>{t}</dt><dd>{d}</dd></div>' for t, d in items)}</dl></div>''' for g, items in CON_GROUPS)
 POST_LD['/concierge'] = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [
   {"@type": "Service", "name": "Ophir Concierge", "serviceType": "Home and trip concierge", "url": SITE + "/concierge", "provider": {"@id": ORG_ID},
-   "description": "Private home and trip concierge in Durango, Colorado for Ophir homeowners and their guests: arrival prep, private chefs, airport drivers, gear shipped ahead, holiday setup and more, billed at partner cost plus 10%.",
+   "description": "Private home and trip concierge in Durango, Colorado for Ophir homeowners and their guests: arrival prep, private chefs, airport drivers, gear shipped ahead, holiday setup and more, billed at the partner's own rate with no markup.",
    "areaServed": {"@type": "City", "name": "Durango, Colorado"}},
   faq_ld(CONCIERGE_FAQ)]}) + '</script>'
 concierge_body = f'''
@@ -3829,7 +3829,7 @@ concierge_body = f'''
       <ol class="hx-steps reveal" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <li><b>Ask.</b><span>Text Casey, or add it to your private home page. Dates, the list, the details.</span></li>
         <li><b>We arrange it.</b><span>The right local partner, booked and confirmed. You see the price before anything is ordered.</span></li>
-        <li><b>It's handled.</b><span>Partner cost plus 10%, on one monthly statement, never above the limit you set.</span></li>
+        <li><b>It's handled.</b><span>The partner's own rate with no markup, on one monthly statement, never above the limit you set.</span></li>
       </ol>
     </div>
   </section>
@@ -3901,7 +3901,7 @@ open('llms.txt', 'w').write(f"""# Ophir Stays
 - [Durango vacation rental management]({SITE}/owners): how it works, the fee, the guarantee, the standard and how to apply
 - [Free earnings estimate]({SITE}/estimate): request a three-page report on any Durango home
 - [Buying a vacation rental in Durango]({SITE}/buying): what to check before you buy, with a free estimate
-- [Ophir Concierge]({SITE}/concierge): private home and trip concierge for Ophir homeowners and guests, partner cost plus 10%
+- [Ophir Concierge]({SITE}/concierge): private home and trip concierge for Ophir homeowners and guests, billed at the partner's own rate with no markup
 - [Seven things to check on your manager's statement]({SITE}/owner-checklist)
 - [What a Durango vacation home earns]({SITE}/journal/durango-home-earnings): revenue by bedroom count and season
 - [Durango short-term rental rules]({SITE}/journal/durango-short-term-rental-rules): city permits, county taxes, HOAs

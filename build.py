@@ -3796,7 +3796,7 @@ CON_GROUPS = [
                         ('Wildfire mitigation', 'Defensible space, gutters and trees arranged, with a photo record your insurer can see.'),
                         ('Seasonal opening and closing', 'Water, irrigation, hot tub and outdoor furniture set for the season. From $250.')]),
   ('Bigger jobs', [('New owner setup', 'Utilities, locks, Wi-Fi, a home manual, trusted trades and a first clean, done in two weeks. $1,500. <a href="/residence#new-owner">What it includes</a>.'),
-                   ('Your eyes on a remodel', 'Your contractor runs the job. We\'re your feet in town: crews let in, progress photographed every week, questions passed along. Priced by the visit.'),
+                   ('Your eyes on a remodel', 'Your contractor runs the job. We\'re your feet in town: crews let in, progress photographed every week, questions passed along. $75 a visit in town, $100 outside town.'),
                    ('Ranch and land', 'Horses fed, fences and ditches checked, hay and irrigation arranged while you are away.')]),
 ]
 _con_groups = ''.join(f'''<div class="con-g reveal"><p class="eyebrow">{g}</p><dl>{''.join(f'<div><dt>{t}</dt><dd>{d}</dd></div>' for t, d in items)}</dl></div>''' for g, items in CON_GROUPS)

@@ -507,7 +507,7 @@ home_body = f'''
       <div class="grid3 hx-cards">
         <a class="card reveal" href="/owners">{photo('home-1', 'Homes lit at dusk above a fairway near Durango', 'ph')}
           <p class="post-meta">Ophir Stays</p><h3><span class="ital">Rent it with us.</span></h3>
-          <p>You keep 78% of your rent at our founding rate, with your first year's take-home guaranteed in writing.</p><span class="link">Get a free estimate</span></a>
+          <p>Run by one local, priced every day, cleaned to one standard, with your first year's take-home guaranteed in writing.</p><span class="link">See if your home fits</span></a>
         <a class="card reveal" href="/residence">{photo('fireplace', 'A wood stove lit beside a glass of red wine in a mountain home', 'ph')}
           <p class="post-meta">Ophir Residence</p><h3><span class="ital">Keep it for yourself.</span></h3>
           <p>A local in your home every week, photos the same day, and the house warm and stocked when you land. From $395 a month.</p><span class="link">See Residence</span></a>
@@ -622,7 +622,7 @@ function u(){m.classList.toggle('solid',window.scrollY>h.offsetHeight-90||(b&&b.
 window.addEventListener('scroll',u,{passive:true});if(b)b.addEventListener('click',function(){setTimeout(u,0)});u();})();
 </script>'''
 home = page('Ophir Stays · Durango Vacation Rental Management, Locally Owned',
-            'Locally owned Durango vacation rental management, home watch and concierge, capped at 25 homes. 22% founding rate and a written first-year guarantee.',
+            'Locally owned Durango vacation rental management, home watch and concierge for a small circle of homes. Twenty-five at most, each run by one local who answers.',
             '/', 'home', home_body, HOME_JS, image=HERO_IMG)
 
 checklist_body = '<section><div class="wrap narrow"><p class="eyebrow">For owners</p><h1 class="display">Seven things to check on your manager\'s statement</h1><hr class="rule" style="margin-left:0"><ol class="cklist">' + ''.join(f'<li><b>{t}</b> {d}</li>' for t, d in CHECKLIST) + '''</ol>
@@ -722,6 +722,7 @@ owners_body = f'''
         <div><span class="ital">iv.</span><h3>Priced every day</h3><p>Nightly rates move daily with the season, events and demand, set by live Durango data and checked by someone who lives here.</p></div>
       </div>
       <p class="fine reveal" style="margin-top:28px">Every stay in your home also gives $10 to Durango: our trails, adaptive skiing at Purgatory, and local housing. It comes from our fee, never yours. <a href="/about#give">How we give back</a>.</p>
+      <p class="fine reveal" style="margin-top:10px">And we keep it private. We never show your address, never name the owners we work with, and never post your home without your OK.</p>
     </div>
   </section>
 
@@ -2196,6 +2197,9 @@ residence_body = f"""
     <div class="wrap narrow article">
       <h2>Who looks after it</h2>
       <p>Ophir is locally owned and run by Casey Roberts, who has lived in Durango for 23 years. We keep the number of homes small on purpose, so the person checking your home knows it, and the person you text knows you.</p>
+      <p>We take a small number of Residence homes each season. When we're full, there's a waiting list.</p>
+      <h2>Discretion</h2>
+      <p>We don't talk about who we look after. Your name, your address and your home stay private: never in our photos, our posts or our conversations around town. Keys and codes are held by Ophir and given only to the person doing the job, for that visit.</p>
       <h2>Questions owners ask</h2>
       <div class="faq">{res_faq_html}</div>
     </div>

@@ -4,7 +4,7 @@ import { db, json, readBody, isAdmin, loadTrip, createTrip, planTrip, approveTri
 import { POLICY as GEAR_POLICY, estimateHtml } from './gear.js';
 import { computeEstimate, AREAS, FEATURES } from './_model.js';
 import { notifyShop } from './_ski.js';
-import { stayRows } from './residence.js';
+import { stayRows, ASK_CATS, ASK_URG, ASK_STATUS } from './residence.js';
 import { sendReport, verdict } from './_visits.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
@@ -23,7 +23,8 @@ export default async function handler(req, res) {
         const [homes, stays, checkers, visits] = await Promise.all([db.select('res_homes', 'order=created_at.asc'), db.select('res_stays', `status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=200`),
           db.select('res_checkers', 'order=created_at.asc').catch(() => []), db.select('res_visits', 'order=started_at.desc&limit=40').catch(() => [])]);
         const H = Object.fromEntries(homes.map((h) => [h.id, h]));
-        return json(res, 200, { homes: homes.map((h) => ({ ...h, link: `${SITE}/my-home?t=${h.token}` })), stays: stays.map((st) => ({ ...st, rows: stayRows(st) })),
+        const asks = await db.select('res_asks', 'status=in.(new,on_it)&order=created_at.asc&limit=100').catch(() => null);
+        return json(res, 200, { asks: asks === null ? null : asks.map((x) => ({ ...x, home: H[x.home_id]?.name || '', cat: ASK_CATS[x.category] || 'Something else', urg: ASK_URG[x.urgency] || '' })), homes: homes.map((h) => ({ ...h, link: `${SITE}/my-home?t=${h.token}` })), stays: stays.map((st) => ({ ...st, rows: stayRows(st) })),
           checkers: checkers.map((c) => ({ id: c.id, name: c.name, phone: c.phone, active: c.active, link: `${SITE}/check?k=${c.token}` })),
           visits: visits.map((v) => ({ id: v.id, home: H[v.home_id]?.name || '', status: v.status, started_at: v.started_at, finished_at: v.finished_at, verdict: verdict(v)[0], asks: (v.asks || []).length, photos: (v.photos || []).length, checker: (checkers.find((c) => c.id === v.checker_id) || {}).name || '', link: H[v.home_id] ? `${SITE}/visit?t=${H[v.home_id].token}&v=${v.id}` : '' })) });
       }
@@ -45,6 +46,20 @@ export default async function handler(req, res) {
         if (v.status === 'open') return json(res, 400, { error: 'This visit is not finished yet' });
         const to = await sendReport(v);
         return json(res, 200, { to });
+      }
+      case 'res_ask_status': {
+        const x = await db.one('res_asks', `id=eq.${String(b.id || '').replace(/[^0-9a-f-]/g, '')}`);
+        const status = ASK_STATUS[b.status] ? b.status : 'on_it';
+        const reply = String(b.reply || '').trim().slice(0, 1500);
+        await db.update('res_asks', `id=eq.${x.id}`, { status, reply: reply || x.reply, updated_at: new Date().toISOString() });
+        const h = await db.one('res_homes', `id=eq.${x.home_id}`);
+        const to = String(h.email || '').split(',').map((e) => e.trim()).filter(Boolean);
+        if (to.length && b.email !== false) {
+          const head = status === 'done' ? 'Done.' : status === 'declined' ? 'About your request' : "I'm on it.";
+          await sendEmail({ to, replyTo: process.env.OWNER_INBOX, subject: status === 'done' ? 'Done' : status === 'declined' ? 'About your request' : 'On it',
+            html: emailShell(`<p>${esc(h.owners || 'Hello')},</p><p>${head}${reply ? ' ' + esc(reply).replace(/\n/g, '<br>') : ''}</p><p style="color:#6F685F">Your request: ${esc(x.what).replace(/\n/g, '<br>')}</p><p>Casey</p><p style="font-size:13px"><a href="${SITE}/my-home?t=${h.token}">Your home page</a></p>`) });
+        }
+        return json(res, 200, { ok: true });
       }
       case 'res_stay_status': {
         const st = await db.one('res_stays', `id=eq.${b.id}`);

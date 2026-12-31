@@ -8,6 +8,9 @@ import { CHECK_INSIDE, CHECK_OUTSIDE, PHOTO_SLOTS, REQUIRED_PHOTOS, RES_REQUESTS
 import { weatherFor, snapshot } from './_weather.js';
 export { RES_REQUESTS };
 
+export const ASK_CATS = { house: 'The house', car: 'The car', around: 'Getting around', outdoors: 'Fishing, rides, skiing, golf', table: 'A table or a chef', errand: 'An errand', other: 'Something else' };
+export const ASK_URG = { today: 'Today', week: 'This week', whenever: 'Whenever' };
+export const ASK_STATUS = { new: 'Received', on_it: 'On it', done: 'Done', declined: 'Not something we can do' };
 const REQ_KEYS = new Map(RES_REQUESTS.map(([k, l]) => [k, l]));
 const DETAIL_KEYS = { groceries: 'Grocery list', ski: 'Skiers, sizes and days', bike: 'Riders and days', ride: 'Flight and pickup', dinner: 'Nights and places', chef: 'Night and party', activity: 'What and when' };
 const isDate = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
@@ -120,7 +123,8 @@ async function calendar(req, res) {
   const stays = await db.select('res_stays', `home_id=eq.${home.id}&status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=60`);
   const reports = await db.select('res_visits', `home_id=eq.${home.id}&status=eq.sent&order=started_at.desc&limit=12&select=id,started_at,items,asks`).catch(() => []);
   const weather = await weatherFor(home);
-  return json(res, 200, { weather, reports: reports.map((v) => ({ id: v.id, at: v.started_at, verdict: verdict(v)[0] })), home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
+  const asks = await db.select('res_asks', `home_id=eq.${home.id}&order=created_at.desc&limit=20`).catch(() => []);
+  return json(res, 200, { asks: asks.map((x) => ({ id: x.id, at: x.created_at, category: ASK_CATS[x.category] || 'Something else', what: x.what, when: x.when_text, urgency: x.urgency, status: x.status, label: ASK_STATUS[x.status] || 'Received', reply: x.reply })), weather, reports: reports.map((v) => ({ id: v.id, at: v.started_at, verdict: verdict(v)[0] })), home: { name: home.name, owners: home.owners, plan: home.plan }, contact: { name: home.owners || '', email: String(home.email || '').split(',')[0].trim() }, stays: stays.map((s) => ({ id: s.id, arrive: s.arrive, depart: s.depart, arrive_time: s.arrive_time, travel: s.travel, guests: s.guests, requests: s.requests, notes: s.notes, status: s.status })) });
 }
 
 async function addStay(b, res) {
@@ -152,6 +156,30 @@ async function addStay(b, res) {
   return json(res, 200, { ok: true, id: st.id });
 }
 
+async function addAsk(b, res) {
+  const home = await homeFor(b.t);
+  if (!home) return json(res, 404, { error: 'This link is not active. Text Casey at 970-779-8992.' });
+  const what = clip(b.what, 2000);
+  if (what.length < 3) return json(res, 400, { error: 'Tell us what you need.' });
+  const category = ASK_CATS[b.category] ? b.category : 'other';
+  const urgency = ASK_URG[b.urgency] ? b.urgency : 'week';
+  const row = { home_id: home.id, category, what, when_text: clip(b.when, 200), urgency };
+  let saved = null;
+  try { [saved] = await db.insert('res_asks', [row]); } catch (err) { console.error('res ask save', err.message); }
+  const urgent = urgency === 'today';
+  const rows = [['Home', `${home.name}${home.address ? ' · ' + home.address : ''}`], ['From', home.owners || ''], ['About', ASK_CATS[category]], ['Needed', ASK_URG[urgency]], ['When', row.when_text], ['Request', what]]
+    .filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:5px 14px 5px 0;color:#6F685F;vertical-align:top">${k}</td><td style="padding:5px 0">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('');
+  await sendEmail({ to: env('OWNER_INBOX'), replyTo: home.email?.split(',')[0]?.trim() || undefined, subject: `${urgent ? 'TODAY · ' : ''}Ask: ${home.name}, ${ASK_CATS[category].toLowerCase()}`,
+    html: emailShell(`${urgent ? '<p style="color:#A8532A"><b>Needed today. Reply within 30 minutes.</b></p>' : ''}<table style="font-size:14px">${rows}</table><p style="margin-top:16px"><a href="${SITE}/admin">Open admin</a> to mark it On it or Done, with a note.</p>`) });
+  if (home.email) {
+    try {
+      const to = home.email.split(',').map((x) => x.trim()).filter(Boolean);
+      await sendEmail({ to, replyTo: env('OWNER_INBOX'), subject: 'Got it', html: emailShell(`<p>${esc(home.owners || 'Hello')},</p><p>I have your request${urgent ? ' and will be back to you shortly' : ' and will be back to you within the day'}, between 7am and 10pm. You can see where it stands on your home page.</p><p style="color:#6F685F">${esc(what).replace(/\n/g, '<br>')}</p><p>Casey</p>`) });
+    } catch (err) { console.error('res ask ack', err.message); }
+  }
+  return json(res, 200, { ok: true, id: saved?.id || null });
+}
+
 async function cancelStay(b, res) {
   const home = await homeFor(b.t);
   if (!home || !/^[0-9a-f-]{36}$/.test(String(b.id || ''))) return json(res, 404, { error: 'Not found' });
@@ -173,6 +201,9 @@ export default async function handler(req, res) {
   try { b = readBody(req); } catch (_) { return json(res, 400, { error: 'Invalid request' }); }
   if (String(b.action || '').startsWith('check_')) {
     try { return await checkAction(b, res); } catch (err) { console.error('res', b.action, err.message); return json(res, 500, { error: err.message.startsWith('Photo') ? err.message : 'Something went wrong. Try again, or text Casey.' }); }
+  }
+  if (b.action === 'ask') {
+    try { return await addAsk(b, res); } catch (err) { console.error('res ask', err.message); return json(res, 500, { error: 'Something went wrong. Text Casey at 970-779-8992.' }); }
   }
   if (b.action === 'stay' || b.action === 'cancel') {
     try { return await (b.action === 'stay' ? addStay(b, res) : cancelStay(b, res)); } catch (err) { console.error('res', b.action, err.message); return json(res, 500, { error: 'Something went wrong. Text Casey at 970-779-8992.' }); }

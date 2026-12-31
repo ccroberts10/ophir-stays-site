@@ -2137,7 +2137,7 @@ residence_body = f"""
       <h2 class="display center">Pick the one that fits how you use the home.</h2>
       <div class="ladder res-ladder" style="margin-top:40px">{''.join(res_tier(t) for t in RES_TIERS)}</div>
       <div class="res-summer reveal"><p class="eyebrow">Summer only</p><p><b>Summer Watch, $295 a month.</b> A visit every other week from May through October, with the same photo report. From November it switches to weekly Watch at $395, because a frozen pipe can't wait two weeks. <a href="#ask" data-plan="summer">Ask about Summer Watch</a></p></div>
-      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. Prices are for homes up to 6,000 sq ft; larger homes and estates are quoted. Winter only? Six months, November to April, is fine. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the vendor's own invoice, with no markup and the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
+      <p class="fine center" style="margin-top:24px;max-width:720px;margin-left:auto;margin-right:auto">Founding prices: the first ten homes keep these prices for as long as they stay. After that, Watch is $495 and Residence is $995 a month. Prices are for homes up to 6,000 sq ft within 30 minutes of town; larger homes, estates and homes farther out, like Vallecito Lake, are quoted. Winter only? Six months, November to April, is fine. No holiday surcharges and no hourly concierge fees. Home vendor work (plowing, hot tub service, repairs, cleaning) and groceries are billed at the vendor's own invoice, with no markup and the invoice attached. Trip add-ons like ski and bike rentals, rides and guides are at the partner's own price with no markup, and some come with a member discount. Six months to start, then month to month.</p>
     </div>
   </section>
 
@@ -2178,13 +2178,15 @@ residence_body = f"""
       <div class="reveal">
         <p class="eyebrow">While you're here</p>
         <h2 class="display">A host, not a help line.</h2>
-        <p class="lead">Residence members get the same local host our guests do.</p>
+        <p class="lead">Residence members get the same local host our guests do. Your private home page has an Ask Ophir button: the house, the car, a driver, a guide, a table. Ask once and it's handled, with where it stands right on the page.</p>
       </div>
       <div class="reveal article">
         <ul>
           <li><strong>Rides.</strong> Airport pickups and a driver for dinner or a day in Silverton.</li>
           <li><strong>Gear.</strong> Skis fitted at the house, bikes delivered, tuned and waiting.</li>
-          <li><strong>Tables and tee times.</strong> Held before you ask, at the places locals book.</li>
+          <li><strong>Tables and tee times.</strong> Booked at the places locals go.</li>
+          <li><strong>The car.</strong> Tires swapped, serviced and washed before you arrive.</li>
+          <li><strong>The water.</strong> A fly fishing guide on the Animas or a day on the lake.</li>
           <li><strong>The house.</strong> A private chef, a mid-stay clean, a massage on the deck.</li>
           <li><strong>The day.</strong> A guide on the river, a route for the morning, a plan for the weather.</li>
         </ul>
@@ -2938,6 +2940,30 @@ my_home_body = f"""
       <p class="lead" id="mh-hi">Tell us when you're coming and what you'd like. We'll have the house ready.</p>
     </div>
   </section>
+  <section class="mh-ask-s">
+    <div class="wrap">
+      <form id="ask-form" class="mh-ask" novalidate>
+        <div class="mh-ask-hd"><h2 class="display mh-h" style="margin:0">Ask Ophir</h2><p class="fine" style="margin:4px 0 0">Anything you need in Durango, for the house or for you. Casey answers 7am to 10pm.</p></div>
+        <div class="ask-cats" role="radiogroup" aria-label="What it's about">
+          <label><input type="radio" name="category" value="house" checked><span>The house</span></label>
+          <label><input type="radio" name="category" value="car"><span>The car</span></label>
+          <label><input type="radio" name="category" value="around"><span>Getting around</span></label>
+          <label><input type="radio" name="category" value="outdoors"><span>Fishing, rides, skiing, golf</span></label>
+          <label><input type="radio" name="category" value="table"><span>A table or a chef</span></label>
+          <label><input type="radio" name="category" value="errand"><span>An errand</span></label>
+          <label><input type="radio" name="category" value="other"><span>Something else</span></label>
+        </div>
+        <textarea name="what" id="ask-what" rows="3" placeholder="A fly fishing guide for two on Saturday morning. Tires swapped on the Tahoe before we come in March. A table for six at a good place Friday."></textarea>
+        <div class="mh-row" style="margin-top:10px">
+          <div class="field"><label for="ask-when">When</label><input id="ask-when" name="when" placeholder="Saturday morning, or before March 12"></div>
+          <div class="field"><label for="ask-urg">How soon</label><select id="ask-urg" name="urgency"><option value="week">This week</option><option value="today">Today</option><option value="whenever">Whenever</option></select></div>
+        </div>
+        <button class="btn btn-rust" type="submit">Send</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+        <div id="ask-list"></div>
+      </form>
+    </div>
+  </section>
   <section class="mh">
     <div class="wrap mh-grid">
       <div>
@@ -2975,6 +3001,19 @@ my_home_body = f"""
 MY_HOME_JS = r"""
 <style>
 .mh-top{padding:120px 0 24px}.mh-top .lead{max-width:640px}
+.mh-ask-s{padding:0 0 8px}.mh-ask{border:1px solid var(--line);background:#FBF6EE;padding:26px 28px}
+.mh-ask-hd{margin-bottom:14px}
+.ask-cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ask-cats label{cursor:pointer}.ask-cats input{position:absolute;opacity:0;pointer-events:none}
+.ask-cats span{display:inline-block;border:1px solid var(--line);background:#fff;padding:8px 14px;font-size:14px;font-family:var(--sans)}
+.ask-cats input:checked+span{border-color:var(--charcoal);background:var(--charcoal);color:#F8F1E6}
+.ask-cats input:focus-visible+span{outline:2px solid var(--rust)}
+.mh-ask textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);padding:12px 14px;font:16px 'Newsreader',Georgia,serif;background:#fff}
+.mh-ask .mh-row .field{margin-bottom:12px}
+.ask-it{border-top:1px solid var(--line);padding:12px 0 0;margin-top:14px}
+.ask-it .st{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}.ask-it .st.ok{color:#4F6B4A}
+.ask-it p{margin:4px 0 0;font-size:15px}.ask-it .rp{color:var(--muted);font-style:italic}
+@media(max-width:520px){.mh-ask{padding:20px}}
 .mh{padding:16px 0 80px}
 .mh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:start}
 .mh-h{font-size:28px;margin:36px 0 14px}
@@ -3064,12 +3103,12 @@ function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{we
   async function load(){
     if(demo){var a=new Date();a.setDate(a.getDate()+18);var d=new Date(a);d.setDate(d.getDate()+5);var b=new Date();b.setDate(b.getDate()+52);var e=new Date(b);e.setDate(e.getDate()+9);
       var W=[];for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()+i);W.push({date:iso(dd),hi:[31,28,24,22,30,34,36][i],lo:[12,9,-2,-6,8,14,15][i],short:['Mostly Sunny','Snow Showers Likely','Snow','Mostly Sunny','Sunny','Partly Sunny','Sunny'][i],snow:[0,4,7,0,0,0,0][i]})}
-      apply({weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:q.get('demo')==='rental'?'The Lake House':'The Aspen House',owners:'Welcome back',plan:q.get('demo')==='rental'?'rental':'residence'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
+      apply({asks:[{at:new Date(Date.now()-864e5*2).toISOString(),category:'Fishing, rides, skiing, golf',what:'A fly fishing guide for two, Saturday morning on the Animas.',status:'done',label:'Done',reply:'Booked with San Juan Angler, 7am Saturday. They\u2019ll pick you up at the house.'},{at:new Date(Date.now()-864e5*9).toISOString(),category:'The car',what:'Snow tires on the Tahoe before we come in March.',status:'on_it',label:'On it',reply:'Booked for the 4th. I\u2019ll take it in and bring it back.'}],weather:{days:W,flags:['Winter Storm Watch','About 11 inches of snow this week','Below zero 2 nights, as low as -6\u00b0F'],alerts:[]},home:{name:q.get('demo')==='rental'?'The Lake House':'The Aspen House',owners:'Welcome back',plan:q.get('demo')==='rental'?'rental':'residence'},stays:[{id:'s1',arrive:iso(a),depart:iso(d),arrive_time:'Around 4 pm',guests:'The two of us',requests:{items:['ready','plow','groceries','ride','chef']},status:'confirmed'},{id:'s2',arrive:iso(b),depart:iso(e),arrive_time:'Evening',guests:'Six of us, two kids',requests:{items:['ready','hottub','ski','ride','dinner']},status:'new'}]});return}
     if(!tok){document.getElementById('mh-stays').innerHTML='<p class="msg">This page needs your private link. Text Casey at 970-779-8992.</p>';f.hidden=true;return}
     try{var r=await fetch('/api/residence?t='+encodeURIComponent(tok)),j=await r.json();if(!r.ok)throw new Error(j.error);apply(j)}
     catch(err){document.getElementById('mh-stays').innerHTML='<p class="msg">'+esc(err.message||'Could not load your calendar.')+'</p>';f.hidden=true}
   }
-  function apply(j){stays=j.stays||[];who=j.contact||{};
+  function apply(j){stays=j.stays||[];who=j.contact||{};ASKS=j.asks||[];asks();
     if(j.weather&&j.weather.days&&j.weather.days.length){document.getElementById('mh-wxd').innerHTML=wxStrip(j.weather);document.getElementById('mh-wx').hidden=false}
     var R=j.reports||[];if(R.length)document.getElementById('mh-reports').innerHTML=R.map(function(r){return '<a class="mh-stay" style="display:block;text-decoration:none;color:inherit" href="/visit?t='+encodeURIComponent(tok)+'&v='+r.id+'"><span class="st'+(r.verdict==='All well.'?' ok':'')+'">'+esc(r.verdict)+'</span><h4>'+new Date(r.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</h4><p>See the report and photos</p></a>'}).join('');document.getElementById('mh-name').textContent=j.home.name;
     if(j.home.owners)document.getElementById('mh-hi').textContent=j.home.owners+', tell us when you\u2019re coming and what you\u2019d like. We\u2019ll have the house ready.';
@@ -3093,6 +3132,19 @@ function nice2(x){return new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{we
       if(!demo)load();else{list();cal()}
     }catch(err){st.textContent=err.message||'Something went wrong. Text Casey at 970-779-8992.';st.classList.add('err');btn.disabled=false;btn.textContent='Send to Casey'}
   });
+  var af=document.getElementById('ask-form'),ast=af.querySelector('.form-status'),ASKS=[];
+  function asks(){var el=document.getElementById('ask-list');if(!ASKS.length){el.innerHTML='';return}
+    el.innerHTML='<h3 class="mh-sub" style="margin-top:22px">Your requests</h3>'+ASKS.map(function(x){var ok=x.status==='done';
+      return '<div class="ask-it"><span class="st'+(ok?' ok':'')+'">'+esc(x.label)+'</span> <small style="color:var(--muted)">'+esc(x.category)+' · '+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</small><p>'+esc(x.what)+'</p>'+(x.reply?'<p class="rp">'+esc(x.reply)+'</p>':'')+'</div>'}).join('')}
+  af.addEventListener('submit',async function(e){e.preventDefault();ast.className='form-status';
+    var body={action:'ask',t:tok,category:(af.querySelector('[name=category]:checked')||{}).value,what:af.what.value,when:af.when.value,urgency:af.urgency.value};
+    if((body.what||'').trim().length<3){ast.textContent='Tell us what you need.';ast.classList.add('err');return}
+    var btn=af.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{if(!demo){var r=await fetch('/api/residence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),k=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(k.error)}
+      ASKS.unshift({at:new Date().toISOString(),category:(af.querySelector('[name=category]:checked+span')||{}).textContent||'',what:body.what,status:'new',label:'Received'});asks();
+      af.what.value='';af.when.value='';ast.textContent=body.urgency==='today'?'Sent. Casey will be back to you shortly.':'Sent. Casey will be back to you within the day.';
+    }catch(err){ast.textContent=err.message||'Something went wrong. Text Casey at 970-779-8992.';ast.classList.add('err')}
+    btn.disabled=false;btn.textContent='Send'});
   cal();load();
 })();
 </script>"""
@@ -3781,7 +3833,7 @@ for a in HW_AREAS:
       ('How often do you check the home?', 'Every week, plus extra visits after big storms, hard freezes and power outages. Some insurance policies name a frequency for vacant homes, so check what yours requires.'),
       ('Who goes into my home?', 'Ophir, and only Ophir. Vendors are let in and out by us and never get door codes.'),
     ]
-    body = a['body'] + '\n<h2>Two memberships</h2>\n' + HW_PRICE_P + f'\n<p class="fine">Home watch elsewhere around Durango: {others} · <a href="/durango-home-watch">all of Durango</a> · <a href="/journal/durango-home-watch-cost">what home watch costs</a></p>'
+    body = a['body'] + '\n<h2>Two memberships</h2>\n' + HW_PRICE_P + ('<p class="fine">Vallecito Lake homes are about 45 minutes from town, so memberships here are quoted for the drive.</p>' if a['slug'] == 'vallecito-lake' else '') + f'\n<p class="fine">Home watch elsewhere around Durango: {others} · <a href="/durango-home-watch">all of Durango</a> · <a href="/journal/durango-home-watch-cost">what home watch costs</a></p>'
     html = guest_guide(f'/home-watch/{a["slug"]}', a['title'], a['desc'], 'Home watch', a['h1'],
       lib(*a['pic']), body, faq=faq, cta=('/residence#ask', 'Ask about your home'), crumb=('Home watch', '/durango-home-watch'), nav='residence', faq_title='Questions owners ask', more=False)
     open(f'home-watch/{a["slug"]}.html', 'w').write(html)

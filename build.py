@@ -148,7 +148,7 @@ def head(title, desc, path, image='/assets/og.jpg'):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Holtwood+One+SC&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Holtwood+One+SC&family=Jost:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 <script>window.va=window.va||function(){{(window.vaq=window.vaq||[]).push(arguments)}};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -239,7 +239,7 @@ def photo(name, alt, cls='photo'):
 # Add a home: copy a block, set sample=False, and save 5 photos as assets/photos/homes/<slug>-1.jpg ... -5.jpg
 # (1 = hero exterior or view, 2 = great room, 3 = kitchen, 4 = primary bedroom, 5 = hot tub / deck / view).
 # SHOW_SAMPLES must be False before launch so no sample home is ever published.
-SHOW_SAMPLES = False
+SHOW_SAMPLES = True  # PREVIEW BRANCH ONLY: never merge
 BASECAMP_ON = False  # flip to True (with BASECAMP_ON=1 in Vercel) to show Basecamp Ready badges; mark homes with 'basecamp': True
 HOMES = [
     dict(slug='sample-cliff-house', sample=True, name='The Cliff House', area='Glacier Club', beds=5, baths=5.5, sleeps=12,
@@ -479,10 +479,12 @@ home_body = f'''
       <p class="hx-eb">Durango · Colorado</p>
       <h1 class="display">The private side of Durango.</h1>
       <p class="hx-sub">Homes, rentals and trips for a small circle of Durango homeowners and their guests.</p>
-      <div class="hx-btns">
-        <a class="btn btn-light" href="#homeowners">For homeowners</a>
-        <a class="btn btn-light" href="/stay">Plan a stay</a>
-      </div>
+      <form class="hx-search" action="/book-direct" method="get">
+        <div class="hs-row"><label><span>Check-in</span><input type="date" name="checkin"></label><label><span>Check-out</span><input type="date" name="checkout"></label></div>
+        <label class="hs-g"><span>Guests</span><select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17+</option></select></label>
+        <button class="hs-btn" type="submit">Find your home</button>
+        <a class="hs-own" href="#homeowners">Own a home in Durango? Start here</a>
+      </form>
     </div>
     <a class="hx-down" href="#small" aria-label="Scroll down"><span></span></a>
   </section>
@@ -513,6 +515,16 @@ home_body = f'''
           <p class="post-meta">At your request</p><h3><span class="ital">Anything else.</span></h3>
           <p>Chefs, drivers, ski valet, holiday setup and the rest, arranged by one person you can text.</p><span class="link">See what we arrange</span></a>
       </div>
+    </div>
+  </section>
+
+  <section class="hx-gather">
+    <div class="wrap narrow center reveal">
+      <p class="eyebrow">Gather here</p>
+      <h2 class="display">Wedding weekends</h2>
+      <p class="lead">Homes near your venue for the wedding party and the families, with the whole weekend arranged around the day: getting ready at the house, a private chef for the rehearsal dinner, drivers to the venue and back, and brunch the morning after.</p>
+      <p class="hx-quote">&ldquo;We look after the weekend, so you can be at the wedding.&rdquo;</p>
+      <a class="btn" href="/weddings">Plan a wedding weekend</a>
     </div>
   </section>
 
@@ -3543,6 +3555,30 @@ groups_page = guest_guide('/groups', 'Durango Group Vacation Rentals · Reunions
   'Groups', 'Bring everyone. We plan the trip.', lib('ridge-top-four', 'Four riders on a ridge above Durango'),
   groups_body, GROUPS_FAQ, cta=None, extra_js=BASECAMP_JS)
 
+WEDDING_FAQ = [
+ ('Can we hold the ceremony or reception at the home?', 'No. Ophir homes are for staying, not for the ceremony or reception. Parties and large events are not allowed, and every home has quiet hours. A rehearsal dinner or brunch at the house, within the home\'s guest limit, is fine.'),
+ ('Can you house our guests too?', 'We put the wedding party and the families in one home or several close together. For a larger guest list, we point guests to hotels and other homes and still help them plan their weekend.'),
+ ('Do you work with our planner and venue?', 'Yes. We work around your planner\'s timeline and the venue\'s schedule, so the drivers, getting-ready morning and dinners line up with the day.'),
+ ('How is it billed?', 'Homes are booked at their nightly rate. Chefs, drivers, hair and makeup and other partners are billed at their own rates, with no markup, on one bill.'),
+]
+WEDDING_FORM = groups_body[groups_body.index('<h2>Tell us about your group</h2>'):].replace('<h2>Tell us about your group</h2>', '<h2>Tell us about your wedding</h2>').replace('<option value="wedding">', '<option value="wedding" selected>').replace('Send our group', 'Send our wedding weekend').replace('Your group is with Casey. Expect homes and a first plan within a day.', 'Your wedding weekend is with Casey. Expect homes and a first plan within a day.').replace('Bedrooms you need, ages, a rehearsal dinner, a day on the river', 'Venue, wedding date, rooms for the wedding party, a rehearsal dinner')
+wedding_body = """<p class="lead">Your venue has the day. We look after the rest of the weekend: the homes, the getting-ready morning, the rehearsal dinner, the drivers and the brunch after.</p>
+<h2>What we arrange</h2>
+<ul>
+<li><b>Homes near your venue</b> for the wedding party and both families, in one home or several close together.</li>
+<li><b>Getting ready at the house.</b> Hair and makeup brought to you, coffee and breakfast laid out, and room for the photographer.</li>
+<li><b>A rehearsal dinner at the home</b> with a private chef, within the home\'s guest limit.</li>
+<li><b>Drivers.</b> Airport pickups, rides to the venue and back, and a late ride home.</li>
+<li><b>Welcome bags</b> with local coffee and a weekend guide, and groceries stocked before you arrive.</li>
+<li><b>The morning after.</b> Brunch at the house, then a ride, a river float, the train or a slow day.</li>
+</ul>
+<p>Ophir homes are for staying, not for the ceremony or reception. Parties and large events aren\'t allowed, and every home has quiet hours.</p>
+""" + WEDDING_FORM
+weddings_page = guest_guide('/weddings', 'Durango Wedding Weekend Rentals · Homes for the Wedding Party · Ophir Stays',
+  'Durango vacation homes for the wedding party and families, with the weekend arranged: getting ready at the house, a private chef rehearsal dinner, drivers and brunch.',
+  'Gather here', 'Wedding weekends in Durango.', lib('needles-alpenglow-purgatory', 'Alpenglow on the Needle Mountains above Purgatory'),
+  wedding_body, WEDDING_FAQ, cta=None, extra_js=BASECAMP_JS)
+
 VALLECITO_FAQ = [
  ('How far is Vallecito Lake from Durango?', 'About 25 to 30 miles northeast of downtown, roughly 45 minutes to an hour by car through Bayfield or up Florida Road.'),
  ('What fish are in Vallecito Lake?', 'Northern pike, including trophy fish, plus rainbow and brown trout, kokanee salmon, walleye and smallmouth bass. The creeks that feed the lake hold trout for fly fishing.'),
@@ -3850,7 +3886,7 @@ concierge_page = page('Durango Concierge for Second Homes and Guests · Ophir',
   'Private concierge in Durango for Ophir homeowners and guests: arrival prep, private chefs, airport drivers, gear shipped ahead and holiday setup.',
   '/concierge', 'residence', concierge_body, image='https://images.unsplash.com/photo-1781714534090-cf7afbbf8484?auto=format&fit=crop&w=1200&h=630&q=80')
 
-for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('journal/durango-home-watch-cost.html', hw_cost), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
+for name, html in [('index.html', home), ('owners.html', owners), ('about.html', about), ('journal.html', journal), ('journal/durango-rides.html', post), ('journal/durango-home-earnings.html', post2), ('journal/where-to-eat-durango.html', post3), ('journal/durango-short-term-rental-rules.html', post4), ('trail-map.html', trailmap), ('trails.html', trails_index), ('guest-app.html', guestapp), ('estimate.html', estimate_page), ('homes.html', homes_page), ('stay.html', stay_page), ('areas/purgatory.html', purg_page), ('basecamp.html', basecamp_page), ('buying.html', buying_page), ('residence.html', residence_page), ('durango-home-watch.html', home_watch_page), ('concierge.html', concierge_page), ('journal/durango-home-watch-cost.html', hw_cost), ('my-home.html', my_home_page), ('check.html', check_page), ('visit.html', visit_page), ('owner-checklist.html', checklist_page), ('journal/switch-rental-managers-durango.html', switch_page), ('journal/durango-second-home-winter-checklist.html', winter_page), ('journal/la-plata-county-short-term-rental-permit.html', permit_page), ('areas/hermosa.html', hermosa_page), ('areas/animas-valley.html', valley_page), ('areas/cascade.html', cascade_page), ('letter.html', letter_page), ('gear.html', gear_page), ('bikes.html', bikes_page), ('fishing.html', fishing_page), ('airport.html', airport_page), ('purgatory-vacation-rentals.html', pg_page), ('book-direct.html', book_direct_page), ('groups.html', groups_page), ('weddings.html', weddings_page), ('vallecito-lake-cabin-rentals.html', vallecito_page), ('durango-fall-and-spring.html', season_page), ('durango-by-month.html', months_page), ('durango-spring-mountain-biking.html', spring_page)] + [(f"homes/{h['slug']}.html", home_page(h)) for h in LIVE_HOMES] + [(f"trails/{r['slug']}.html", route_page(r)) for r in ROUTES] + [(f"trails/{r['slug']}.html", hc_page(r)) for r in HIGH_COUNTRY]:
     open(name, 'w').write(html)
 
 # ---------------- SITEMAP DATES ----------------

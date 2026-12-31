@@ -97,7 +97,7 @@
  },
  "/homes": {
   "date": "2026-12-30",
-  "hash": "bd3bfc15337bc83e"
+  "hash": "9daade6b0f2a4875"
  },
  "/journal": {
   "date": "2026-12-22",
@@ -234,5 +234,9 @@
  "/vallecito-lake-cabin-rentals": {
   "date": "2026-12-18",
   "hash": "f8d7c78016037c7d"
+ },
+ "/weddings": {
+  "date": "2026-12-30",
+  "hash": "f6b3e0b700a6ad98"
  }
 }

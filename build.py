@@ -188,7 +188,7 @@ FOOT = '''<footer class="site-foot">
       <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
       <p class="nl-status" role="status" aria-live="polite"></p>
     </form>
-    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/durango-home-watch">Home Watch</a><a href="/concierge">Concierge</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
+    <nav class="foot-links" aria-label="Footer"><a href="/stay">Your Stay</a><a href="/book-direct">Book Direct</a><a href="/groups">Groups</a><a href="/weddings">Weddings</a><a href="/basecamp">Basecamp</a><a href="/owners">Owners</a><a href="/buying">Buying a Rental</a><a href="/residence">Residence</a><a href="/durango-home-watch">Home Watch</a><a href="/concierge">Concierge</a><a href="/journal">Journal</a><a href="/trails">Bike Routes</a><a href="/trail-map">Trail Map</a><a href="/about">About</a><a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a><a href="https://www.instagram.com/ophirstays" rel="me noopener">Instagram</a></nav>
     <div class="foot-base"><span>© 2026 Ophir Stays</span><span>Durango, Colorado · <a href="tel:+19707798992">970-779-8992</a></span><span>First homes open this winter</span></div>
   </div>
 </footer>
@@ -207,7 +207,7 @@ b.disabled=false;});})();
 
 # Email list band added to content pages, so every page that draws search traffic can collect an email.
 OWNER_SU_PATHS = ('/journal/switch-rental-managers-durango', '/journal/durango-short-term-rental-rules', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-home-earnings', '/areas/')
-GUEST_SU_PATHS = ('/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-spring-mountain-biking', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
+GUEST_SU_PATHS = ('/book-direct', '/groups', '/weddings', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-spring-mountain-biking', '/trail', '/journal/where-to-eat-durango', '/journal/durango-rides', '/stay', '/basecamp', '/homes', '/journal')
 def su_band(path):
     if 'class="su' in path or path.startswith('/journal/durango-second-home-winter-checklist'): return ''
     owner = path.startswith(OWNER_SU_PATHS)
@@ -239,7 +239,7 @@ def photo(name, alt, cls='photo'):
 # Add a home: copy a block, set sample=False, and save 5 photos as assets/photos/homes/<slug>-1.jpg ... -5.jpg
 # (1 = hero exterior or view, 2 = great room, 3 = kitchen, 4 = primary bedroom, 5 = hot tub / deck / view).
 # SHOW_SAMPLES must be False before launch so no sample home is ever published.
-SHOW_SAMPLES = True  # PREVIEW BRANCH ONLY: never merge
+SHOW_SAMPLES = False
 BASECAMP_ON = False  # flip to True (with BASECAMP_ON=1 in Vercel) to show Basecamp Ready badges; mark homes with 'basecamp': True
 HOMES = [
     dict(slug='sample-cliff-house', sample=True, name='The Cliff House', area='Glacier Club', beds=5, baths=5.5, sleeps=12,
@@ -3901,7 +3901,7 @@ def lastmod(p):
         _LM[p] = {'hash': fp, 'date': _dt.date.today().isoformat()}
     return _LM[p]['date']
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/home-watch/purgatory', '/home-watch/glacier-club', '/home-watch/vallecito-lake', '/home-watch/animas-valley', '/journal/durango-home-watch-cost', '/concierge', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
+    ''.join(f'<url><loc>https://ophirstays.com{p}</loc><lastmod>{lastmod(p)}</lastmod>' + ('<image:image><image:loc>https://ophirstays.com/assets/ophir-durango-trail-map.jpg</image:loc></image:image>' if p == '/trail-map' else ''.join(f'<image:image><image:loc>https://ophirstays.com/assets/routes/{p[8:]}{x}.jpg</image:loc></image:image>' for x in ('', '-card')) if p.startswith('/trails/') else '') + '</url>\n' for p in ['/', '/stay', '/homes', '/owners', '/about', '/journal', '/journal/durango-rides', '/journal/durango-home-earnings', '/journal/where-to-eat-durango', '/journal/durango-short-term-rental-rules', '/trail-map', '/trails', '/guest-app', '/estimate', '/areas/purgatory', '/basecamp', '/buying', '/residence', '/durango-home-watch', '/home-watch/purgatory', '/home-watch/glacier-club', '/home-watch/vallecito-lake', '/home-watch/animas-valley', '/journal/durango-home-watch-cost', '/concierge', '/owner-checklist', '/journal/switch-rental-managers-durango', '/journal/la-plata-county-short-term-rental-permit', '/journal/durango-second-home-winter-checklist', '/areas/hermosa', '/areas/animas-valley', '/areas/cascade', '/purgatory-vacation-rentals', '/bikes', '/fishing', '/airport', '/book-direct', '/groups', '/weddings', '/vallecito-lake-cabin-rentals', '/durango-fall-and-spring', '/durango-by-month', '/durango-spring-mountain-biking'] + [f"/trails/{r['slug']}" for r in ROUTES + HIGH_COUNTRY] + [f"/homes/{h['slug']}" for h in HOMES if not h['sample']]) + '</urlset>\n')
 
 _json.dump(_LM, open(_LM_FILE, 'w'), indent=1, sort_keys=True)
 

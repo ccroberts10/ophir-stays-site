@@ -716,7 +716,7 @@ owners_body = f'''
     <div class="wrap">
       <div class="reveal"><p class="eyebrow">Our promises</p><h2 class="display">What we put in writing.</h2></div>
       <div class="details four reveal">
-        <div><span class="ital">i.</span><h3>Damage, covered</h3><p>Every guest pays a damage waiver. It covers your home up to $2,500 a stay, and you never file a claim.</p></div>
+        <div><span class="ital">i.</span><h3>Damage, handled</h3><p>Guest damage is claimed through each booking site's host protection or the guest's deposit, and we handle every claim for you.</p></div>
         <div><span class="ital">ii.</span><h3>Small fixes, included</h3><p>Bulbs, batteries, filters, a loose handle: fixed and never billed. Bigger repairs are billed at cost, with no markup and with photos, and nothing over $300 happens without your yes.</p></div>
         <div><span class="ital">iii.</span><h3>A local who answers</h3><p>You and your guests text Casey directly, 7am to 10pm. Urgent problems get a response any hour, and someone local comes to the house.</p></div>
         <div><span class="ital">iv.</span><h3>Priced every day</h3><p>Nightly rates move daily with the season, events and demand, set by live Durango data and checked by someone who lives here.</p></div>

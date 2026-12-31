@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Holtwood+One+SC&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Holtwood+One+SC&family=Jost:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -61,10 +61,12 @@
       <p class="hx-eb">Durango · Colorado</p>
       <h1 class="display">The private side of Durango.</h1>
       <p class="hx-sub">Homes, rentals and trips for a small circle of Durango homeowners and their guests.</p>
-      <div class="hx-btns">
-        <a class="btn btn-light" href="#homeowners">For homeowners</a>
-        <a class="btn btn-light" href="/stay">Plan a stay</a>
-      </div>
+      <form class="hx-search" action="/book-direct" method="get">
+        <div class="hs-row"><label><span>Check-in</span><input type="date" name="checkin"></label><label><span>Check-out</span><input type="date" name="checkout"></label></div>
+        <label class="hs-g"><span>Guests</span><select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17+</option></select></label>
+        <button class="hs-btn" type="submit">Find your home</button>
+        <a class="hs-own" href="#homeowners">Own a home in Durango? Start here</a>
+      </form>
     </div>
     <a class="hx-down" href="#small" aria-label="Scroll down"><span></span></a>
   </section>
@@ -95,6 +97,16 @@
           <p class="post-meta">At your request</p><h3><span class="ital">Anything else.</span></h3>
           <p>Chefs, drivers, ski valet, holiday setup and the rest, arranged by one person you can text.</p><span class="link">See what we arrange</span></a>
       </div>
+    </div>
+  </section>
+
+  <section class="hx-gather">
+    <div class="wrap narrow center reveal">
+      <p class="eyebrow">Gather here</p>
+      <h2 class="display">Wedding weekends</h2>
+      <p class="lead">Homes near your venue for the wedding party and the families, with the whole weekend arranged around the day: getting ready at the house, a private chef for the rehearsal dinner, drivers to the venue and back, and brunch the morning after.</p>
+      <p class="hx-quote">&ldquo;We look after the weekend, so you can be at the wedding.&rdquo;</p>
+      <a class="btn" href="/weddings">Plan a wedding weekend</a>
     </div>
   </section>
 

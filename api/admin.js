@@ -6,6 +6,7 @@ import { computeEstimate, AREAS, FEATURES } from './_model.js';
 import { notifyShop } from './_ski.js';
 import { stayRows, ASK_CATS, ASK_URG, ASK_STATUS } from './residence.js';
 import { sendReport, verdict } from './_visits.js';
+import { listDispatch, saveVendor, postJob, setJob } from './_dispatch.js';
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -18,6 +19,10 @@ export default async function handler(req, res) {
   const b = readBody(req);
   try {
     switch (b.action) {
+      case 'dispatch_list': { try { return json(res, 200, await listDispatch()); } catch (e) { return json(res, 200, { missing: true }); } }
+      case 'vendor_save': return json(res, 200, { ok: true, vendor: await saveVendor(b) });
+      case 'job_post': return json(res, 200, { ok: true, ...(await postJob(b)) });
+      case 'job_set': return json(res, 200, await setJob(b));
       case 'res_list': {
         const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
         const [homes, stays, checkers, visits] = await Promise.all([db.select('res_homes', 'order=created_at.asc'), db.select('res_stays', `status=neq.cancelled&depart=gte.${since}&order=arrive.asc&limit=200`),

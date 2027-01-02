@@ -3,6 +3,7 @@ import { db, json, esc, sendEmail, emailShell, SITE, runUpgradeOffers, runArriva
 import { runWeatherWatch } from './_weather.js';
 import { purgeWaivers } from './_ski.js';
 import { remindUnpaidRides } from './_rides.js';
+import { unclaimedDigest } from './_dispatch.js';
 
 export default async function handler(req, res) {
   try {
@@ -20,8 +21,10 @@ export default async function handler(req, res) {
     try { rides = await remindUnpaidRides(); } catch (e) { console.error('unpaid rides', e); }
     let weather = 0;
     try { weather = await runWeatherWatch({ sendEmail, emailShell, esc, inbox: process.env.OWNER_INBOX, site: SITE }); } catch (e) { console.error('weather watch', e); }
+    let unclaimed = 0;
+    try { unclaimed = await unclaimedDigest(); } catch (e) { console.error('unclaimed jobs', e); }
     const waivers = await purgeWaivers();
-    return json(res, 200, { ok: true, rows: rows ? rows.length : 0, upgrades, arrivals, agenda, driver, thanks, rides, weather, waivers, at: new Date().toISOString() });
+    return json(res, 200, { ok: true, rows: rows ? rows.length : 0, upgrades, arrivals, agenda, driver, thanks, rides, weather, unclaimed, waivers, at: new Date().toISOString() });
   } catch (e) {
     return json(res, 500, { ok: false, error: String(e.message || e).slice(0, 200) });
   }

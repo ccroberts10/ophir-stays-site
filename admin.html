@@ -37,6 +37,7 @@
   .msg{font-size:14px;color:var(--muted)}
   .panel input:not([type=checkbox]),.panel select{width:100%;min-width:0}
   @media (max-width:900px){.a-wrap{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -83,6 +84,36 @@
       <p class="msg" id="gi-m"></p>
     </div>
     <div class="panel" style="margin-bottom:24px"><h2>Trips</h2><div class="tools" style="margin-bottom:12px"><button class="btn sm" id="del-tests">Select test trips</button><button class="btn sm" id="del-go" disabled>Delete selected</button></div><p class="msg" id="del-m" style="margin-bottom:10px"></p><div id="trips"><p class="msg">Loading…</p></div></div>
+    <div class="panel" style="margin-bottom:24px" id="dispatch"><h2>Vendor jobs</h2><p class="msg">Post a job and every active vendor in that trade gets an email with a claim link. First to claim gets it, and the address is shown only to them. Jobs unclaimed after 4 hours show in red and come to you in the morning email.</p>
+      <div id="dp-missing" hidden><p class="msg">Run supabase/dispatch.sql in Supabase to turn this on.</p></div>
+      <form id="jp-form" class="grid2" style="margin:14px 0 18px">
+        <div class="field"><label>Trade</label><select name="trade" id="jp-trade"></select></div>
+        <div class="field"><label>Type</label><select name="kind"><option value="fixed">Fixed price</option><option value="quote">Claim to quote</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>Title</label><input name="title" placeholder="Shovel the deck and entry, 246 Beaver"></div>
+        <div class="field" style="grid-column:1/-1"><label>Details</label><textarea name="details" rows="3" placeholder="What to do, anything to bring"></textarea></div>
+        <div class="field"><label>Area (shown to all)</label><input name="area" placeholder="Purgatory"></div>
+        <div class="field"><label>When</label><input name="window" placeholder="Today by 3pm"></div>
+        <div class="field"><label>Pay</label><input name="pay" placeholder="$120"></div>
+        <div class="field"><label>Home (optional)</label><select name="home_id" id="jp-home"><option value="">None</option></select></div>
+        <div class="field"><label>Address (only after claim)</label><input name="address"></div>
+        <div class="field"><label>Access (only after claim)</label><input name="access" placeholder="Lockbox on the side door, code 4821, this job only"></div>
+        <input type="hidden" name="ask_id">
+        <div style="grid-column:1/-1"><button class="btn" type="submit">Post job</button> <span class="msg" id="jp-msg"></span></div>
+      </form>
+      <div id="dp-jobs"></div>
+      <h3 style="margin-top:26px">Vendors</h3>
+      <form id="vd-form" class="grid2" style="margin:10px 0 14px">
+        <div class="field"><label>Name</label><input name="name"></div>
+        <div class="field"><label>Company</label><input name="company"></div>
+        <div class="field"><label>Email</label><input name="email" type="email"></div>
+        <div class="field"><label>Phone</label><input name="phone"></div>
+        <div class="field" style="grid-column:1/-1"><label>Trades</label><div id="vd-trades" style="display:flex;flex-wrap:wrap;gap:10px 16px"></div></div>
+        <label style="grid-column:1/-1"><input type="checkbox" name="insured"> Insurance certificate on file</label>
+        <input type="hidden" name="id">
+        <div style="grid-column:1/-1"><button class="btn" type="submit">Save vendor</button> <span class="msg" id="vd-msg"></span></div>
+      </form>
+      <div id="dp-vendors"></div>
+    </div>
     <div class="panel" style="margin-bottom:24px"><h2>Owner requests</h2><p class="msg">Anything a member asks for from their home page. Reply within 30 minutes for Today, within the day otherwise. Marking a request On it or Done emails the owner your note.</p><div id="res-asks"><p class="msg">Loading…</p></div></div>
     <div class="panel" style="margin-bottom:24px"><h2>Residence</h2><p class="msg">Member homes and their stays. Each home has a private calendar link: send it to the owners once, and every stay they add emails you with their requests.</p><div id="res-stays"><p class="msg">Loading…</p></div><h3 style="margin:20px 0 6px;font-size:15px">Weekly visits</h3><div id="res-visits"></div><h3 style="margin:20px 0 6px;font-size:15px">Checkers</h3><div id="res-checkers"></div><details style="margin-top:8px"><summary style="cursor:pointer">Add a checker</summary><form id="rc-form" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-top:10px"><input name="name" placeholder="Name" required><input name="phone" placeholder="Phone"><button class="btn sm" type="submit">Save and get their link</button><p class="msg" id="rc-msg" style="grid-column:1/-1"></p></form></details><h3 style="margin:20px 0 6px;font-size:15px">Member homes</h3><div id="res-homes"></div>
       <details style="margin-top:14px"><summary style="cursor:pointer">Add a member home</summary><form id="rh-form" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><input name="name" placeholder="Home name, e.g. The Lakeside House" required><input name="owners" placeholder="Greeting, e.g. Ashley and Dan"><input name="address" placeholder="Address"><input name="email" placeholder="Owner emails, comma separated"><input name="phone" placeholder="Phone"><select name="plan"><option value="residence">Residence</option><option value="watch">Watch</option><option value="rental">Rental owner (Ophir Stays)</option></select><textarea name="notes" rows="2" placeholder="Private notes" style="grid-column:1/-1"></textarea><textarea name="access_notes" rows="2" placeholder="Notes for checkers: water shutoff, alarm, lockbox, quirks" style="grid-column:1/-1"></textarea><label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="auto_send"> Send all-well reports to the owners automatically (problems and approvals always come to you first)</label><button class="btn sm" type="submit">Save and get the link</button><p class="msg" id="rh-msg" style="grid-column:1/-1"></p></form></details></div>
@@ -265,8 +296,24 @@
   }
   var _show2=show;show=function(){_show2();loadEsts().then(function(){var h=location.hash.match(/^#estimate-(.+)$/);if(h)estDetail(h[1])}).catch(function(e){document.getElementById('ests').innerHTML='<p class="msg">'+esc(e.message)+'. Run supabase/estimates.sql in Supabase first.</p>'})};
 
+
+  // ---------- Dispatch ----------
+  var DP={trades:{},vendors:[],jobs:[]};
+  async function loadDispatch(){var j=await api({action:'dispatch_list'});if(j.missing){document.getElementById('dp-missing').hidden=false;document.getElementById('jp-form').hidden=true;document.getElementById('vd-form').hidden=true;return}DP=j;
+    var ts=document.getElementById('jp-trade');if(!ts.options.length)ts.innerHTML=Object.keys(j.trades).map(function(k){return '<option value="'+k+'">'+esc(j.trades[k])+'</option>'}).join('');
+    var vt=document.getElementById('vd-trades');if(!vt.children.length)vt.innerHTML=Object.keys(j.trades).map(function(k){return '<label><input type="checkbox" name="trades" value="'+k+'"> '+esc(j.trades[k])+'</label>'}).join('');
+    var st={open:'Open',claimed:'Claimed',done:'Done',canceled:'Canceled'};
+    document.getElementById('dp-jobs').innerHTML=j.jobs.length?j.jobs.map(function(x){return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(x.title)+'</b> <small style="color:'+(x.late?'#A8532A':'var(--muted)')+'">'+esc(j.trades[x.trade]||'')+' · '+esc(st[x.status]||x.status)+(x.vendor?' · '+esc(x.vendor):'')+(x.late?' · unclaimed 4h+':'')+(x.window_text?' · '+esc(x.window_text):'')+'</small>'+(x.done_note?'<p style="margin:4px 0">'+esc(x.done_note)+'</p>':'')+'<div class="tools" style="margin-top:6px">'+(x.status==='open'?'<button class="btn sm" data-jo="resend" data-j="'+x.id+'">Resend</button>':'')+(x.status==='claimed'?'<button class="btn sm" data-jo="reopen" data-j="'+x.id+'">Reopen</button><button class="btn sm" data-jo="noshow" data-j="'+x.id+'">No-show, reopen</button>':'')+(x.status==='open'||x.status==='claimed'?'<button class="btn sm" data-jo="cancel" data-j="'+x.id+'" style="opacity:.7">Cancel</button>':'')+'</div></div>'}).join(''):'<p class="msg">No jobs yet.</p>';
+    document.querySelectorAll('[data-jo]').forEach(function(b){b.onclick=async function(){b.disabled=true;var op=b.dataset.jo;try{await api({action:'job_set',id:b.dataset.j,op:op==='noshow'?'reopen':op,noshow:op==='noshow'});loadDispatch()}catch(e){b.textContent=e.message}}});
+    document.getElementById('dp-vendors').innerHTML=j.vendors.length?j.vendors.map(function(v){return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+esc(v.company||v.name)+'</b> <small style="color:var(--muted)">'+esc(v.name)+' · '+esc(v.email)+(v.phone?' · '+esc(v.phone):'')+' · '+esc((v.trades||[]).map(function(t){return j.trades[t]}).join(', '))+(v.insured?' · insured':' · no certificate yet')+(v.no_shows?' · '+v.no_shows+' no-show':'')+(v.active?'':' · inactive')+'</small> <button class="btn sm" data-ve="'+v.id+'">Edit</button></div>'}).join(''):'<p class="msg">No vendors yet. Add James first.</p>';
+    document.querySelectorAll('[data-ve]').forEach(function(b){b.onclick=function(){var v=DP.vendors.find(function(x){return x.id===b.dataset.ve}),f=document.getElementById('vd-form');['id','name','company','email','phone'].forEach(function(k){f[k].value=v[k]||''});f.insured.checked=!!v.insured;f.querySelectorAll('[name=trades]').forEach(function(c){c.checked=(v.trades||[]).indexOf(c.value)>=0});f.scrollIntoView({behavior:'smooth'})}});
+  }
+  window.dpFromAsk=function(a){var f=document.getElementById('jp-form');f.title.value=a.what.slice(0,150);f.details.value=a.what+(a.when_text?'\nWhen: '+a.when_text:'');f.window.value=a.when_text||'';f.ask_id.value=a.id;if(a.home_id)f.home_id.value=a.home_id;document.getElementById('dispatch').scrollIntoView({behavior:'smooth'})};
+  document.getElementById('jp-form').onsubmit=async function(ev){ev.preventDefault();var f=this,m=document.getElementById('jp-msg');m.textContent='Posting…';var b={action:'job_post'};['trade','kind','title','details','area','window','pay','home_id','address','access','ask_id'].forEach(function(k){b[k]=f[k].value});try{var r=await api(b);m.textContent='Posted. Sent to '+r.sent+' vendor'+(r.sent===1?'':'s')+'.';f.reset();loadDispatch()}catch(e){m.textContent=e.message}};
+  document.getElementById('vd-form').onsubmit=async function(ev){ev.preventDefault();var f=this,m=document.getElementById('vd-msg');m.textContent='Saving…';var b={action:'vendor_save',id:f.id.value,name:f.name.value,company:f.company.value,email:f.email.value,phone:f.phone.value,insured:f.insured.checked,trades:[].map.call(f.querySelectorAll('[name=trades]:checked'),function(c){return c.value})};try{await api(b);m.textContent='Saved.';f.reset();f.id.value='';loadDispatch()}catch(e){m.textContent=e.message}};
+  var _show4=show;show=function(){_show4();loadDispatch().catch(function(e){document.getElementById('dp-jobs').innerHTML='<p class="msg">'+esc(e.message)+'</p>'})};
   // ---------- Residence ----------
-  async function loadRes(){var j=await api({action:'res_list'}),H={};renderVisits(j);renderAsks(j);j.homes.forEach(function(h){H[h.id]=h});
+  async function loadRes(){var j=await api({action:'res_list'}),H={};renderVisits(j);renderAsks(j);var hs=document.getElementById('jp-home');if(hs&&hs.options.length<2)j.homes.forEach(function(h){hs.insertAdjacentHTML('beforeend','<option value="'+h.id+'">'+esc(h.name)+'</option>')});j.homes.forEach(function(h){H[h.id]=h});
     var up=j.stays.filter(function(s){return s.status!=='cancelled'});
     document.getElementById('res-stays').innerHTML=up.length?up.map(function(s){var h=H[s.home_id]||{};return '<div style="border-top:1px solid var(--line);padding:12px 0"><b>'+esc(h.name||'')+'</b> <small style="color:var(--muted)">'+(s.status==='confirmed'?'Confirmed':'New, needs confirming')+'</small><table style="font-size:14px;margin-top:6px">'+s.rows.filter(function(r){return r[1]}).map(function(r){return '<tr><td style="color:var(--muted);padding:2px 12px 2px 0;vertical-align:top">'+esc(r[0])+'</td><td>'+esc(r[1]).replace(/\n/g,'<br>')+'</td></tr>'}).join('')+'</table>'+(s.status==='confirmed'?'':'<div style="margin-top:8px"><textarea data-note="'+s.id+'" rows="2" placeholder="Optional note in the confirmation, e.g. Your chef is Maria, arriving 5 pm" style="width:100%"></textarea><button class="btn sm" data-ok="'+s.id+'">Confirm and email the owners</button></div>')+'</div>'}).join(''):'<p class="msg">No upcoming stays.</p>';
     document.getElementById('res-homes').innerHTML=j.homes.length?j.homes.map(function(h){return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(h.name)+'</b> <small style="color:var(--muted)">'+esc([h.owners,h.plan,h.email].filter(Boolean).join(' · '))+'</small><br><input readonly value="'+esc(h.link)+'" style="width:100%;margin-top:6px;font-size:13px" onclick="this.select()"></div>'}).join(''):'<p class="msg">No member homes yet.</p>';
@@ -276,7 +323,8 @@
     if(A===null){el.innerHTML='<p class="msg">Run supabase/asks.sql in Supabase to turn on owner requests.</p>';return}
     el.innerHTML=A.length?A.map(function(x){var when=new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       return '<div style="border-top:1px solid var(--line);padding:12px 0"><b>'+esc(x.home)+'</b> <small style="color:'+(x.urgency==='today'?'#A8532A':'var(--muted)')+'">'+esc(x.cat)+' · '+esc(x.urg)+' · '+esc(when)+(x.status==='on_it'?' · On it':'')+'</small><p style="margin:6px 0">'+esc(x.what).replace(/\n/g,'<br>')+(x.when_text?'<br><small style="color:var(--muted)">When: '+esc(x.when_text)+'</small>':'')+'</p>'+
-        '<textarea data-ar="'+x.id+'" rows="2" placeholder="Note to the owner (optional): booked with San Juan Angler, 7am Saturday" style="width:100%;font-size:14px">'+esc(x.reply||'')+'</textarea><div class="tools" style="margin-top:6px">'+(x.status==='new'?'<button class="btn sm" data-as="'+x.id+'" data-s="on_it">On it</button>':'')+'<button class="btn sm" data-as="'+x.id+'" data-s="done">Done</button><button class="btn sm" data-as="'+x.id+'" data-s="declined" style="opacity:.7">Can\'t do</button></div></div>'}).join(''):'<p class="msg">No open requests.</p>';
+        '<textarea data-ar="'+x.id+'" rows="2" placeholder="Note to the owner (optional): booked with San Juan Angler, 7am Saturday" style="width:100%;font-size:14px">'+esc(x.reply||'')+'</textarea><div class="tools" style="margin-top:6px">'+(x.status==='new'?'<button class="btn sm" data-as="'+x.id+'" data-s="on_it">On it</button>':'')+'<button class="btn sm" data-pj="'+x.id+'">Post as job</button><button class="btn sm" data-as="'+x.id+'" data-s="done">Done</button><button class="btn sm" data-as="'+x.id+'" data-s="declined" style="opacity:.7">Can\'t do</button></div></div>'}).join(''):'<p class="msg">No open requests.</p>';
+    el.querySelectorAll('[data-pj]').forEach(function(b){b.onclick=function(){var a=A.find(function(x){return x.id===b.dataset.pj});if(a)dpFromAsk(a)}});
     el.querySelectorAll('[data-as]').forEach(function(b){b.onclick=async function(){b.disabled=true;b.textContent='Sending…';try{await api({action:'res_ask_status',id:b.dataset.as,status:b.dataset.s,reply:(el.querySelector('[data-ar="'+b.dataset.as+'"]')||{}).value||''});loadRes()}catch(e){b.textContent=e.message;b.disabled=false}}});
   }
   function renderVisits(j){

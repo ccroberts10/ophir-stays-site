@@ -6,6 +6,7 @@
 import { db, json, readBody, esc, sendEmail, emailShell, SITE } from './_lib.js';
 import { CHECK_INSIDE, CHECK_OUTSIDE, PHOTO_SLOTS, REQUIRED_PHOTOS, RES_REQUESTS, putPhoto, signPhotos, problems, verdict, sendReport, nextStay } from './_visits.js';
 import { weatherFor, snapshot } from './_weather.js';
+import { viewJob, claimJob, finishJob } from './_dispatch.js';
 export { RES_REQUESTS };
 
 export const ASK_CATS = { house: 'The house', car: 'The car', around: 'Getting around', outdoors: 'Fishing, rides, skiing, golf', table: 'A table or a chef', errand: 'An errand', other: 'Something else' };
@@ -195,12 +196,15 @@ const env = (k) => (process.env[k] || '').trim();
 const PLANS = { firstcheck: 'A free first check of the home', watch: 'Watch ($395 a month)', residence: 'Residence ($895 a month)', summer: 'Summer Watch ($295 a month, May to October)', newowner: 'New owner setup ($1,500)' };
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') { try { if (req.query?.k) return await checkerHome(req, res); if (req.query?.v) return await visitReport(req, res); return await calendar(req, res); } catch (err) { console.error('res cal', err.message); return json(res, 500, { error: 'Could not load your calendar' }); } }
+  if (req.method === 'GET') { try { if (req.query?.j) { const r = await viewJob(req.query); return json(res, r.status, r.body); } if (req.query?.k) return await checkerHome(req, res); if (req.query?.v) return await visitReport(req, res); return await calendar(req, res); } catch (err) { console.error('res cal', err.message); return json(res, 500, { error: 'Could not load your calendar' }); } }
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   let b;
   try { b = readBody(req); } catch (_) { return json(res, 400, { error: 'Invalid request' }); }
   if (String(b.action || '').startsWith('check_')) {
     try { return await checkAction(b, res); } catch (err) { console.error('res', b.action, err.message); return json(res, 500, { error: err.message.startsWith('Photo') ? err.message : 'Something went wrong. Try again, or text Casey.' }); }
+  }
+  if (b.action === 'job_claim' || b.action === 'job_done') {
+    try { const r = b.action === 'job_claim' ? await claimJob(b) : await finishJob(b); return json(res, r.status, r.body); } catch (err) { console.error('job', err.message); return json(res, 500, { error: 'Something went wrong. Text Casey at 970-779-8992.' }); }
   }
   if (b.action === 'ask') {
     try { return await addAsk(b, res); } catch (err) { console.error('res ask', err.message); return json(res, 500, { error: 'Something went wrong. Text Casey at 970-779-8992.' }); }

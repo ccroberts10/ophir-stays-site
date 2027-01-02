@@ -498,6 +498,19 @@ home_body = f'''
     </div>
   </section>
 
+  <section class="hx-res">
+    <div class="wrap hx-res-grid">
+      <div class="hx-res-ph reveal"><img src="/assets/photos/hero-fireplace.jpg" alt="A fire lit in a Durango mountain home before the owners arrive" loading="lazy"></div>
+      <div class="hx-res-tx reveal">
+        <p class="eyebrow">Ophir Residence</p>
+        <h2 class="display">For the home you keep for yourself.</h2>
+        <p class="lead">A local in your home every week while you're away, photos the same day, and the house warm and stocked when you land. Anything else you need in Durango, one text away.</p>
+        <p class="hx-res-offer"><b>Your first check is free.</b> We'll visit your home once, inside and out, and send you the photos. No membership needed.</p>
+        <div class="hx-res-btns"><a class="btn" href="/residence#first-check">Book your free check</a><a class="link" href="/residence">See Residence</a></div>
+      </div>
+    </div>
+  </section>
+
   <section class="hx-ways" id="homeowners">
     <div class="wrap">
       <div class="center reveal" style="margin-bottom:48px">
@@ -505,12 +518,12 @@ home_body = f'''
         <h2 class="display">However you use your home, it's looked after.</h2>
       </div>
       <div class="grid3 hx-cards">
-        <a class="card reveal" href="/owners">{photo('home-1', 'Homes lit at dusk above a fairway near Durango', 'ph')}
-          <p class="post-meta">Ophir Stays</p><h3><span class="ital">Rent it with us.</span></h3>
-          <p>Run by one local, priced every day, cleaned to one standard, with your first year's take-home guaranteed in writing.</p><span class="link">See if your home fits</span></a>
         <a class="card reveal" href="/residence">{photo('fireplace', 'A wood stove lit beside a glass of red wine in a mountain home', 'ph')}
           <p class="post-meta">Ophir Residence</p><h3><span class="ital">Keep it for yourself.</span></h3>
           <p>A local in your home every week, photos the same day, and the house warm and stocked when you land. From $395 a month.</p><span class="link">See Residence</span></a>
+        <a class="card reveal" href="/owners">{photo('home-1', 'Homes lit at dusk above a fairway near Durango', 'ph')}
+          <p class="post-meta">Ophir Stays</p><h3><span class="ital">Rent it with us.</span></h3>
+          <p>Run by one local, priced every day, cleaned to one standard, with your first year's take-home guaranteed in writing.</p><span class="link">See if your home fits</span></a>
         <a class="card reveal" href="/concierge">{photo('spa', 'A cedar barrel sauna with towels hung by the door', 'ph')}
           <p class="post-meta">At your request</p><h3><span class="ital">Anything else.</span></h3>
           <p>Chefs, drivers, ski valet, holiday setup and the rest, arranged by one person you can text.</p><span class="link">See what we arrange</span></a>
@@ -2077,7 +2090,7 @@ RES_FORM = """<form class="form" id="res-form" novalidate>
           <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required></div>
           <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-          <div class="field"><label for="r-plan">I'm interested in</label><select id="r-plan" name="plan"><option value="">Not sure yet</option><option value="watch">Watch, $395 a month</option><option value="residence">Residence, $895 a month</option><option value="summer">Summer Watch, $295 a month</option><option value="newowner">New owner setup, $1,500</option></select></div>
+          <div class="field"><label for="r-plan">I'm interested in</label><select id="r-plan" name="plan"><option value="">Not sure yet</option><option value="firstcheck">A free first check</option><option value="watch">Watch, $395 a month</option><option value="residence">Residence, $895 a month</option><option value="summer">Summer Watch, $295 a month</option><option value="newowner">New owner setup, $1,500</option></select></div>
           <div class="field full"><label for="r-addr">Home address or neighborhood</label><input id="r-addr" name="address" autocomplete="street-address" required></div>
           <div class="field"><label for="r-use">How often are you here?</label><select id="r-use" name="visits"><option value="">Select</option><option>A few weeks a year</option><option>One season a year</option><option>Most months</option><option>I live here and travel often</option></select></div>
           <div class="field"><label for="r-now">Who looks after it now?</label><select id="r-now" name="current_care"><option value="">Select</option><option>No one</option><option>A neighbor or friend</option><option>A caretaker or company</option><option>I do, from a distance</option></select></div>
@@ -2091,6 +2104,7 @@ RES_JS = '''
 <script>
 (function(){
   var f=document.getElementById('res-form'),box=document.getElementById('res-box'),st=f.querySelector('.form-status');
+  if(location.hash==='#first-check'){var sel=document.getElementById('r-plan');if(sel)sel.value='firstcheck'}
   var q=new URLSearchParams(location.search);if(q.get('from')==='letter')f.source.value='Letter from Casey';
   document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){f.plan.value=a.dataset.plan})});
   f.addEventListener('submit',async function(e){
@@ -2210,9 +2224,10 @@ residence_body = f"""
   <section class="tint" id="ask">
     <div class="wrap split top">
       <div class="reveal">
-        <p class="eyebrow">Start here</p>
-        <h2 class="display">Tell us about the home.</h2>
-        <p class="lead">Casey replies within a day to set up a walk-through, in person or on video. No cost and nothing to sign.</p>
+        <span id="first-check" style="display:block;position:relative;top:-110px"></span><p class="eyebrow">Start here</p>
+        <h2 class="display">Your first check is free.</h2>
+        <p class="lead">We'll visit your home once, inside and out: water, heat, doors, windows, roof and snow. You get the photos and a short note the same day. No membership and nothing to sign.</p>
+        <p>Or tell us about the home and Casey will set up a walk-through, in person or on video.</p>
         <p class="fine" style="margin-top:20px">Or reach him directly: <a href="mailto:casey@ophirstays.com">casey@ophirstays.com</a> or <a href="tel:+19707798992">970-779-8992</a>.</p>
       </div>
       <div class="reveal" id="res-box">

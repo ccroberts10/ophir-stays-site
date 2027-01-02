@@ -192,7 +192,7 @@ async function cancelStay(b, res) {
 
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 const env = (k) => (process.env[k] || '').trim();
-const PLANS = { watch: 'Watch ($395 a month)', residence: 'Residence ($895 a month)', summer: 'Summer Watch ($295 a month, May to October)', newowner: 'New owner setup ($1,500)' };
+const PLANS = { firstcheck: 'A free first check of the home', watch: 'Watch ($395 a month)', residence: 'Residence ($895 a month)', summer: 'Summer Watch ($295 a month, May to October)', newowner: 'New owner setup ($1,500)' };
 
 export default async function handler(req, res) {
   if (req.method === 'GET') { try { if (req.query?.k) return await checkerHome(req, res); if (req.query?.v) return await visitReport(req, res); return await calendar(req, res); } catch (err) { console.error('res cal', err.message); return json(res, 500, { error: 'Could not load your calendar' }); } }
